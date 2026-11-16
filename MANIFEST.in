@@ -1,0 +1,4 @@
+# Repo notes for development; not part of the sdist.
+exclude CLAUDE.md ROADMAP.md .python-version
+prune devdocs
+prune .claude

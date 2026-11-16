@@ -155,10 +155,13 @@ cython_debug/
 
 ## vscode
 .vscode
-.python-version
+# .python-version is committed: development runs on 3.13
 
 notes.md
 
 # setuptools-scm generated version file
 src/*/_version.py
 CLAUDE.md
+
+# local data and old notes (never committed)
+tmp/
