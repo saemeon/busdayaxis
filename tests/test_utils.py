@@ -17,7 +17,7 @@ def test_holidays_from_exchange_real_pmcal():
     pmcal = pytest.importorskip("pandas_market_calendars")
     cal = pmcal.get_calendar("NYSE")
     result = set(busdayaxis.holidays_from_exchange(cal, "2025-01-01", "2025-01-31"))
-    assert _NYSE_JAN_2025_HOLIDAYS <= result
+    assert result >= _NYSE_JAN_2025_HOLIDAYS
     assert _NYSE_JAN_2025_TRADING_DAY not in result
 
 
@@ -26,7 +26,7 @@ def test_holidays_from_exchange_real_xcal():
     xcals = pytest.importorskip("exchange_calendars")
     cal = xcals.get_calendar("XNYS")
     result = set(busdayaxis.holidays_from_exchange(cal, "2025-01-01", "2025-01-31"))
-    assert _NYSE_JAN_2025_HOLIDAYS <= result
+    assert result >= _NYSE_JAN_2025_HOLIDAYS
     assert _NYSE_JAN_2025_TRADING_DAY not in result
 
 

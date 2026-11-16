@@ -1,6 +1,6 @@
 import datetime as dt
 
-import pytest  # noqa
+import pytest
 
 from busdayaxis._scale import (
     _build_weighted_calendar,

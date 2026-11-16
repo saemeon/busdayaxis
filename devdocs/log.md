@@ -13,3 +13,10 @@ Done with `/project-setup migrate` (toolkit spec §7, §8, §12). Labels: `hub: 
 CLAUDE.md stays local only (gitignored since a1e6fd0; owner: busdayaxis does not push CLAUDE.md); `devdocs/` and ROADMAP.md are committed. The local CLAUDE.md is rewritten from 101 to 26 lines; the old text is in `tmp/CLAUDE_2026-11-15.md` (main checkout, ignored). `.gitignore` un-ignores `.python-version` and ignores `tmp/`. Its code map went to `devdocs/architecture.md`, gotchas to `devdocs/memory.md`, "Open points" to ROADMAP.md.
 Dropped: the deprecation policy (covered by `stage: beta` and `rules/python.md` Labels; the incident is logged above); "the maintainer commits" and the memory file `user-commits-themselves.md` (global "Commit only when I ask").
 Not part of this migration: tooling to spec §9 (one toolkit item for all repos).
+
+## [2026-11-16] done | Tooling baseline
+Toolkit item "Tooling baseline".
+- prek config from pytemplate (builtin hooks, ruff-pre-commit v0.17.5 with `ruff-check --fix` and `ruff-format`, ty).
+- ruff: full library rules; `--fix` only (owner: the rest is fixed by later edits): 145 → 133 errors.
+- ty: 0 diagnostics.
+- Tests run in copies outside the repo, before (main) and after (branch): 247 passed → 247 passed.

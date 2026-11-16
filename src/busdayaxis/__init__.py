@@ -26,18 +26,18 @@ from ._utils import holidays_from_exchange, mark_gaps
 register_scale()
 
 __all__ = [
-    "__version__",
-    "BusdayScale",
-    "BusdayLocator",
     "AutoDateLocator",
-    "WeekdayLocator",
+    "BusdayLocator",
+    "BusdayScale",
     "DayLocator",
     "HourLocator",
-    "MinuteLocator",
-    "SecondLocator",
     "MicrosecondLocator",
     "MidBusdayLocator",
-    "register_scale",
+    "MinuteLocator",
+    "SecondLocator",
+    "WeekdayLocator",
+    "__version__",
     "holidays_from_exchange",
     "mark_gaps",
+    "register_scale",
 ]

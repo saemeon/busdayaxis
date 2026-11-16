@@ -55,7 +55,8 @@ def _is_single_interval(v: object) -> bool:
 
 def _coerce_intervals(v: object, *, label: str = "hours") -> list[tuple[float, float]]:
     """Normalize a single ``(start, end)`` tuple or list of such tuples into
-    a sorted, non-overlapping list of ``(start_float, end_float)`` pairs."""
+    a sorted, non-overlapping list of ``(start_float, end_float)`` pairs.
+    """
     if _is_single_interval(v):
         v = cast(tuple[HourValue, HourValue], v)
         s, e = _to_hour_float(v[0]), _to_hour_float(v[1])
@@ -125,13 +126,14 @@ def _normalize_bushours(
 
     # Uniform form: single (start, end) tuple or list of (start, end) tuples
     intervals = _coerce_intervals(bushours)
-    return {i: intervals for i in range(7)}
+    return dict.fromkeys(range(7), intervals)
 
 
 def _normalize_holidays(holidays: object) -> NDArray[np.datetime64]:
     """Convert any date-like sequence (ISO strings, ``datetime.date``,
     ``pandas.Timestamp``, ``DatetimeIndex``, ``datetime64`` of any unit) into
-    the ``datetime64[D]`` array that :func:`numpy.is_busday` requires."""
+    the ``datetime64[D]`` array that :func:`numpy.is_busday` requires.
+    """
     return np.asarray(holidays, dtype="datetime64[us]").astype("datetime64[D]")
 
 
@@ -157,8 +159,8 @@ def _build_weighted_calendar(
     **busday_kwargs,
 ) -> tuple[NDArray[np.datetime64], NDArray[np.float64]]:
     """Construct a lookup table mapping calendar days to cumulative
-    weighted business-day coordinates."""
-
+    weighted business-day coordinates.
+    """
     # Cover the full datetime64[ns] representable range (~1678–2262).
     # Dates outside this range cannot be expressed as datetime64[ns] anyway,
     # so there is no value in extending further in either direction.
@@ -746,7 +748,6 @@ def register_scale() -> None:
 
     Examples
     --------
-
     ```python
     import busdayaxis          # scale is registered automatically
     import matplotlib.pyplot as plt

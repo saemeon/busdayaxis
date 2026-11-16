@@ -156,7 +156,6 @@ def mark_gaps(
 
     Examples
     --------
-
     ```python
     ax.set_xscale("busday", bushours=(9, 17))
     busdayaxis.mark_gaps(ax)                          # thin dashed vlines
