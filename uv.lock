@@ -184,6 +184,7 @@ dev = [
     { name = "bokeh", version = "3.10.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "dygraphs" },
     { name = "exchange-calendars" },
+    { name = "highcharts-stock" },
     { name = "hvplot", version = "0.12.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "hvplot", version = "0.13.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "mike" },
@@ -233,6 +234,7 @@ test = [
     { name = "bokeh", version = "3.10.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "dygraphs" },
     { name = "exchange-calendars" },
+    { name = "highcharts-stock" },
     { name = "hvplot", version = "0.12.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "hvplot", version = "0.13.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "mplfinance" },
@@ -260,6 +262,7 @@ dev = [
     { name = "bokeh", specifier = ">=3.9.2" },
     { name = "dygraphs", specifier = ">=0.0.14" },
     { name = "exchange-calendars", specifier = ">=4.5.6" },
+    { name = "highcharts-stock", specifier = ">=1.7.0" },
     { name = "hvplot", specifier = ">=0.12.2" },
     { name = "mike" },
     { name = "mkdocs" },
@@ -302,6 +305,7 @@ test = [
     { name = "bokeh", specifier = ">=3.9.2" },
     { name = "dygraphs", specifier = ">=0.0.14" },
     { name = "exchange-calendars", specifier = ">=4.5.6" },
+    { name = "highcharts-stock", specifier = ">=1.7.0" },
     { name = "hvplot", specifier = ">=0.12.2" },
     { name = "mplfinance", specifier = ">=0.12.10b0" },
     { name = "pandas" },
@@ -765,6 +769,12 @@ wheels = [
 ]
 
 [[package]]
+name = "esprima"
+version = "4.0.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/cc/a1/50fccd68a12bcfc27adfc9969c090286670a9109a0259f3f70943390b721/esprima-4.0.1.tar.gz", hash = "sha256:08db1a876d3c2910db9cfaeb83108193af5411fc3a3a66ebefacd390d21323ee", size = 47021, upload-time = "2018-08-24T13:59:11.374Z" }
+
+[[package]]
 name = "exceptiongroup"
 version = "1.3.1"
 source = { registry = "https://pypi.org/simple" }
@@ -895,6 +905,35 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/ad/06/eccbd311c9e2b3ca45dbc063b93134c57a1ccc7607c5e545264ad092c4a9/griffelib-2.0.0.tar.gz", hash = "sha256:e504d637a089f5cab9b5daf18f7645970509bf4f53eda8d79ed71cce8bd97934", size = 166312, upload-time = "2026-03-23T21:06:55.954Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/4d/51/c936033e16d12b627ea334aaaaf42229c37620d0f15593456ab69ab48161/griffelib-2.0.0-py3-none-any.whl", hash = "sha256:01284878c966508b6d6f1dbff9b6fa607bc062d8261c5c7253cb285b06422a7f", size = 142004, upload-time = "2026-02-09T19:09:40.561Z" },
+]
+
+[[package]]
+name = "highcharts-core"
+version = "1.11.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "esprima" },
+    { name = "requests" },
+    { name = "validator-collection" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/34/ff/7839c5363de252a2a5f874529e85c5f927202ec86eccee1062357732c774/highcharts_core-1.11.0.tar.gz", hash = "sha256:874f41c510526f6d93e696bdaa010d68f8b925c607451cb98ef4be6eed81c57c", size = 12119749, upload-time = "2026-05-19T15:38:45.736Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/22/2b/a80844ffa9d4b356525f5cddcf735b9b7612d99262f6ce1e80fc0cfdc53d/highcharts_core-1.11.0-py3-none-any.whl", hash = "sha256:10ae088a865dad2b453f0338c9ccb5cc2fdc08ddbbfb996d028e0d3275e996b2", size = 689306, upload-time = "2026-05-19T15:38:43.673Z" },
+]
+
+[[package]]
+name = "highcharts-stock"
+version = "1.7.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "esprima" },
+    { name = "highcharts-core" },
+    { name = "requests" },
+    { name = "validator-collection" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/58/c4/270452e0e52b20c083b8bc4bf5aab44e53d4b21cbd90f83b0ef16db203b1/highcharts_stock-1.7.0.tar.gz", hash = "sha256:3b18d4cb3c5c42bef9cd664b9ab448052bb0caedf5a95ce62e6af742f1fd2e10", size = 11536633, upload-time = "2024-04-07T21:36:48.61Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0f/a1/0831ee0c7688716a85ffc18cd2f57db74744fc81b227b7790f5a011a57d7/highcharts_stock-1.7.0-py3-none-any.whl", hash = "sha256:87b64d44a6735d1dc3cf0fab4677a245758d76abdebf0975195e31e167a53c78", size = 416745, upload-time = "2024-04-07T21:36:51.681Z" },
 ]
 
 [[package]]
@@ -3871,6 +3910,18 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/c7/24/5f1b3bdffd70275f6661c76461e25f024d5a38a46f04aaca912426a2b1d3/urllib3-2.6.3.tar.gz", hash = "sha256:1b62b6884944a57dbe321509ab94fd4d3b307075e0c2eae991ac71ee15ad38ed", size = 435556, upload-time = "2026-01-07T16:24:43.925Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/39/08/aaaad47bc4e9dc8c725e68f9d04865dbcb2052843ff09c97b08904852d84/urllib3-2.6.3-py3-none-any.whl", hash = "sha256:bf272323e553dfb2e87d9bfd225ca7b0f467b919d7bbd355436d3fd37cb0acd4", size = 131584, upload-time = "2026-01-07T16:24:42.685Z" },
+]
+
+[[package]]
+name = "validator-collection"
+version = "1.5.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "jsonschema" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e0/18/037926fffcdb09dd9ccde56de6bbffa379270f2c8f5474857ad6c04b55f2/validator-collection-1.5.0.tar.gz", hash = "sha256:f9395cad9a30cb9864fa0c0d18a84daead1eb8807774f4e09f588f89b7dc77d8", size = 46010, upload-time = "2020-10-12T17:24:21.666Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4c/cb/051b87d913beb43f7890b16e421965a1550d791637629893a7448bb2b832/validator_collection-1.5.0-py2.py3-none-any.whl", hash = "sha256:56f6dc65d86c2e5b8f04f22acedd33af2c233edc1082fe4d24fd3996bd19d0fe", size = 36418, upload-time = "2020-10-12T17:24:20.021Z" },
 ]
 
 [[package]]

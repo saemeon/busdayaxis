@@ -44,6 +44,7 @@ test = [
     "pytest-cov",
     "seaborn>=0.13.2",
     "vl-convert-python>=1.9",
+    "highcharts-stock>=1.7.0",
 ]
 doc = [
     "mkdocs",
