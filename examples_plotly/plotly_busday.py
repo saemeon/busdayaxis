@@ -1,7 +1,8 @@
 """A busday axis in plotly, from the same `busdayaxis.BusdayMap` as Matplotlib.
 
-Writes four figures to one HTML file (default ``busday_plotly.html``; pass a
-path as the first argument):
+Writes four figures to one HTML file (default
+``docs/assets/libraries/plotly.html``, shown on the docs page
+``docs/libraries/plotly.md``; pass another path as the first argument):
 
 1. Date axis with ``rangebreaks``: nights and weekends cut out (plotly's own
    way), plotly's own ticks.
@@ -82,13 +83,13 @@ fig.update_xaxes(**bplotly.tickvals(timed, dates[0], dates[-1], numeric=True))
 fig.update_layout(title="numeric axis with scattergl: data=dates, spacing='time'")
 figures.append(fig)
 
-path = sys.argv[1] if len(sys.argv) > 1 else "busday_plotly.html"
+path = sys.argv[1] if len(sys.argv) > 1 else "docs/assets/libraries/plotly.html"
 with open(path, "w", encoding="utf-8") as f:
     f.write("<html><head><meta charset='utf-8'></head><body>")
     for i, fig in enumerate(figures):
         fig.update_layout(height=330, margin={"t": 50, "b": 60})
         f.write(
-            fig.to_html(full_html=False, include_plotlyjs="inline" if i == 0 else False)
+            fig.to_html(full_html=False, include_plotlyjs="cdn" if i == 0 else False)
         )
     f.write("</body></html>")
 print(path)
