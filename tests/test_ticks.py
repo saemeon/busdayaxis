@@ -1,6 +1,7 @@
 """Neutral ticks and labels: `BusdayMap.ticks` and `format_ticks`."""
 
 import datetime as dt
+import warnings
 
 import matplotlib.dates as mdates
 import numpy as np
@@ -215,3 +216,62 @@ def test_weekly_ticks_start_each_week_despite_holidays():
     # A view that starts mid-week has no tick until the next week starts.
     t = bmap.ticks("2025-01-08", "2025-02-07", freq="W", fmt="%a %d")
     assert t.labels == ["Mon 13", "Tue 21", "Mon 27", "Mon 03"]
+
+
+def test_day_start_at_minute_level_names_the_day():
+    # 09:00-12:00, 30-minute ticks: the day start sits at the 09:00 open and
+    # must name the day, not show "00:00".
+    bmap = busdayaxis.BusdayMap(bushours=(9, 17))
+    t = bmap.ticks("2025-01-09 09:00", "2025-01-09 12:00")
+    assert t.labels == ["Jan-09", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00"]
+
+
+def test_weekly_ticks_on_a_seven_day_week_fall_on_mondays():
+    # Every day is a business day: a week is 7 of them. 2025-01-01 is a
+    # Wednesday, so the first week start is Mon 6 January, the last Mon 31
+    # March: 13 Mondays.
+    bmap = busdayaxis.BusdayMap(weekmask="1111111")
+    t = bmap.ticks("2025-01-01", "2025-03-31", freq="W", fmt="%a %d")
+    assert t.labels == [
+        "Mon 06", "Mon 13", "Mon 20", "Mon 27", "Mon 03", "Mon 10", "Mon 17",
+        "Mon 24", "Mon 03", "Mon 10", "Mon 17", "Mon 24", "Mon 31",
+    ]  # fmt: skip
+
+
+def test_one_intraday_tick_per_day_is_kept_on_every_day():
+    # Sessions 09:00-12:00 and 13:30-17:00, holiday Mon 20 January: one tick
+    # at 15:00 each day, two business hours before the close, so every day
+    # gets it, not only the last.
+    bmap = busdayaxis.BusdayMap(bushours=[(9, 12), (13.5, 17)], holidays=["2025-01-20"])
+    t = bmap.ticks("2025-01-16 09:00", "2025-01-22 17:00")
+    assert t.labels == [
+        "Jan-16", "15:00", "Jan-17", "15:00", "Jan-21", "15:00", "Jan-22", "15:00",
+    ]  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        pd.DatetimeIndex(["2025-01-06 09:00"]).tz_localize("America/New_York"),
+        pd.Series(pd.DatetimeIndex(["2025-01-06 09:00"])).dt.tz_localize(
+            "America/New_York"
+        ),
+        pd.Timestamp("2025-01-06 09:00", tz="America/New_York"),
+        [dt.datetime(2025, 1, 6, 9, tzinfo=dt.timezone(dt.timedelta(hours=-5)))],
+    ],
+)
+def test_time_zone_aware_input_is_read_in_utc_with_a_warning(values):
+    # 09:00 in New York (UTC-5 in January) is 14:00 UTC, as Matplotlib reads it.
+    bmap = busdayaxis.BusdayMap(bushours=(9, 17))
+    with pytest.warns(UserWarning, match="in UTC"):
+        pos = bmap.to_busday(values)
+    expected = bmap.to_busday(_d(["2025-01-06T14:00"]))
+    np.testing.assert_allclose(np.ravel(pos), expected)
+
+
+def test_naive_input_gives_no_time_zone_warning():
+    bmap = busdayaxis.BusdayMap(bushours=(9, 17))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        bmap.to_busday(pd.DatetimeIndex(["2025-01-06 09:00"]))
+        bmap.to_busday([dt.datetime(2025, 1, 6, 9)])

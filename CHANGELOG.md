@@ -52,6 +52,14 @@
   busdayaxis's ticks, which follow zoom, a legend with the real dates, and
   the offset text as the axis label. dygraphs is not a dependency.
 
+### Fixed
+
+- The default tick locator of the busday scale left whole months without a
+  tick when its ticks a week or more apart (days 1, 8, 15, 22, or month
+  starts) fell on weekends or holidays. Such a tick now moves to the next
+  business day. Ticks closer together, and ticks on business days, are
+  unchanged.
+
 ## [0.3.1] — 2026-10-20
 
 ### Fixed

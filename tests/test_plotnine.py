@@ -62,12 +62,17 @@ def test_round_trip(x):
     np.testing.assert_array_equal(back, expected)
 
 
-def test_time_zone_keeps_wall_clock_time():
+def test_time_zone_is_read_in_utc_as_in_the_core():
+    # New York is UTC-5 in January: 07:00 and 10:00 there are 12:00 and
+    # 15:00 UTC, three business hours apart on a 9-17 schedule.
     t = busday_trans(_nine_to_five())
-    naive = pd.Series(pd.to_datetime(["2025-01-06 10:00", "2025-01-06 15:00"]))
-    aware = naive.dt.tz_localize("America/New_York")
-    np.testing.assert_allclose(t.transform(aware), t.transform(naive))
-    np.testing.assert_allclose(np.diff(t.transform(aware)), [5 * HOUR])
+    aware = pd.Series(pd.to_datetime(["2025-01-06 07:00", "2025-01-06 10:00"]))
+    aware = aware.dt.tz_localize("America/New_York")
+    utc = pd.Series(pd.to_datetime(["2025-01-06 12:00", "2025-01-06 15:00"]))
+    with pytest.warns(UserWarning, match="in UTC"):
+        got = t.transform(aware)
+    np.testing.assert_allclose(got, t.transform(utc))
+    np.testing.assert_allclose(np.diff(got), [3 * HOUR])
 
 
 def test_empty_transform():

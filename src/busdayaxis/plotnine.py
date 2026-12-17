@@ -11,6 +11,7 @@ scale. Needs plotnine (and so mizani and pandas).
 from __future__ import annotations
 
 import datetime as dt
+import warnings
 from dataclasses import KW_ONLY, dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -18,7 +19,7 @@ import numpy as np
 import pandas as pd
 from mizani.transforms import trans
 
-from busdayaxis._core import BusdayMap, Ticks, format_ticks
+from busdayaxis._core import TZ_WARNING, BusdayMap, Ticks, format_ticks
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -32,7 +33,7 @@ _US_PER_DAY = 86_400_000_000
 
 
 def _to_naive(x: ArrayLike) -> NDArray[np.datetime64]:
-    """Return naive ``datetime64[us]``; time zones keep their wall-clock time.
+    """Return naive ``datetime64[us]``; time-zone-aware input is read in UTC.
 
     plotnine passes pandas Series (data columns), lists and tuples of
     datetimes or Timestamps (limits), and numpy arrays (breaks).
@@ -41,7 +42,9 @@ def _to_naive(x: ArrayLike) -> NDArray[np.datetime64]:
         return np.asarray(x, dtype="datetime64[us]")
     s = pd.to_datetime(pd.Series(np.asarray(x, dtype=object).ravel()))
     if s.dt.tz is not None:
-        s = s.dt.tz_localize(None)
+        # The rule of the core and of Matplotlib: UTC.
+        warnings.warn(TZ_WARNING, UserWarning, stacklevel=3)
+        s = s.dt.tz_convert("UTC").dt.tz_localize(None)
     out = s.to_numpy(dtype="datetime64[us]")
     return out.reshape(np.shape(x))
 

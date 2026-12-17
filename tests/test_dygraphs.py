@@ -3,6 +3,7 @@
 import json
 import shutil
 import subprocess
+import tracemalloc
 
 import numpy as np
 import pandas as pd
@@ -124,3 +125,28 @@ def test_chart_renders_the_javascript():
     html = chart.to_html()
     assert '"ticker": (function(min, max, pixels, opts)' in html
     assert '"xlabel": "2025-Jan"' in html
+
+
+def test_axis_ignores_missing_dates():
+    dates = pd.date_range("2025-01-06 09:00", periods=50, freq="h").to_numpy().copy()
+    dates[3] = np.datetime64("NaT", "ns")
+    settings = bdygraphs.axis(BMAP, dates)
+    # The legend label of the missing row is empty.
+    assert '""' in settings["value_formatter"]
+
+
+def test_axis_skips_levels_far_too_fine_for_long_data():
+    # Three years of 5-minute bars in business hours: about 76,000 points.
+    # A 5-minute level would have one tick per point, so it is skipped
+    # before it is computed. The coarsest kept level is years.
+    dates = pd.date_range("2022-01-03", "2025-01-03", freq="5min")
+    dates = dates[(dates.dayofweek < 5) & (dates.hour >= 9) & (dates.hour < 17)]
+    tracemalloc.start()
+    ticker = bdygraphs.axis(BMAP, dates)["ticker"]
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    # Computing the 5-minute level took about 1.6 GB.
+    assert peak < 300e6
+    levels = json.loads(ticker.split("var levels = ")[1].split(";\n")[0])
+    assert all(len(positions) <= 1000 for positions, _ in levels)
+    assert levels[0][1] == ["2022", "2023", "2024", "2025"]

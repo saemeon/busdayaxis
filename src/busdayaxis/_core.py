@@ -31,9 +31,57 @@ def intraday_fraction(values: NDArray[np.datetime64]) -> NDArray[np.float64]:
     return (us - us.astype("datetime64[D]")).astype(np.int64) / US_PER_DAY
 
 
+TZ_WARNING = (
+    "busdayaxis reads time-zone-aware datetimes in UTC, as Matplotlib does, so "
+    "business hours apply to UTC time. For local business hours, pass naive "
+    "local times, for example dates.tz_localize(None)."
+)
+
+
 def to_datetime64(values: ArrayLike) -> NDArray[np.datetime64]:
-    """Return naive ``datetime64[us]`` for any datetime-like input."""
+    """Return naive ``datetime64[us]`` for any datetime-like input.
+
+    Time-zone-aware input is converted to UTC, with a warning.
+    """
+    if isinstance(values, np.ndarray) and values.dtype.kind == "M":
+        return np.asarray(values, dtype="datetime64[us]")
+    if _is_tz_aware(values):
+        warnings.warn(TZ_WARNING, UserWarning, stacklevel=3)
+        values = _to_utc_naive(values)
     return np.asarray(values, dtype="datetime64[us]")
+
+
+def _is_tz_aware(values: object) -> bool:
+    if isinstance(values, dt.datetime):
+        return values.tzinfo is not None
+    tz = getattr(values, "tz", None)  # pandas DatetimeIndex
+    if tz is None and hasattr(values, "dt"):  # pandas Series
+        tz = getattr(getattr(values, "dt", None), "tz", None)
+    if tz is not None:
+        return True
+    if isinstance(values, (list, tuple)) or (
+        isinstance(values, np.ndarray) and values.dtype == object
+    ):
+        return any(
+            isinstance(v, dt.datetime) and v.tzinfo is not None
+            for v in np.asarray(values, dtype=object).ravel()
+        )
+    return False
+
+
+def _to_utc_naive(values):  # noqa: ANN001, ANN202
+    if isinstance(values, dt.datetime):
+        if values.tzinfo is None:
+            return values
+        return values.astimezone(dt.timezone.utc).replace(tzinfo=None)
+    if hasattr(values, "dt"):  # Series (its own tz_convert acts on the index)
+        return values.dt.tz_convert("UTC").dt.tz_localize(None)
+    if hasattr(values, "tz_convert"):  # DatetimeIndex
+        return values.tz_convert("UTC").tz_localize(None)
+    arr = np.asarray(values, dtype=object)
+    return np.array([_to_utc_naive(v) for v in arr.ravel()], dtype=object).reshape(
+        arr.shape
+    )
 
 
 WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -464,6 +512,15 @@ _FREQ_ALIASES = {
     "min": (MINUTELY, 1),
     "s": (SECONDLY, 1),
 }
+
+
+def _intervals(unit: int, per_week: int) -> list[int]:
+    """Return the intervals to try; day steps of 5, 10, 20 are whole weeks."""
+    if unit != DAILY:
+        return _INTERVALS[unit]
+    return [n if n % 5 else n // 5 * per_week for n in _INTERVALS[DAILY]]
+
+
 # Monday: the anchor of business-day multiples, so 5-day steps fall on Mondays.
 _ANCHOR = np.datetime64("1970-01-05", "D")
 
@@ -556,6 +613,10 @@ def format_ticks(
                 at_zero |= bool(starts[i])
         else:
             at_zero = t.second == t.microsecond == 0
+        if level > 3 and starts is not None and starts[i]:
+            # A day start (00:00, drawn at the session open) names the day.
+            labels.append(t.strftime(ZERO_FORMATS[3]))
+            continue
         labels.append(t.strftime(ZERO_FORMATS[level] if at_zero else FORMATS[level]))
     if level >= 5:
         # Same number of decimals for each label; drop zeros all share.
@@ -579,7 +640,8 @@ class BusdayMap:
     Holds the business schedule once: business hours, business days and,
     in data mode, the gaps found in the data. ``BusdayScale`` uses it for
     Matplotlib; `busdayaxis.plotly` uses it for plotly. Datetimes are naive
-    wall-clock time.
+    wall-clock time; time-zone-aware datetimes are read in UTC, with a
+    warning.
 
     Parameters
     ----------
@@ -798,7 +860,9 @@ class BusdayMap:
         """Return the weekmask, Monday first, from the busday settings."""
         cal = self._busday_kwargs.get("busdaycal")
         if cal is None:
-            cal = np.busdaycalendar(weekmask=self._busday_kwargs.get("weekmask", "1111100"))
+            cal = np.busdaycalendar(
+                weekmask=self._busday_kwargs.get("weekmask", "1111100")
+            )
         return np.asarray(cal.weekmask, dtype=bool)
 
     def _candidates(
@@ -881,15 +945,19 @@ class BusdayMap:
         hi = cast("np.datetime64", to_datetime64(end)[()])
         if hi < lo:
             lo, hi = hi, lo
+        per_week = int(np.count_nonzero(self._weekmask())) or 5
         if freq is not None:
             unit, interval = parse_freq(freq)
+            if unit == DAILY and re.sub(r"[\d\s]", "", freq) == "W":
+                # A week is the business days of one calendar week.
+                interval = interval // 5 * per_week
         else:
             unit, interval = SECONDLY, 1
             for unit, num in enumerate(self._counts(lo, hi)):
                 if num < minticks:
                     continue
                 most = _MAXTICKS[unit] if maxticks is None else maxticks
-                for interval in _INTERVALS[unit]:
+                for interval in _intervals(unit, per_week):
                     if num <= interval * (most - 1):
                         break
                 break
@@ -902,7 +970,8 @@ class BusdayMap:
             days = self._candidates(lo, hi, DAILY, 1)
             days = self.filter_ticks(days, day_level=True)
             dates = _first_per_position(self, np.concatenate((days, dates)))
-            dates = _clear_day_starts(self, dates, np.isin(dates, days))
+            step = interval / _PER_DAY[unit]
+            dates = _clear_day_starts(self, dates, np.isin(dates, days), step)
         # The view by axis position: 00:00 sits on the session open.
         pos = self.to_busday(dates)
         pos_lo, pos_hi = self.to_busday(np.array([lo, hi]))
@@ -977,20 +1046,26 @@ def _first_per_position(
 
 
 def _clear_day_starts(
-    bmap: BusdayMap, dates: NDArray[np.datetime64], is_start: NDArray[np.bool_]
+    bmap: BusdayMap,
+    dates: NDArray[np.datetime64],
+    is_start: NDArray[np.bool_],
+    step: float,
 ) -> NDArray[np.datetime64]:
-    """Drop intraday ticks closer to a day-start tick than half a tick step.
+    """Drop intraday ticks closer to a day-start tick than half a tick *step*.
 
     A day starts where the previous one closed, so a 16:00 tick lies one
     business hour before the next day's tick, and their labels collide.
+    *step* is the tick interval in axis units.
     """
-    if not np.any(is_start) or np.count_nonzero(~is_start) < 2:
+    if not np.any(is_start):
         return dates
     pos = bmap.to_busday(dates)
-    steps = np.diff(pos[~is_start])
-    step = np.median(steps[steps > 0]) if np.any(steps > 0) else 0.0
-    starts = pos[is_start]
-    nearest = np.min(np.abs(pos[:, None] - starts[None, :]), axis=1)
+    starts = np.sort(pos[is_start])
+    # Distance to the nearest day start (searchsorted: no n-by-m matrix).
+    i = np.clip(np.searchsorted(starts, pos), 1, len(starts))
+    left = np.abs(pos - starts[i - 1])
+    right = np.abs(starts[np.minimum(i, len(starts) - 1)] - pos)
+    nearest = np.minimum(left, right)
     # At half a step or closer the labels touch: drop.
     keep = is_start | (nearest > step / 2 + 1e-9)
     return dates[keep]

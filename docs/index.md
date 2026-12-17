@@ -2,7 +2,7 @@
 
 Business-time axes for time-series plots. `busdayaxis` leaves out weekends, holidays, off-hours and, if you want, the gaps in your data, so that every unit on the axis is active time. You do not preprocess the data.
 
-At its core is a Matplotlib scale, `"busday"`. The business-time logic under it is plain numpy (`BusdayMap`), so other plotting libraries can use the same axis: plotly is supported now, through `busdayaxis.plotly`.
+At its core is a Matplotlib scale, `"busday"`. The business-time logic under it is plain numpy (`BusdayMap`), so other plotting libraries can use the same axis: plotly, plotnine, Altair, Bokeh and dygraphs, each through its own module.
 
 ![Remove weekend gaps](https://raw.githubusercontent.com/saemeon/busdayaxis/main/docs/assets/remove_weekend.png)
 
@@ -39,11 +39,13 @@ import plotly.graph_objects as go
 import busdayaxis
 from busdayaxis import plotly as bplotly
 
-busday_map = busdayaxis.BusdayMap(bushours=(9, 17))
+# Daily data: cut out weekends only. plotly hides points inside a break,
+# so business hours suit intraday data, not dates at midnight.
+busday_map = busdayaxis.BusdayMap()
 fig = go.Figure(go.Scatter(x=dates, y=list(values)))
 fig.update_xaxes(
     rangebreaks=bplotly.rangebreaks(busday_map, dates[0], dates[-1]),  # plotly's date axis, off-time cut out
-    **bplotly.tickvals(busday_map, dates[0], dates[-1]),  # the same ticks and labels as in Matplotlib
+    **bplotly.tickvals(busday_map, dates[0], dates[-1]),  # business-day ticks and labels
 )
 ```
 

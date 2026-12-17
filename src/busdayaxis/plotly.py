@@ -62,7 +62,9 @@ def _pattern_breaks(busday_map: BusdayMap) -> list[dict] | None:
     on = [busday_map._bushours[i] for i in range(7) if weekmask[i]]
     full_day = [(0.0, 24.0)]
     if all(weekmask):
-        if not on or any(day != on[0] for day in on) or on[0] == full_day:
+        if on and all(day == full_day for day in on):
+            return []  # Nothing to cut out.
+        if not on or any(day != on[0] for day in on):
             return None
         intervals = on[0]
         # Off-hours between the sessions and overnight; [e, s] wraps midnight.

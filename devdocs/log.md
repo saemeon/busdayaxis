@@ -108,3 +108,11 @@ dygraphs (the owner's Python wrapper, on PyPI as `dygraphs` 0.0.14; in the `test
 - Legend: a lookup table of data positions and date strings (by row, else nearest position), not an inverse map in JS.
 - The axis label is the offset of the full range; it does not follow zoom.
 - Tests run the JavaScript in node (skipped without node).
+
+## [2026-12-17] done | Bugs from the review of dev (four models)
+- Default `AutoDateLocator` (released): ticks a week or more apart that fall on an off-day roll forward to the next business day instead of being dropped; closer ticks are dropped as before. The tick dump of all 30 gallery examples is identical before and after.
+- Time zones, one rule: time-zone-aware input is read in UTC, as Matplotlib stores it, with a `UserWarning` (`TZ_WARNING`). plotnine followed wall-clock time; it now follows the core. Not wall-clock: the released scale sees only Matplotlib's UTC floats.
+- `BusdayMap.ticks`: a day start at minute or second level names the day (it showed "00:00"); day intervals 5, 10, 20 and `freq="W"` count whole weeks of the weekmask (a 7-day week wandered across weekdays); `_clear_day_starts` takes the tick interval as its step (the median of the remaining ticks dropped one-per-day ticks) and uses searchsorted, not an n-by-m matrix.
+- `plotly.rangebreaks`: returns `[]` when nothing is cut out. `dygraphs.axis`: ignores NaT; skips a zoom level with more than twice `max_ticks` ticks before computing it (3 years of 5-minute data: peak 1.7 GB before, 0.12 GB after).
+- README plotly quick start: daily dates at midnight all fell inside the breaks of `bushours=(9, 17)`, so plotly drew nothing; it now cuts weekends only.
+

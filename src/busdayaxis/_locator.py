@@ -208,6 +208,26 @@ class AutoDateLocator(BusdayLocator):
             keep_midnight_ticks=keep_midnight_ticks,
         )
 
+    def _filter_ticks(
+        self, ticks: NDArray[np.float64] | Sequence[float]
+    ) -> Sequence[float]:
+        ticks_arr = np.asarray(ticks, dtype=float)
+        # Ticks a week or more apart (days 1, 8, 15, 22; month starts) that
+        # fall on an off-day move to the next business day: dropped, they
+        # can leave whole months without a tick.
+        if len(ticks_arr) > 1 and np.median(np.diff(ticks_arr)) >= 7:
+            ticks_arr = self._roll_to_busday(ticks_arr)
+        return super()._filter_ticks(ticks_arr)
+
+    def _roll_to_busday(self, ticks: NDArray[np.float64]) -> NDArray[np.float64]:
+        dts = num_to_datetime64(ticks)
+        days = dts.astype("datetime64[D]")
+        busday_kwargs = getattr(self.axis, "_busday_kwargs", {})
+        rolled = np.busday_offset(days, 0, roll="forward", **busday_kwargs)
+        at_midnight = dts == days.astype(dts.dtype)
+        dts = np.where(at_midnight, rolled.astype(dts.dtype), dts)
+        return np.unique(datetime64_to_num(dts))
+
 
 class WeekdayLocator(BusdayLocator):
     def __init__(

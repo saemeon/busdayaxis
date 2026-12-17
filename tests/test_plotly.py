@@ -199,3 +199,8 @@ def test_plotly_adapter_does_not_import_plotly():
     }
     assert "plotly" not in names
     assert "matplotlib" not in names
+
+
+def test_rangebreaks_with_nothing_to_cut_is_empty():
+    # Every day a business day, all day: no break, and no range needed.
+    assert bplotly.rangebreaks(busdayaxis.BusdayMap(weekmask="1111111")) == []

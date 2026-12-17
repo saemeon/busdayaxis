@@ -14,6 +14,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+import numpy as np
+
 from busdayaxis._core import (
     HOURLY,
     BusdayMap,
@@ -116,14 +118,21 @@ def axis(
     ```
     """
     d = to_datetime64(dates).ravel()
-    if len(d) == 0:
+    valid = d[~np.isnat(d)]
+    if len(valid) == 0:
         raise ValueError("dates must not be empty")
-    lo, hi = d.min(), d.max()
+    lo, hi = valid.min(), valid.max()
     view = busday_map.ticks(lo, hi, freq=freq, fmt=fmt)
     levels = [[view.positions.tolist(), view.labels]]
     if zoom and freq is None:
         levels = []
+        counts = busday_map._counts(lo, hi)
         for f in ZOOM_FREQS:
+            unit, interval = parse_freq(f)
+            # Skip a level with far too many ticks before computing it: a
+            # minute level over years would take minutes and gigabytes.
+            if counts[unit] / interval > 2 * max_ticks:
+                continue
             ticks = busday_map.ticks(lo, hi, freq=f, fmt=fmt)
             if not 0 < len(ticks.labels) <= max_ticks:
                 continue
@@ -137,8 +146,13 @@ def axis(
         if not levels:
             levels = [[view.positions.tolist(), view.labels]]
 
-    positions = busday_map.to_busday(d).tolist()
-    labels = [t.strftime(value_fmt) for t in d.astype("datetime64[us]").astype(object)]
+    positions = np.full(len(d), np.nan)
+    positions[~np.isnat(d)] = busday_map.to_busday(valid)
+    positions = positions.tolist()
+    labels = [
+        "" if t is None else t.strftime(value_fmt)
+        for t in d.astype("datetime64[us]").astype(object)
+    ]
     settings: dict = {
         "ticker": _TICKER % json.dumps(levels),
         "value_formatter": _VALUE_FORMATTER

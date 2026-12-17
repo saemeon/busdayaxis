@@ -212,3 +212,34 @@ def test_microsecond_locator_ticks_are_distinct():
     pixels = ax.transData.transform(np.column_stack([ticks, np.zeros_like(ticks)]))
     assert len(np.unique(np.round(pixels[:, 0], 3))) == len(ticks) > 1
     plt.close(fig)
+
+
+def test_default_ticks_a_week_apart_move_off_weekends():
+    # 40 business days from Mon 6 January 2025 (to Fri 28 February). The
+    # default locator proposes days 1, 8, 15, 22 of each month; 1, 8, 15 and
+    # 22 February are Saturdays and used to be dropped, leaving February
+    # without a tick. They move to the following Monday.
+    dates = pd.bdate_range("2025-01-06", periods=40)
+    fig, ax = plt.subplots()
+    ax.plot(dates, np.arange(40))
+    ax.set_xscale("busday")
+    fig.canvas.draw()
+    ticks = [mdates.num2date(t).strftime("%Y-%m-%d") for t in ax.get_xticks()]
+    plt.close(fig)
+    assert ticks[:7] == [
+        "2025-01-08", "2025-01-15", "2025-01-22",
+        "2025-02-03", "2025-02-10", "2025-02-17", "2025-02-24",
+    ]  # fmt: skip
+
+
+def test_default_ticks_a_few_days_apart_still_skip_weekends():
+    # Ten business days: ticks every second day. A tick on a weekend is
+    # dropped, as before, not moved onto the next day's tick.
+    dates = pd.bdate_range("2025-01-06", periods=10)
+    fig, ax = plt.subplots()
+    ax.plot(dates, np.arange(10))
+    ax.set_xscale("busday")
+    fig.canvas.draw()
+    ticks = [mdates.num2date(t).strftime("%a %d") for t in ax.get_xticks()]
+    plt.close(fig)
+    assert ticks == ["Tue 07", "Thu 09", "Mon 13", "Wed 15", "Fri 17"]
