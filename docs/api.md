@@ -79,6 +79,14 @@
         - zoom_ticker
         - xticks
 
+## dygraphs
+
+::: busdayaxis.dygraphs
+    options:
+      show_source: false
+      members:
+        - axis
+
 ## Utilities
 
 ::: busdayaxis

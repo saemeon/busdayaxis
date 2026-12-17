@@ -15,6 +15,7 @@ nav:
   - Plotting libraries:
       - Altair: "libraries/altair.md"
       - Bokeh and hvPlot: "libraries/bokeh.md"
+      - dygraphs: "libraries/dygraphs.md"
       - plotly: "libraries/plotly.md"
       - "seaborn, pandas, mplfinance, Prophet": "libraries/matplotlib-based.md"
       - plotnine: "libraries/plotnine.md"
