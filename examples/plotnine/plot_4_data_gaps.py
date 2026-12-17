@@ -37,8 +37,8 @@ from plotnine import (
 import busdayaxis
 from busdayaxis.plotnine import scale_x_busday
 
-time = pd.date_range("2025-01-06", "2025-01-15", freq="h")
-open_ = (time.hour >= 9) & (time.hour <= 17) & (time.dayofweek < 5)
+time = pd.date_range("2025-01-06", "2025-01-14", freq="h")
+open_ = (time.hour >= 9) & (time.hour < 17) & (time.dayofweek < 5)
 halt = time.normalize() == pd.Timestamp("2025-01-09")
 time = time[open_ & ~halt]
 rng = np.random.default_rng(4)

@@ -34,10 +34,10 @@ from busdayaxis.plotnine import scale_x_busday
 
 busday_map = busdayaxis.BusdayMap()  # Monday to Friday, all day
 
-time = pd.date_range("2025-01-02", "2025-01-15", freq="h")
+time = pd.date_range("2025-01-02", periods=13 * 24, freq="h")
 pos = busday_map.to_busday(time)
 rng = np.random.default_rng(1)
-moves = np.diff(pos, prepend=pos[0]) > 1e-9  # business time passes
+moves = np.diff(pos, prepend=np.nan) > 0  # business time passes
 df = pd.DataFrame(
     {
         "time": time,

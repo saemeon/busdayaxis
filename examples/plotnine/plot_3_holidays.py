@@ -49,7 +49,7 @@ busday_map = busdayaxis.BusdayMap(holidays=holidays)  # Mon-Fri, without holiday
 time = pd.date_range(start, end, freq="h")
 pos = busday_map.to_busday(time)
 rng = np.random.default_rng(3)
-moves = np.diff(pos, prepend=pos[0]) > 1e-9  # trading time passes
+moves = np.diff(pos, prepend=np.nan) > 0  # trading time passes
 df = pd.DataFrame(
     {
         "time": time,

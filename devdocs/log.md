@@ -183,3 +183,6 @@ Dash, Streamlit, Panel and NiceGUI show the charts of plotly, Altair, Bokeh, Mat
 - NiceGUI `ui.altair` needs `anywidget`. `ui.echart` runs a value as JavaScript only under a key that starts with `":"`; the ECharts formatter of `echarts.axis` is moved to `":formatter"`. `ui.highchart` with the default chart type needs `extras=["broken-axis"]`; without it Highcharts ignores the breaks.
 - The NiceGUI snippet uses `busdayaxis.echarts` and `busdayaxis.highcharts` from their adapter branches; the page does not link their API pages until they are on `dev`.
 
+
+## [2026-12-17] decision | One data set per scene across the libraries
+The library examples of one scene use the same data: remove weekends, business hours, lunch break and holiday, gaps in the data (plotly's dates, schedule and seed). Highcharts 1 and plotnine 1, 2 and 4 were changed to match; plotnine 2 now uses `bushours=(9, 17)`, the half-hour open has its own plotly example. Two keep their own data on purpose: ECharts 3 opens at 09:30 (it also shows the half-hour open), and Bokeh 4 mixes 30-minute and hourly steps (uneven data for `spacing`).

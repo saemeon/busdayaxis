@@ -19,7 +19,7 @@ import busdayaxis
 from busdayaxis import highcharts as bhighcharts
 
 busday_map = busdayaxis.BusdayMap()
-dates = pd.date_range("2025-01-06", "2025-01-25", freq="h")
+dates = pd.date_range("2025-01-02", periods=13 * 24, freq="h")
 y = prices(dates, busday_map, seed=1)
 
 plain = {

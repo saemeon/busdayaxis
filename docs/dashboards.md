@@ -155,7 +155,7 @@ Run it with `panel serve app.py`.
 
 ## NiceGUI
 
-NiceGUI has an element for each library. It also shows ECharts and Highcharts options as plain dicts, and the `busdayaxis.echarts` and `busdayaxis.highcharts` adapters write these dicts.
+NiceGUI has an element for each library. It also shows ECharts and Highcharts options as plain dicts, and the [`busdayaxis.echarts`](api/echarts.md) and [`busdayaxis.highcharts`](api/highcharts.md) adapters write these dicts.
 
 ```python
 import altair as alt
