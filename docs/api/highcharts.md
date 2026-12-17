@@ -34,12 +34,7 @@ Highcharts JS is commercial software. It is free for non-commercial use (persona
 
 ## Examples
 
-Each example compares Highcharts' own datetime axis (off-time shaded) with busdayaxis, on the same data. The [gallery](../generated/gallery/index.md) shows them, with their code.
-
-- [Remove the weekend](../generated/gallery/highcharts/plot_highcharts_1_remove_weekend.md): Hourly prices on weekdays, around the clock. On Highcharts' datetime axis each weekend is a plateau (shaded). `breaks(BusdayMap())` gives one break that repeats every week; `tick_positions` keeps the ticks on business days.
-- [Lunch break and holiday](../generated/gallery/highcharts/plot_highcharts_2_lunch_holiday.md): Trading 09:00-12:00 and 13:30-17:00, with Monday 20 January a holiday. The usual recipe of repeating breaks cuts out lunches, nights and the weekend, but leaves the holiday as a plateau. busdayaxis adds a break for the holiday, and `tick_positions` labels the days.
-- [Ordinal axis and uneven data](../generated/gallery/highcharts/plot_highcharts_3_ordinal.md): Prices every 5 minutes in the morning and every 30 minutes in the afternoon. Highcharts Stock's ordinal axis gives the morning six times the width of the afternoon. busdayaxis keeps time to scale.
-- [Gaps in the data](../generated/gallery/highcharts/plot_highcharts_4_data_gaps.md): No data on Thursday 9 January (a trading halt). Data mode (`BusdayMap(data=dates)`) cuts out the nights, the weekend and the halt, as far as the data shows them; each gap keeps one step.
+The [Highcharts examples](../generated/gallery/index.md#highcharts) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
 ## Limits
 

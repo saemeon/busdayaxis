@@ -173,3 +173,6 @@ Prototype (ECharts 6.1.0 from jsDelivr, pyecharts 2.1.0, in the in-app browser):
 - The examples are plain HTML pages with the options dict, not highcharts-stock objects: no Python dependency for the docs, and the same dict goes to any route. highcharts-stock is a test dependency only, to check it accepts the dicts.
 - The examples load Highcharts Stock from jsDelivr (`npm/highcharts@13`), not code.highcharts.com: the latter answers 403 without a Referer header, so pages opened from disk and the headless thumbnail run get no chart.
 - Licence: Highcharts JS is commercial, free for non-commercial use; the docs page says so. Nothing of Highcharts is in the repo or the package.
+
+## [2026-12-17] decision | plotly second; API pages link the gallery, not each example
+plotly is the second library after Matplotlib: it comes directly after Matplotlib in the API nav, the API index, the README and the overview, and its gallery folder is `examples/2_plotly` (sub-galleries sort by folder name). The API pages no longer list each example; one link points to the library's section of the gallery.

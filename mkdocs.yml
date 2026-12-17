@@ -13,6 +13,7 @@ nav:
   - API:
       - "api/index.md"
       - Matplotlib: "api/matplotlib.md"
+      - plotly: "api/plotly.md"
       - BusdayMap: "api/busdaymap.md"
       - Altair: "api/altair.md"
       - Bokeh and hvPlot: "api/bokeh.md"
@@ -20,7 +21,6 @@ nav:
       - dygraphs: "api/dygraphs.md"
       - ECharts: "api/echarts.md"
       - Highcharts: "api/highcharts.md"
-      - plotly: "api/plotly.md"
       - plotnine: "api/plotnine.md"
       - pyqtgraph: "api/pyqtgraph.md"
   - Examples: "generated/gallery"

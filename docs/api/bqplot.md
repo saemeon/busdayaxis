@@ -31,11 +31,7 @@ Without a kernel, use `bq.Axis(scale=x_scale, **bbqplot.axis_ticks(busday_map, d
 
 ## Examples
 
-Each example compares bqplot's `DateScale` (off-time shaded) with busdayaxis, on the same data. The [gallery](../generated/gallery/index.md) shows them, with their code. The gallery pages are static HTML without a kernel: you can pan and zoom, but the busdayaxis ticks do not follow.
-
-- [Remove weekends](../generated/gallery/bqplot/plot_bqplot_1_remove_weekend.md): Problem: every weekend shows as a flat plateau or a long straight line. Hourly prices that do not move on Saturday and Sunday. On bqplot's `DateScale` each weekend is a flat plateau (shaded). With busdayaxis the weekends are gone.
-- [Business hours](../generated/gallery/bqplot/plot_bqplot_2_business_hours.md): Problem: on an intraday chart the nights and the weekend take most of the width. 15-minute prices that move only from 09:00 to 17:00. busdayaxis cuts the nights and the weekend out.
-- [Lunch break and holiday](../generated/gallery/bqplot/plot_bqplot_3_lunch_and_holiday.md): Problem: once the weekends are gone, holidays (and the lunch break) still show. Trading 09:00-12:00 and 13:30-17:00, with Monday 20 January a holiday. busdayaxis cuts every pause out, and its ticks skip the holiday.
+The [bqplot examples](../generated/gallery/index.md#bqplot) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
 ## Limits
 

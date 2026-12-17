@@ -20,12 +20,7 @@ Zoom (`coord_cartesian(xlim=...)`, with datetimes) and facets with free scales g
 
 ## Examples
 
-Each example compares the library's own axis (off-time shaded) with busdayaxis, on the same data. The [gallery](../generated/gallery/index.md) shows them, with their code.
-
-- [Weekends show as flat plateaus](../generated/gallery/plotnine/plot_1_remove_weekend.md): Hourly prices that do not move at the weekend. On the calendar axis each weekend is a flat plateau. `scale_x_busday(BusdayMap())` leaves the weekends out.
-- [Nights take most of the width](../generated/gallery/plotnine/plot_2_business_hours.md): 15-minute prices that move only from 09:30 to 16:00. The nights and the weekend take most of the calendar axis. `BusdayMap(bushours=(9.5, 16))` leaves them out; a session that opens at a half hour works as well.
-- [Holidays still show next to the weekends](../generated/gallery/plotnine/plot_3_holidays.md): Hourly prices around Christmas and New Year 2024/25, on NYSE trading days. Without the weekends, the holidays (25 December, 1 January, 9 January) are still plateaus. `holidays_from_exchange` reads them from the exchange calendar, and `BusdayMap(holidays=...)` leaves them out.
-- [Gaps in the data drawn as long lines](../generated/gallery/plotnine/plot_4_data_gaps.md): No data at night, at the weekend and on Thursday 9 January (a trading halt). plotnine draws straight lines across the missing time. Data mode (`BusdayMap(data=df["time"])`) cuts each gap down to one step; with `spacing="equal"` every data point gets the same width, and the axis keeps its date labels.
+The [plotnine examples](../generated/gallery/index.md#plotnine) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
 ## Limits
 

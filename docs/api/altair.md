@@ -10,13 +10,7 @@ Vega-Lite has no time axis that leaves out time. The route of `busdayaxis`:
 
 ## Examples
 
-Each example compares the library's own axis (off-time shaded) with busdayaxis, on the same data. The [gallery](../generated/gallery/index.md) shows them, with their code.
-
-- [Weekends as flat plateaus](../generated/gallery/altair/plot_altair_1_remove_weekend.md): On an hourly price chart every weekend is a flat plateau two days wide, although nothing happens. `BusdayMap()` leaves the weekends out.
-- [Nights take most of the width](../generated/gallery/altair/plot_altair_2_business_hours.md): On an intraday chart the nights and the weekend take most of the width, and the trading hours are squeezed between plateaus. `BusdayMap(bushours=(9, 17))` leaves them out, with ticks and labels in business time.
-- [Holidays next to the weekends](../generated/gallery/altair/plot_altair_3_holidays.md): Daily closes over the turn of the year still show the exchange holidays as plateaus, next to the weekends. `BusdayMap(holidays=...)` leaves them out; `busdayaxis.holidays_from_exchange` gives the dates of an exchange.
-- [Gaps in the data](../generated/gallery/altair/plot_altair_4_data_gaps.md): No data at night, at the weekend and on Thursday 9 January (a trading halt). Altair draws long straight lines across the missing time. Data mode, `BusdayMap(data=dates)`, leaves out what the data leaves out; each gap keeps one step.
-- [Equal width per data point, with pan and zoom](../generated/gallery/altair/plot_altair_5_ordinal_workaround.md): People want every data point to take the same width, as on a category axis. The usual workaround in Altair is an ordinal axis of date strings (middle): the gaps are gone, but every entry is a label, and pan and zoom no longer work, because scale bindings need a continuous scale. `BusdayMap(data=dates, spacing="equal")` on a quantitative axis gives equal width, sparse date labels, and pan and zoom (bottom).
+The [Altair examples](../generated/gallery/index.md#altair) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
 ## Limits
 

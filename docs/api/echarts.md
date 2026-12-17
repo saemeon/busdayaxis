@@ -25,13 +25,7 @@ chart.set_global_opts(
 
 ## Examples
 
-Each example compares the library's own axis (off-time shaded) with busdayaxis, on the same data. The [gallery](../generated/gallery/index.md) shows them, with their code.
-
-- [Remove weekends](../generated/gallery/echarts/plot_echarts_1_remove_weekend.md): Hourly prices that do not move on Saturday and Sunday. On ECharts' time axis each weekend is a flat plateau (shaded). `breaks(BusdayMap(), start, end)` writes the breaks that cut the weekends out.
-- [Business hours](../generated/gallery/echarts/plot_echarts_2_business_hours.md): 15-minute prices that move only from 09:00 to 17:00. The nights and the weekend take most of the width on ECharts' time axis. `axis(...)` cuts them out and labels the axis with the busdayaxis ticks.
-- [Lunch break, holiday and half-hour open](../generated/gallery/echarts/plot_echarts_3_lunch_and_holiday.md): Trading 09:30-12:00 and 13:30-17:00, with Monday 20 January a holiday. busdayaxis writes one break per pause, and its ticks skip the holiday.
-- [Gaps in the data](../generated/gallery/echarts/plot_echarts_4_data_gaps.md): No data on Thursday 9 January (a trading halt), and none at night or at the weekend. ECharts draws straight lines across the missing time. Data mode (`BusdayMap(data=dates)`) cuts out what the data leaves out; each gap keeps one step.
-- [Many breaks: tick labels](../generated/gallery/echarts/plot_echarts_5_many_breaks.md): Three months of half-hourly prices with a lunch break: 125 breaks. With breaks alone, ECharts' labels at the break edges pile up into a black band. `axis` shows the busdayaxis ticks instead.
+The [ECharts examples](../generated/gallery/index.md#echarts) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
 ## Limits
 

@@ -24,12 +24,7 @@ The plots on this site are PNG exports of the Qt windows. Run an example to get 
 
 ## Examples
 
-Each example compares pyqtgraph's `DateAxisItem` (off-time shaded) with busdayaxis, on the same data. The [gallery](../generated/gallery/index.md) shows them, with their code.
-
-- [Remove weekends](../generated/gallery/pyqtgraph/plot_pyqtgraph_1_remove_weekend.md): Problem: every weekend shows as a flat plateau. Hourly prices that do not move on Saturday and Sunday. On `DateAxisItem` each weekend is a flat plateau (shaded). With busdayaxis the weekends are gone.
-- [Business hours, with a crosshair readout](../generated/gallery/pyqtgraph/plot_pyqtgraph_2_business_hours.md): Problem: on an intraday chart the nights and the weekend take most of the width. 15-minute prices that move only from 09:00 to 17:00. busdayaxis cuts the nights and the weekend out. A crosshair shows the datetime under the mouse, from `datetime_at`.
-- [Lunch break and holiday](../generated/gallery/pyqtgraph/plot_pyqtgraph_3_lunch_and_holiday.md): Problem: once the weekends are gone, holidays (and the lunch break) still show. Trading 09:00-12:00 and 13:30-17:00, with Monday 20 January a holiday. busdayaxis cuts every pause out; its ticks skip the holiday.
-- [Gaps in the data](../generated/gallery/pyqtgraph/plot_pyqtgraph_4_data_gaps.md): Problem: gaps in the data itself are drawn as long straight lines. No data on Thursday 9 January (a trading halt), and none at night or at the weekend. Data mode (`BusdayMap(data=dates)`) cuts out what the data leaves out; each gap keeps one step. With `spacing="equal"` every data point gets the same width.
+The [pyqtgraph examples](../generated/gallery/index.md#pyqtgraph) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
 ## Limits
 

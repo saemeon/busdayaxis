@@ -100,6 +100,13 @@ Time series that only evolve on business days — prices, signals, operational m
 
 These draw on Matplotlib axes, and so does seaborn's objects interface (`so.Plot`): set the busday scale after they have drawn. See [seaborn, pandas, mplfinance, Prophet](https://saemeon.github.io/busdayaxis/api/matplotlib/#seaborn-pandas-mplfinance-prophet) for the flags each needs.
 
+### plotly
+
+See [plotly](https://saemeon.github.io/busdayaxis/api/plotly/) for the routes and an example.
+
+- `busdayaxis.plotly.rangebreaks`: plotly `rangebreaks` that cut the off-time out of plotly's own date axis
+- `busdayaxis.plotly.tickvals`: tick values and labels from `busdayaxis`, for a date axis or for a numeric axis of business time (equal spacing, `scattergl`)
+
 ### Altair
 
 See [Altair](https://saemeon.github.io/busdayaxis/api/altair/) for the route and an example.
@@ -140,13 +147,6 @@ See [Highcharts](https://saemeon.github.io/busdayaxis/api/highcharts/) for the r
 
 - `busdayaxis.highcharts.breaks`: Highcharts `xAxis.breaks` that cut the off-time out of a datetime axis: the weekly schedule as repeating breaks, holidays and data gaps as one break each
 - `busdayaxis.highcharts.tick_positions`: tick positions and labels from `busdayaxis`, at the session open where Highcharts would drop a tick inside a break
-
-### plotly
-
-See [plotly](https://saemeon.github.io/busdayaxis/api/plotly/) for the routes and an example.
-
-- `busdayaxis.plotly.rangebreaks`: plotly `rangebreaks` that cut the off-time out of plotly's own date axis
-- `busdayaxis.plotly.tickvals`: tick values and labels from `busdayaxis`, for a date axis or for a numeric axis of business time (equal spacing, `scattergl`)
 
 ### plotnine
 

@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GALLERY = ROOT / "docs" / "generated" / "gallery"
 OUT = ROOT / "docs" / "assets" / "thumbs"
-LIBRARIES = ["altair", "bokeh", "bqplot", "dygraphs", "echarts", "highcharts", "plotly", "pyqtgraph"]
+LIBRARIES = ["altair", "bokeh", "bqplot", "dygraphs", "echarts", "highcharts", "2_plotly", "pyqtgraph"]
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
