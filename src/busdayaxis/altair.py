@@ -78,7 +78,8 @@ def axis(
     Returns
     -------
     dict
-        The Vega-Lite axis properties ``values``, ``labelExpr`` and ``title``.
+        The Vega-Lite axis properties ``values``, ``tickCount``,
+        ``labelExpr`` and ``title``.
     """
     lo, hi = _range(busday_map, start, end)
     ticks = busday_map.ticks(
@@ -87,6 +88,9 @@ def axis(
     values = ticks.positions.tolist()
     properties = {
         "values": values,
+        # Without it, a layer with a plain quantitative x (a rule, a text)
+        # makes Vega thin the values to its own tick count.
+        "tickCount": len(values),
         "labelExpr": _label_expr(values, ticks.labels),
         "title": ticks.offset or None,
     }
@@ -142,6 +146,12 @@ def x(
     dates in another column for tooltips. As with `axis`, the ticks do not
     change on zoom. Imports Altair.
 
+    A chained ``.title(...)`` replaces the offset text. A chained
+    ``.axis(...)`` or ``.scale(...)`` replaces the whole axis or scale, and
+    the busday ticks or domain are lost: add properties to the dicts of
+    `axis` and `scale` instead, as in
+    ``alt.X("pos:Q", axis=alt.Axis(**axis(...), labelAngle=-45))``.
+
     Parameters
     ----------
     busday_map : BusdayMap
@@ -187,12 +197,13 @@ def x(
     axis_properties = axis(
         busday_map, lo, hi, freq=freq, fmt=fmt, minticks=minticks, maxticks=maxticks
     )
-    if title is not None:
-        # On the axis, not the channel: the axis title wins in Vega-Lite.
-        axis_properties["title"] = title
+    offset = axis_properties.pop("title")
+    # On the channel, not the axis (where it would win): then a chained
+    # ``.title(...)`` replaces it.
     channel = alt.X(
         field,
         type="quantitative",
+        title=title if title is not None else offset,
         axis=alt.Axis(**axis_properties),
         scale=alt.Scale(**scale(busday_map, lo, hi)),
     )

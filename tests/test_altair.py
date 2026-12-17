@@ -103,6 +103,7 @@ def test_other_values_get_no_label():
     bmap = _bmap()
     props = baltair.axis(bmap, START, END, freq="D")
     props["values"] = [*props["values"], MONDAY + 1 / 6]
+    props["tickCount"] += 1
     chart = _tick_chart(bmap, props, baltair.scale(bmap, START, END))
     assert _svg_texts(chart) == ["06", "07", "08", "09", "10", "2025-Jan"]
 
@@ -124,14 +125,54 @@ def test_x_is_a_quantitative_channel_with_axis_and_scale():
     spec = baltair.x(bmap, START, END, field="pos", freq="D").to_dict()
     assert spec["field"] == "pos"
     assert spec["type"] == "quantitative"
-    assert spec["axis"] == baltair.axis(bmap, START, END, freq="D")
+    want_axis = baltair.axis(bmap, START, END, freq="D")
+    # The offset text is the channel title, so that .title() can replace it.
+    assert spec["title"] == want_axis.pop("title")
+    assert spec["axis"] == want_axis
     assert spec["scale"] == baltair.scale(bmap, START, END)
 
 
 def test_x_title_replaces_the_offset():
     pytest.importorskip("altair")
     spec = baltair.x(_bmap(), START, END, field="pos", title="Time").to_dict()
-    assert spec["axis"]["title"] == "Time"
+    assert spec["title"] == "Time"
+    assert "title" not in spec["axis"]
+
+
+def test_chained_title_replaces_the_offset():
+    # Regression: the offset was the axis title, which wins over a chained
+    # .title() in Vega-Lite, so the chart kept "2025-Jan".
+    pytest.importorskip("altair")
+    spec = baltair.x(_bmap(), START, END, field="pos").title("Time").to_dict()
+    assert spec["title"] == "Time"
+    assert "title" not in spec["axis"]
+
+
+def test_layered_chart_keeps_every_tick():
+    # Regression: a layer with a plain "pos:Q" x (a rule at an event) made
+    # Vega thin the 10 fixed values to ceil(width / 40) = 8 or fewer.
+    alt = pytest.importorskip("altair")
+    bmap = _bmap()
+    end = "2025-01-17 17:00"
+    dates = pd.bdate_range(START, end)
+    df = pd.DataFrame({"pos": bmap.to_busday(dates), "y": range(len(dates))})
+    line = (
+        alt.Chart(df)
+        .mark_line()
+        .encode(x=baltair.x(bmap, START, end, field="pos", freq="D"), y="y:Q")
+    )
+    rule = alt.Chart(df.iloc[[3]]).mark_rule().encode(x="pos:Q")
+    texts = _svg_texts(alt.layer(line, rule).properties(width=300))
+    days = ["06", "07", "08", "09", "10", "13", "14", "15", "16", "17"]
+    assert [t for t in texts if t in days] == days
+
+
+def test_scale_domain_in_either_order():
+    # Regression: scale(bmap, end, start) gave a reversed domain.
+    bmap = _bmap()
+    assert baltair.scale(bmap, END, START) == baltair.scale(bmap, START, END)
+    lo, hi = baltair.scale(bmap, END, START)["domain"]
+    assert lo < hi
 
 
 def test_interactive_chart_keeps_the_axis():

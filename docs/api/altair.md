@@ -5,7 +5,7 @@
 Vega-Lite has no time axis that leaves out time. The route of `busdayaxis`:
 
 - Add a column of axis positions, `busday_map.to_busday(dates)`, and plot it on a quantitative axis. Pan and zoom work.
-- `x(busday_map, start, end, field=...)` returns the `alt.X`: the tick positions of `BusdayMap.ticks` as `axis.values`, a `labelExpr` that gives each its label, and the offset text as axis title. `axis` and `scale` give the same as plain dicts, for your own `alt.X` or `alt.Y`.
+- `x(busday_map, start, end, field=...)` returns the `alt.X`: the tick positions of `BusdayMap.ticks` as `axis.values`, a `labelExpr` that gives each its label, and the offset text as title (a chained `.title(...)` replaces it). `axis` and `scale` give the same as plain dicts, for your own `alt.X` or `alt.Y`.
 - Keep the dates in another column, for tooltips (`"date:T"`).
 
 ## Examples
@@ -20,6 +20,7 @@ Vega-Lite has no time scale that leaves time out; its scales for dates are `time
 
 - Ticks are fixed: they do not change when you zoom. Ticks outside the view disappear, and no new ticks appear, so zoomed in far, the axis can show one tick or none.
 - The x values are business-time positions, not dates. Selections and filters on x work in positions; use the date column for anything that needs dates.
+- A chained `.axis(...)` or `.scale(...)` on the result of `x` replaces the whole axis or scale, and the busday ticks or domain are lost. Add properties to the dicts instead: `alt.X("pos:Q", axis=alt.Axis(**baltair.axis(...), labelAngle=-45), scale=alt.Scale(**baltair.scale(...)))`.
 
 ## API
 
