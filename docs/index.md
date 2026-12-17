@@ -2,7 +2,7 @@
 
 Business-time axes for time-series plots. `busdayaxis` leaves out weekends, holidays, off-hours and, if you want, the gaps in your data, so that every unit on the axis is active time. You do not preprocess the data.
 
-At its core is a Matplotlib scale, `"busday"`. The business-time logic under it is plain numpy (`BusdayMap`), so other plotting libraries can use the same axis: plotly, plotnine, Altair, Bokeh and dygraphs, each through its own module.
+At its core is a Matplotlib scale, `"busday"`. The business-time logic under it is plain numpy (`BusdayMap`), so other plotting libraries can use the same axis: plotly, plotnine, Altair, Bokeh, dygraphs and ECharts, each through its own module.
 
 ![Remove weekend gaps](https://raw.githubusercontent.com/saemeon/busdayaxis/main/docs/assets/remove_weekend.png)
 
@@ -108,6 +108,13 @@ See [Bokeh and hvPlot](api/bokeh.md) for the routes and an example.
 See [dygraphs](api/dygraphs.md) for the route and examples.
 
 - `busdayaxis.dygraphs.axis`: keyword arguments for `Dygraph.axis("x", ...)`, for x values from `BusdayMap.to_busday`: a JavaScript ticker with the busdayaxis ticks, which follow zoom, and the real dates in the legend
+
+### ECharts
+
+See [ECharts](api/echarts.md) for the route and examples.
+
+- `busdayaxis.echarts.breaks`: ECharts 6 axis breaks (`gap: 0`) that cut the off-time out of a time axis, one per night, weekend, holiday, lunch break or data gap
+- `busdayaxis.echarts.axis`: the whole `xAxis` option: the breaks, hidden break marks and the busdayaxis ticks and labels
 
 ### plotly
 

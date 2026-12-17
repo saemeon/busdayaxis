@@ -4,9 +4,9 @@ Used twice by ``mkdocs.yml``: as a mkdocs hook, which puts this folder on the
 import path, and as the gallery's image scraper ``gallery_html``.
 
 The scraper takes the chart that ends a code block, as a notebook shows it:
-a plotly figure, a Bokeh layout, an Altair chart, a dygraphs chart, or an
-``HTMLPage``. It writes the chart to a standalone HTML file next to the
-gallery images and embeds the file in an iframe.
+a plotly figure, a Bokeh layout, an Altair chart, a dygraphs chart, a
+pyecharts chart, or an ``HTMLPage``. It writes the chart to a standalone HTML
+file next to the gallery images and embeds the file in an iframe.
 """
 
 from __future__ import annotations
@@ -18,7 +18,11 @@ from typing import Any
 from mkdocs.plugins import event_priority
 
 #: Types whose repr the gallery must not print under the chart.
-REPR_TYPES = "plotly|bokeh|altair|dygraphs|HTMLPage"
+REPR_TYPES = "plotly|bokeh|altair|dygraphs|pyecharts|HTMLPage"
+
+# pyecharts' default host for the ECharts script had an expired certificate
+# (2026-12-17); jsDelivr serves the same ECharts 6 build.
+ECHARTS_HOST = "https://cdn.jsdelivr.net/npm/echarts@6/dist/"
 
 # An iframe of the chart's own height, when the chart knows it.
 IFRAME_FIXED = (
@@ -64,6 +68,10 @@ def to_html(chart: object) -> tuple[str, int | None] | None:
 
         if isinstance(chart, LayoutDOM):
             return file_html(chart, CDN), None
+    if package == "pyecharts" and hasattr(chart, "render_embed"):
+        chart.js_host = ECHARTS_HOST  # type: ignore[attr-defined]
+        height = int(str(chart.height).removesuffix("px")) + 20  # type: ignore[attr-defined]
+        return chart.render_embed(), height  # type: ignore[attr-defined]
     if package in ("altair", "dygraphs") and hasattr(chart, "to_html"):
         return chart.to_html(), None  # type: ignore[attr-defined]
     return None

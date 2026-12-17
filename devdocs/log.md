@@ -129,3 +129,13 @@ The menu had API, Plotting libraries and Examples side by side, and each library
 
 ## [2026-12-17] done | Matplotlib groups first in the gallery
 The gallery sections that use the busday scale come first, each headed "Matplotlib: …": the folders are `0_financial_plots` and `1_other_libraries`, as mkdocs-gallery sorts sub-galleries by folder name (its `subsection_order` is broken in 0.10.4) and cannot nest them. Their page URLs changed. The known-limitations example (non-linear scales and `vlines`) is now `examples/plot_9d_known_limitations.py`, last in the Matplotlib section.
+
+## [2026-12-17] decision | ECharts adapter: axis breaks plus busdayaxis ticks
+Prototype (ECharts 6.1.0 from jsDelivr, pyecharts 2.1.0, in the in-app browser): `xAxis.breaks` with `gap: 0` on a `time` axis cuts out nights, a lunch break, the weekend, a holiday and a 09:30 open correctly. A year of 15-minute data (7,453 points, 513 breaks) renders in about 78 ms; a zoom takes about 3 ms. So `busdayaxis.echarts` takes the break route, not the numeric route (value axis on `to_busday`).
+- ECharts labels both edges of every break and has no option to turn that off (`breakTicks: 'only_break'` is internal). With hundreds of breaks the axis has only these labels and the plot layout collapses; the zig-zag break marks fill the plot. So `axis(map, start, end)` hides `breakArea` and sets `axisTick`/`axisLabel.customValues` from `BusdayMap.ticks` (at the session open, as `plotly.tickvals`), with a JS formatter that looks the label up. These ticks do not follow dataZoom; `breaks` alone keeps ECharts' own ticks for short ranges.
+- Break bounds and tick values are local date strings by default: ECharts reads date strings in the browser's time zone, as it reads string data. `epoch_ms=True` gives numbers, for numeric data with `useUTC: true`. The formatter's table keys are local date strings; tests run it in node under three time zones.
+- pyecharts JSON-escapes `JsCode` source, so double quotes and backslashes break it: labels are percent-encoded and decoded in JS. `js_code=` takes the host's wrapper (pyecharts `JsCode`); without it the formatter is a plain string.
+- `breaks` reuses the private `_cut_out` and `_view` of `busdayaxis.plotly` (no plotly import there), rather than moving them into the core.
+- Finding: ECharts draws a point inside a break at the break's position, so the examples leave out points in collapsed time. dataZoom percentages count calendar time.
+- Finding: pyecharts' default asset host (assets.pyecharts.org) served an expired certificate on 2026-12-17; the scraper sets the chart's `js_host` to jsDelivr.
+
