@@ -206,7 +206,7 @@ def zoom_ticker(
     end: ArrayLike,
     *,
     minticks: int = 5,
-    limit: int = 5000,
+    limit: int = 2000,
 ) -> dict:
     """Return Bokeh axis settings with ticks that follow pan and zoom.
 

@@ -1,7 +1,9 @@
 """A busday axis in Bokeh and hvPlot, from the same `busdayaxis.BusdayMap`.
 
-Writes four figures to one HTML file (default ``busday_bokeh.html``; pass a
-path as the first argument):
+Writes four figures to one HTML file (default
+``docs/assets/libraries/bokeh.html``, shown on the docs page
+``docs/libraries/bokeh.md``; pass another path as the first argument).
+BokehJS comes from the CDN.
 
 1. Bokeh, fixed ticks (``fixed_ticker``): nights, the lunch break and the
    weekend left out.
@@ -25,7 +27,8 @@ import numpy as np
 import pandas as pd
 from bokeh.layouts import column
 from bokeh.models import ColumnDataSource, HoverTool
-from bokeh.plotting import figure, output_file, save
+from bokeh.plotting import figure, save
+from bokeh.resources import CDN
 
 import busdayaxis
 from busdayaxis import bokeh as bbokeh
@@ -51,7 +54,12 @@ def price_figure(bmap: busdayaxis.BusdayMap, title: str) -> figure:
     source = ColumnDataSource(
         {"x": bmap.to_busday(dates), "date": dates, "price": prices}
     )
-    p = figure(title=title, width=900, height=280, tools="xpan,xwheel_zoom,reset")
+    p = figure(
+        title=title,
+        height=280,
+        sizing_mode="stretch_width",
+        tools="xpan,xwheel_zoom,reset",
+    )
     p.line("x", "price", source=source)
     p.scatter("x", "price", source=source, size=4)
     p.add_tools(
@@ -77,7 +85,7 @@ p2.xaxis.update(**bbokeh.zoom_ticker(equal, start, end))
 frame = pd.DataFrame({"x": schedule.to_busday(dates), "date": dates, "price": prices})
 offset = schedule.ticks(start, end).offset
 h3 = frame.hvplot.line(
-    x="x", y="price", hover_cols=["date"], width=900, height=280
+    x="x", y="price", hover_cols=["date"], height=280, responsive=True
 ).opts(
     xticks=bbokeh.xticks(schedule, start, end),
     xlabel=offset,
@@ -92,10 +100,16 @@ def busday_axis(plot: object, element: object) -> None:
 
 
 h4 = frame.hvplot.line(
-    x="x", y="price", hover_cols=["date"], width=900, height=280
+    x="x", y="price", hover_cols=["date"], height=280, responsive=True
 ).opts(hooks=[busday_axis], title="hvPlot, zoom_ticker in a hook")
 
-path = sys.argv[1] if len(sys.argv) > 1 else "busday_bokeh.html"
-output_file(path, title="busdayaxis with Bokeh")
-save(column(p1, p2, hv.render(h3, backend="bokeh"), hv.render(h4, backend="bokeh")))
+path = sys.argv[1] if len(sys.argv) > 1 else "docs/assets/libraries/bokeh.html"
+layout = column(
+    p1,
+    p2,
+    hv.render(h3, backend="bokeh"),
+    hv.render(h4, backend="bokeh"),
+    sizing_mode="stretch_width",
+)
+save(layout, filename=path, resources=CDN, title="busdayaxis with Bokeh")
 print(path)
