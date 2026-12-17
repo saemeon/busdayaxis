@@ -1,6 +1,6 @@
 # Bokeh and hvPlot
 
-`busdayaxis.bokeh` labels a Bokeh axis of business time. Bokeh has no date axis with gaps (bokeh issue 11593), so plot `busday_map.to_busday(dates)` on Bokeh's linear axis and label it with the busdayaxis ticks. The same works in hvPlot and HoloViews, which draw with Bokeh. Install Bokeh (and hvPlot) yourself.
+`busdayaxis.bokeh` labels a Bokeh axis of business time. Bokeh has no date axis with gaps, so plot `busday_map.to_busday(dates)` on Bokeh's linear axis and label it with the busdayaxis ticks. The same works in hvPlot and HoloViews, which draw with Bokeh. Install Bokeh (and hvPlot) yourself.
 
 Two routes, both for `p.xaxis.update(**...)`:
 
