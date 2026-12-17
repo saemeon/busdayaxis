@@ -51,6 +51,11 @@
   for x values from `map.to_busday(dates)`: a JavaScript ticker with
   busdayaxis's ticks, which follow zoom, a legend with the real dates, and
   the offset text as the axis label. dygraphs is not a dependency.
+- `busdayaxis.pyqtgraph`: the same axis in pyqtgraph. `BusdayAxisItem(map)`
+  is a `pyqtgraph.AxisItem` for x values from `map.to_busday(dates)`: its
+  ticks come from busdayaxis for the visible range, so they follow pan and
+  zoom, and `datetime_at(x)` turns a mouse position back into a datetime.
+  pyqtgraph is not a dependency.
 
 ### Fixed
 
