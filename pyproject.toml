@@ -44,6 +44,8 @@ test = [
     "pytest-cov",
     "seaborn>=0.13.2",
     "vl-convert-python>=1.9",
+    "pyqtgraph>=0.14.0",
+    "pyside6>=6.12.1",
 ]
 doc = [
     "mkdocs",
@@ -61,6 +63,8 @@ doc = [
     "bokeh>=3.9.2",
     "hvplot>=0.12.2",
     "dygraphs>=0.0.14",
+    "pyqtgraph>=0.14.0",
+    "pyside6>=6.12.1",
 ]
 dev = [
     "ruff",
