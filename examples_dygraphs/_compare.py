@@ -25,8 +25,10 @@ def prices(
 
 def date_chart(dates: pd.DatetimeIndex, y: np.ndarray, **options: object) -> Dygraph:
     """Return y on dygraphs' own date axis, with the dates shown in UTC."""
-    frame = pd.DataFrame({"price": y}, index=dates.tz_localize("UTC"))
-    return Dygraph(frame).options(colors=[COLOUR], **options)
+    # A naive index and labelsUTC: a UTC index makes the dygraphs package
+    # add a ticker that calls a function dygraph.js 2.2.1 does not have.
+    frame = pd.DataFrame({"price": y}, index=dates)
+    return Dygraph(frame).options(colors=[COLOUR], labels_utc=True, **options)
 
 
 def shade_off_time(
