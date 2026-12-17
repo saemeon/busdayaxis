@@ -5,10 +5,10 @@ import path, and as the gallery's image scraper ``gallery_html``.
 
 The scraper takes the chart that ends a code block, as a notebook shows it:
 a plotly figure, a Bokeh layout, an Altair chart, a dygraphs chart, a
-Jupyter widget (bqplot), a pyecharts chart, or an ``HTMLPage``. It writes the
-chart to a standalone HTML file next to the gallery images and embeds the file
-in an iframe. A pyqtgraph widget (a Qt window, not HTML) becomes a PNG image
-instead; the build draws Qt offscreen.
+Jupyter widget (bqplot), a pyecharts chart, or an ``HTMLPage`` (the dygraphs
+and Highcharts pages). It writes the chart to a standalone HTML file next to
+the gallery images and embeds the file in an iframe. A pyqtgraph widget (a Qt
+window, not HTML) becomes a PNG image instead; the build draws Qt offscreen.
 """
 
 from __future__ import annotations

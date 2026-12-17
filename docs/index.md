@@ -123,6 +123,13 @@ See [ECharts](api/echarts.md) for the route and examples.
 - `busdayaxis.echarts.breaks`: ECharts 6 axis breaks (`gap: 0`) that cut the off-time out of a time axis, one per night, weekend, holiday, lunch break or data gap
 - `busdayaxis.echarts.axis`: the whole `xAxis` option: the breaks, hidden break marks and the busdayaxis ticks and labels
 
+### Highcharts
+
+See [Highcharts](api/highcharts.md) for the route and examples.
+
+- `busdayaxis.highcharts.breaks`: Highcharts `xAxis.breaks` that cut the off-time out of a datetime axis: the weekly schedule as repeating breaks, holidays and data gaps as one break each
+- `busdayaxis.highcharts.tick_positions`: tick positions and labels from `busdayaxis`, at the session open where Highcharts would drop a tick inside a break
+
 ### plotly
 
 See [plotly](api/plotly.md) for the routes and an example.

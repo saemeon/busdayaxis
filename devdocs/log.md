@@ -166,3 +166,10 @@ Prototype (ECharts 6.1.0 from jsDelivr, pyecharts 2.1.0, in the in-app browser):
 - Finding: ECharts draws a point inside a break at the break's position, so the examples leave out points in collapsed time. dataZoom percentages count calendar time.
 - Finding: pyecharts' default asset host (assets.pyecharts.org) served an expired certificate on 2026-12-17; the scraper sets the chart's `js_host` to jsDelivr.
 
+## [2026-12-17] decision | Highcharts adapter: breaks from a BusdayMap
+- `busdayaxis.highcharts.breaks` gives `xAxis.breaks`; Highcharts Stock's ordinal axis already hides time without data but gives every point the same width, and `repeat` breaks cannot express holidays or data gaps. The adapter adds these two.
+- Weekly schedule as `repeat` breaks (any range, few breaks); holidays and gaps as explicit breaks minus the repeats, so the list never overlaps. Highcharts would merge overlaps itself (its `setAxisTranslation` counts in/out edges), but a clean list is easier to check and matches the plotly adapter.
+- Labels without JavaScript: `labels.format` with a chain of `{#eq value ms}label{/eq}` blocks. A JS formatter would need a wrapper that evaluates JS strings (highcharts-core `CallbackFunction`, NiceGUI `:` keys).
+- The examples are plain HTML pages with the options dict, not highcharts-stock objects: no Python dependency for the docs, and the same dict goes to any route. highcharts-stock is a test dependency only, to check it accepts the dicts.
+- The examples load Highcharts Stock from jsDelivr (`npm/highcharts@13`), not code.highcharts.com: the latter answers 403 without a Referer header, so pages opened from disk and the headless thumbnail run get no chart.
+- Licence: Highcharts JS is commercial, free for non-commercial use; the docs page says so. Nothing of Highcharts is in the repo or the package.

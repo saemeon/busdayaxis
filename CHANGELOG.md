@@ -66,6 +66,12 @@
   with `gap: 0` that cut the collapsed time out of a time axis; `axis(map,
   start, end)` gives the whole `xAxis`, with the break marks hidden and
   busdayaxis's ticks and labels. ECharts is not a dependency.
+- `busdayaxis.highcharts`: the same axis in Highcharts. `breaks(map, start,
+  end)` gives `xAxis.breaks` for a datetime axis: the weekly schedule as
+  repeating breaks, holidays and data gaps as one break each, never
+  overlapping. `tick_positions(map, start, end)` gives busdayaxis's ticks and
+  labels; `to_ms(dates)` gives Highcharts timestamps. Highcharts is not a
+  dependency.
 
 ### Fixed
 

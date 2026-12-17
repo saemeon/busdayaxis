@@ -19,6 +19,7 @@ nav:
       - bqplot: "api/bqplot.md"
       - dygraphs: "api/dygraphs.md"
       - ECharts: "api/echarts.md"
+      - Highcharts: "api/highcharts.md"
       - plotly: "api/plotly.md"
       - plotnine: "api/plotnine.md"
       - pyqtgraph: "api/pyqtgraph.md"
