@@ -2,7 +2,7 @@
 
 Business-time axes for time-series plots. `busdayaxis` leaves out weekends, holidays, off-hours and, if you want, the gaps in your data, so that every unit on the axis is active time. You do not preprocess the data.
 
-At its core is a Matplotlib scale, `"busday"`. The business-time logic under it is plain numpy (`BusdayMap`), so other plotting libraries can use the same axis: plotly and plotnine are supported now, through `busdayaxis.plotly` and `busdayaxis.plotnine`.
+At its core is a Matplotlib scale, `"busday"`. The business-time logic under it is plain numpy (`BusdayMap`), so other plotting libraries can use the same axis: plotly is supported now, through `busdayaxis.plotly`.
 
 ![Remove weekend gaps](https://raw.githubusercontent.com/saemeon/busdayaxis/main/docs/assets/remove_weekend.png)
 
@@ -28,9 +28,7 @@ values = range(len(dates))
 
 fig, ax = plt.subplots()
 ax.plot(dates, values)
-ax.set_xscale(
-    "busday", bushours=(9, 17)
-)  # compress weekends (Mon–Fri default) and off-hours (business hours: 09:00–17:00)
+ax.set_xscale("busday", bushours=(9, 17))  # compress weekends (Mon–Fri default) and off-hours (business hours: 09:00–17:00)
 plt.show()
 ```
 
@@ -44,31 +42,12 @@ from busdayaxis import plotly as bplotly
 busday_map = busdayaxis.BusdayMap(bushours=(9, 17))
 fig = go.Figure(go.Scatter(x=dates, y=list(values)))
 fig.update_xaxes(
-    rangebreaks=bplotly.rangebreaks(
-        busday_map, dates[0], dates[-1]
-    ),  # plotly's date axis, off-time cut out
-    **bplotly.tickvals(
-        busday_map, dates[0], dates[-1]
-    ),  # the same ticks and labels as in Matplotlib
+    rangebreaks=bplotly.rangebreaks(busday_map, dates[0], dates[-1]),  # plotly's date axis, off-time cut out
+    **bplotly.tickvals(busday_map, dates[0], dates[-1]),  # the same ticks and labels as in Matplotlib
 )
 ```
 
 plotly is not a dependency of `busdayaxis`; install it yourself.
-
-### plotnine
-
-```python
-import busdayaxis
-from busdayaxis.plotnine import scale_x_busday
-from plotnine import aes, geom_line, ggplot
-
-busday_map = busdayaxis.BusdayMap(bushours=(9, 17))
-(
-    ggplot(df, aes("time", "value")) + geom_line() + scale_x_busday(busday_map)
-)  # the same ticks and labels as in Matplotlib
-```
-
-plotnine is not a dependency of `busdayaxis`; install it yourself.
 
 ## Why
 
@@ -112,6 +91,8 @@ See [plotly](libraries/plotly.md) for the routes and an example.
 - `busdayaxis.plotly.tickvals`: tick values and labels from `busdayaxis`, for a date axis or for a numeric axis of business time (equal spacing, `scattergl`)
 
 ### plotnine
+
+See [plotnine](libraries/plotnine.md) for the scale and examples.
 
 - `busdayaxis.plotnine.scale_x_busday`: a continuous x scale in business time, with the ticks and labels of `BusdayMap.ticks`; zoom and facets with free scales get their own ticks
 - `busdayaxis.plotnine.busday_trans`: the mizani transform under it, for `scale_x_continuous(trans=...)`
@@ -190,7 +171,7 @@ ax.plot(dates, values)
 
 ax.set_xscale("busday")  # compress weekends (Mon–Fri default)
 # or
-ax.set_xscale("busday", bushours=(9, 17))  # numeric hours
+ax.set_xscale("busday", bushours=(9, 17))           # numeric hours
 ax.set_xscale("busday", bushours=("09:00", "17:00"))  # ISO time strings
 ax.set_xscale("busday", bushours=(datetime.time(9), datetime.time(17)))  # datetime.time
 # or — multiple intervals (e.g. collapse a lunch break)
@@ -201,7 +182,9 @@ ax.set_xscale(  # per-day business hours
 )
 # or
 ax.set_xscale(  # custom week mask and holidays
-    "busday", weekmask="Sun Mon Tue Wed Thu", holidays=["2025-01-01"]
+    "busday",
+    weekmask="Sun Mon Tue Wed Thu",
+    holidays=["2025-01-01"]
 )
 ```
 
@@ -288,12 +271,10 @@ ax.xaxis.set_minor_formatter(mdates.DateFormatter("%a"))
 `mark_gaps` draws a visual indicator at every point where the axis collapses a gap — end of session, overnight, weekend, or holiday. Three styles are available:
 
 ```python
-busdayaxis.mark_gaps(ax)  # "vline": thin dashed vertical line (default)
-busdayaxis.mark_gaps(ax, style="broken")  # diagonal slash marks at top and bottom
-busdayaxis.mark_gaps(ax, style="both")  # vline + slash marks combined
-busdayaxis.mark_gaps(
-    ax, color="steelblue", alpha=0.4
-)  # keyword args forwarded to artists
+busdayaxis.mark_gaps(ax)                        # "vline": thin dashed vertical line (default)
+busdayaxis.mark_gaps(ax, style="broken")        # diagonal slash marks at top and bottom
+busdayaxis.mark_gaps(ax, style="both")          # vline + slash marks combined
+busdayaxis.mark_gaps(ax, color="steelblue", alpha=0.4)  # keyword args forwarded to artists
 ```
 
 ### Holidays from an exchange calendar
@@ -301,10 +282,10 @@ busdayaxis.mark_gaps(
 `holidays_from_exchange` extracts the `holidays=` list from any `exchange_calendars` or `pandas_market_calendars` calendar object — no manual date maintenance needed:
 
 ```python
-import pandas_market_calendars as mcal  # or: import exchange_calendars as xcals
+import pandas_market_calendars as mcal   # or: import exchange_calendars as xcals
 import busdayaxis
 
-cal = mcal.get_calendar("NYSE")  # or: xcals.get_calendar("XNYS")
+cal = mcal.get_calendar("NYSE")          # or: xcals.get_calendar("XNYS")
 holidays = busdayaxis.holidays_from_exchange(cal, "2025-01-01", "2025-12-31")
 ax.set_xscale("busday", holidays=holidays)
 ```
