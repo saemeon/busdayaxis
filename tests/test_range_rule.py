@@ -101,3 +101,10 @@ def test_plotnine_passes_maxticks():
     t = busday_trans(bmap, maxticks=3)
     week = np.array(["2025-01-06 09:00", "2025-01-10 17:00"], dtype="datetime64[m]")
     assert len(t.breaks(week)) == len(bmap.ticks(*week, maxticks=3).positions)
+
+
+def test_numbers_raise_where_the_library_does_not_use_milliseconds():
+    with pytest.raises(TypeError, match="not numbers"):
+        bplotly.tickvals(_bmap(), 1735894800000, 1736182800000)
+    with pytest.raises(TypeError, match="not numbers"):
+        _bmap().ticks(np.array([1735894800000, 1736182800000]))

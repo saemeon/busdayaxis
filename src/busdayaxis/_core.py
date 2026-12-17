@@ -1082,6 +1082,8 @@ class BusdayMap:
         ------
         ValueError
             If *freq* is not a valid tick frequency, or no range is given.
+        TypeError
+            If *start* or *end* holds numbers, not dates.
         """
         lo, hi = _range(self, start, end)
         per_week = int(np.count_nonzero(self._weekmask())) or 5
@@ -1240,15 +1242,40 @@ RANGE_ERROR = (
 )
 
 
+def _from_numbers(value: ArrayLike | None, numbers: str | None) -> ArrayLike | None:
+    """Return *value* as dates if it holds numbers in the unit *numbers*.
+
+    Numbers are refused if *numbers* is None: numpy would read them as
+    microseconds, which puts epoch milliseconds in 1970.
+    """
+    if value is None:
+        return None
+    arr = np.asarray(value)
+    if arr.dtype.kind not in "iuf":
+        return value
+    if numbers is None:
+        raise TypeError(
+            f"start and end must be dates, not numbers (got {value!r}). For "
+            "epoch milliseconds, pass np.asarray(x).astype('datetime64[ms]')."
+        )
+    return np.round(arr).astype("int64").astype(f"datetime64[{numbers}]")
+
+
 def _view(
-    busday_map: BusdayMap, start: ArrayLike | None, end: ArrayLike | None
+    busday_map: BusdayMap,
+    start: ArrayLike | None,
+    end: ArrayLike | None,
+    numbers: str | None = None,
 ) -> tuple[np.datetime64, np.datetime64] | None:
     """Return the range (first, last) that *start* and *end* give, or None.
 
     *start* and *end* are datetimes; or *start* is the array of plotted dates
     and *end* is None; or both are None and the map is in data mode, whose
-    first and last data point give the range.
+    first and last data point give the range. *numbers* is the unit of
+    numbers in *start* and *end* (``"ms"``); if None, numbers raise.
     """
+    start = _from_numbers(start, numbers)
+    end = _from_numbers(end, numbers)
     if start is not None and end is None:
         dates = to_datetime64(start).ravel()
         dates = dates[~np.isnat(dates)]
@@ -1269,10 +1296,13 @@ def _view(
 
 
 def _range(
-    busday_map: BusdayMap, start: ArrayLike | None, end: ArrayLike | None
+    busday_map: BusdayMap,
+    start: ArrayLike | None,
+    end: ArrayLike | None,
+    numbers: str | None = None,
 ) -> tuple[np.datetime64, np.datetime64]:
     """Return the range that *start* and *end* give; raise if there is none."""
-    view = _view(busday_map, start, end)
+    view = _view(busday_map, start, end, numbers)
     if view is None:
         raise ValueError(RANGE_ERROR)
     return view

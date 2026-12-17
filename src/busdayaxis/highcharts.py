@@ -163,7 +163,7 @@ def breaks(
         Needed if the map has holidays; not needed for a weekly schedule
         alone. If *start* is an array of dates and *end* is None, the first
         and last date. If both are None, the first and last data point in
-        data mode.
+        data mode. Numbers are epoch milliseconds, as from `to_ms`.
 
     Returns
     -------
@@ -200,7 +200,7 @@ def breaks(
     pattern = _pattern(busday_map)
     if not _has_extras(busday_map):
         return pattern
-    view = _view(busday_map, start, end)
+    view = _view(busday_map, start, end, "ms")
     if view is None:
         raise ValueError("Holidays need explicit breaks. " + RANGE_ERROR)
     cuts = _cut_out(busday_map, *view)
@@ -236,7 +236,8 @@ def tick_positions(
     start, end : datetime-like, array of datetimes or None, optional
         Range to label, in either order. If *start* is an array of dates and
         *end* is None, the first and last date. If both are None, the first
-        and last data point in data mode.
+        and last data point in data mode. Numbers are epoch milliseconds, as
+        from `to_ms`.
     freq, fmt : str or None, optional
         Tick frequency and label format, as for `BusdayMap.ticks`.
     minticks, maxticks : int or None, optional
@@ -250,7 +251,7 @@ def tick_positions(
         as a lookup by tick position and, if there is an offset text, the
         axis ``title``.
     """
-    lo, hi = _range(busday_map, start, end)
+    lo, hi = _range(busday_map, start, end, "ms")
     ticks = busday_map.ticks(
         lo, hi, freq=freq, fmt=fmt, minticks=minticks, maxticks=maxticks
     )

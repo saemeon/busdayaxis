@@ -253,3 +253,14 @@ def test_highcharts_stock_options():
         for b in got["breaks"]
     ] == x_axis["breaks"]
     assert got["tickPositions"] == x_axis["tickPositions"]
+
+
+def test_numbers_are_epoch_milliseconds():
+    # Regression: numbers were read as microseconds, so the range fell in
+    # 1970 and the holiday Mon 20 Jan 2025 got no break, without an error.
+    bmap = busdayaxis.BusdayMap(holidays=["2025-01-20"])
+    lo, hi = bhighcharts.to_ms(["2025-01-13", "2025-01-24"])
+    got = bhighcharts.breaks(bmap, lo, hi)
+    assert got == bhighcharts.breaks(bmap, "2025-01-13", "2025-01-24")
+    holiday = bhighcharts.to_ms(["2025-01-20"])[0]
+    assert any(b["from"] <= holiday < b["to"] for b in got if "repeat" not in b)

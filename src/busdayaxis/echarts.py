@@ -69,7 +69,8 @@ def breaks(
     start, end : datetime-like, array of datetimes or None, optional
         Range to cover, in either order. If *start* is an array of dates and
         *end* is None, the first and last date. If both are None, the first
-        and last data point in data mode.
+        and last data point in data mode. With *epoch_ms*, numbers are epoch
+        milliseconds.
     epoch_ms : bool, optional
         If True, the break bounds are epoch milliseconds (UTC), for data
         given as numbers; set ``useUTC: true`` so that ECharts labels them in
@@ -105,7 +106,8 @@ def breaks(
             "Axis breaks keep time proportional and cannot give "
             "spacing='equal'; plot busday_map.to_busday(dates) on a value axis."
         )
-    cuts = _cut_out(busday_map, *_range(busday_map, start, end))
+    numbers = "ms" if epoch_ms else None
+    cuts = _cut_out(busday_map, *_range(busday_map, start, end, numbers))
     starts = _values(cuts[:, 0], epoch_ms=epoch_ms)
     ends = _values(cuts[:, 1], epoch_ms=epoch_ms)
     return [{"start": s, "end": e, "gap": 0} for s, e in zip(starts, ends, strict=True)]
@@ -131,7 +133,8 @@ def axis(
     ``axisLabel.customValues``, with a JavaScript ``formatter`` that returns
     the busdayaxis labels). The offset text (the year or date that the
     labels leave out) is the axis name. The ticks are fixed: they do not
-    follow dataZoom.
+    follow dataZoom. Needs ECharts 6.1 or later: on 6.0.0, a formatter with
+    ``customValues`` stops the chart from drawing.
 
     Parameters
     ----------
@@ -140,7 +143,8 @@ def axis(
     start, end : datetime-like, array of datetimes or None, optional
         Range to cover and label, in either order. If *start* is an array of
         dates and *end* is None, the first and last date. If both are None,
-        the first and last data point in data mode.
+        the first and last data point in data mode. With *epoch_ms*, numbers
+        are epoch milliseconds.
     freq, fmt : str or None, optional
         Tick frequency and label format, as for `BusdayMap.ticks`.
     minticks, maxticks : int or None, optional
@@ -181,7 +185,7 @@ def axis(
     )
     ```
     """
-    lo, hi = _range(busday_map, start, end)
+    lo, hi = _range(busday_map, start, end, "ms" if epoch_ms else None)
     ticks = busday_map.ticks(
         lo, hi, freq=freq, fmt=fmt, minticks=minticks, maxticks=maxticks
     )

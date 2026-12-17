@@ -279,3 +279,21 @@ def test_echarts_adapter_does_not_import_echarts():
     }
     assert "pyecharts" not in names
     assert "matplotlib" not in names
+
+
+def test_epoch_ms_reads_numbers_as_milliseconds():
+    # Regression: numbers were read as microseconds, so the breaks of
+    # Fri 3 Jan 09:00 to Mon 6 Jan 17:00 UTC (in ms) landed in January 1970.
+    bmap = busdayaxis.BusdayMap(bushours=(9, 17))
+    got = becharts.breaks(bmap, 1735894800000, 1736182800000, epoch_ms=True)
+    want = becharts.breaks(bmap, "2025-01-03 09:00", "2025-01-06 17:00", epoch_ms=True)
+    assert got == want
+    # Fri 17:00 to Mon 09:00, by hand.
+    assert got == [{"start": 1735923600000, "end": 1736154000000, "gap": 0}]
+
+
+def test_numbers_without_epoch_ms_raise():
+    with pytest.raises(TypeError, match="not numbers"):
+        becharts.breaks(
+            busdayaxis.BusdayMap(bushours=(9, 17)), 1735894800000, 1736182800000
+        )

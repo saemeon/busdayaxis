@@ -33,12 +33,12 @@ ECharts 6 draws axis breaks itself, but each break is listed one by one (no repe
 
 ## Limits
 
-- Needs ECharts 6 (pyecharts 2.1 or later). Breaks are not available on category axes.
+- `breaks` needs ECharts 6 (pyecharts 2.1 or later). `axis` needs ECharts 6.1 or later: on 6.0.0 its label formatter stops the chart from drawing (ECharts issue 21343, fixed in 6.1.0). pyecharts' default host and Panel 1.11 serve 6.0.0; load ECharts from jsDelivr instead (see the last item). Breaks are not available on category axes.
 - The ticks of `axis` are fixed: they do not follow dataZoom. ECharts' own ticks would follow zoom, but with breaks it labels every break edge.
 - ECharts draws a data point inside a break at the break's position. Leave out the points in collapsed time (for example `busday_map.from_busday(busday_map.to_busday(dates)) == dates`).
 - `breaks` keeps time proportional, so it cannot give `spacing="equal"`. For equal spacing, plot `busday_map.to_busday(dates)` on a value axis.
 - The dataZoom slider and its percentages count calendar time, not business time.
-- pyecharts loads ECharts from `assets.pyecharts.org` by default. On 2026-12-17 that host served an expired certificate, and the charts stayed empty. Setting `CurrentConfig.ONLINE_HOST = "https://cdn.jsdelivr.net/npm/echarts@6/dist/"` before you create the chart loads the same ECharts build from jsDelivr.
+- pyecharts loads ECharts from `assets.pyecharts.org` by default. On 2026-12-17 that host served an expired certificate, and the charts stayed empty. Setting `CurrentConfig.ONLINE_HOST = "https://cdn.jsdelivr.net/npm/echarts@6/dist/"` before you create the chart loads the newest ECharts 6 from jsDelivr.
 
 ## API
 
