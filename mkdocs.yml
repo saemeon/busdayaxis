@@ -19,6 +19,7 @@ nav:
       - dygraphs: "api/dygraphs.md"
       - plotly: "api/plotly.md"
       - plotnine: "api/plotnine.md"
+      - pyqtgraph: "api/pyqtgraph.md"
   - Examples: "generated/gallery"
 
 theme:
@@ -126,9 +127,10 @@ plugins:
       examples_dirs: examples
       gallery_dirs: docs/generated/gallery
       within_subsection_order: FileNameSortKey
-      # plotly, Bokeh, Altair and dygraphs charts go into iframes (tools/gallery_html.py).
+      # plotly, Bokeh, Altair and dygraphs charts go into iframes, pyqtgraph
+      # windows into PNGs (tools/gallery_html.py).
       image_scrapers: ["matplotlib", "gallery_html"]
-      ignore_repr_types: "plotly|bokeh|altair|dygraphs|HTMLPage"
+      ignore_repr_types: "plotly|bokeh|altair|dygraphs|HTMLPage|GraphicsLayoutWidget"
       # Hide the "# mkdocs_gallery_thumbnail_path" lines in the shown code.
       remove_config_comments: true
       # Helper modules of the examples start with an underscore.

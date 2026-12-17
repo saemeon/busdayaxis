@@ -4,7 +4,8 @@ mkdocs-gallery makes thumbnails from Matplotlib figures only. For the plotly,
 Bokeh, Altair and dygraphs examples this script takes a screenshot of each
 chart with headless Chrome and writes it to
 ``docs/assets/thumbs/<example>.png``; each example names its
-PNG in a ``# mkdocs_gallery_thumbnail_path`` comment.
+PNG in a ``# mkdocs_gallery_thumbnail_path`` comment. The pyqtgraph
+examples are PNGs already (``tools/gallery_html.py``): the script copies them.
 
 Build the docs first (``mkdocs build``), as the charts come from
 ``docs/generated/gallery``. Run again after an example changes. Needs Google
@@ -13,6 +14,7 @@ Chrome and a network connection (the charts load their JavaScript from CDNs).
 Usage: ``python tools/snapshot_thumbnails.py [chrome]``
 """
 
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -21,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GALLERY = ROOT / "docs" / "generated" / "gallery"
 OUT = ROOT / "docs" / "assets" / "thumbs"
-LIBRARIES = ["altair", "bokeh", "dygraphs", "plotly"]
+LIBRARIES = ["altair", "bokeh", "dygraphs", "plotly", "pyqtgraph"]
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
@@ -50,11 +52,15 @@ def main() -> None:
     chrome = sys.argv[1] if len(sys.argv) > 1 else CHROME
     for library in LIBRARIES:
         for script in sorted((ROOT / "examples" / library).glob("plot_*.py")):
-            html = GALLERY / library / "images" / f"mkd_glr_{script.stem}_001.html"
-            if not html.exists():
-                sys.exit(f"{html} is missing: build the docs first.")
+            image = GALLERY / library / "images" / f"mkd_glr_{script.stem}_001"
+            html, picture = image.with_suffix(".html"), image.with_suffix(".png")
             png = OUT / f"{script.stem}.png"
-            snapshot(chrome, html, png)
+            if picture.exists():
+                shutil.copyfile(picture, png)
+            elif html.exists():
+                snapshot(chrome, html, png)
+            else:
+                sys.exit(f"{html} is missing: build the docs first.")
             print(png.relative_to(ROOT))
 
 
