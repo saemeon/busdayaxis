@@ -59,7 +59,7 @@ ax.set_xscale("busday")
 
 If you set the scale first, seaborn computes in axis coordinates and maps the values back. A point at a closed boundary then returns as the next opening time (Fri 17:00 as Mon 09:00). The point is drawn at the same position.
 
-Example: [seaborn](../generated/gallery/other_libraries/plot_seaborn.md).
+Example: [seaborn](../generated/gallery/1_other_libraries/plot_seaborn.md).
 
 ### pandas `.plot`
 
@@ -70,7 +70,7 @@ series.plot(ax=ax, x_compat=True)
 ax.set_xscale("busday", bushours=(9, 17))
 ```
 
-Example: [pandas](../generated/gallery/other_libraries/plot_pandas.md).
+Example: [pandas](../generated/gallery/1_other_libraries/plot_pandas.md).
 
 ### mplfinance
 
@@ -89,7 +89,7 @@ ax.set_xscale("busday", data="auto")
 
 mplfinance sizes candles from calendar time; give them a narrow width. Data mode reads the corners of each candle, so wide candles hide the gaps.
 
-Example: [mplfinance](../generated/gallery/other_libraries/plot_mplfinance.md).
+Example: [mplfinance](../generated/gallery/1_other_libraries/plot_mplfinance.md).
 
 ### Prophet
 
@@ -103,7 +103,7 @@ fig = plot_plotly(model, forecast)
 fig.update_xaxes(rangebreaks=bplotly.rangebreaks(busdayaxis.BusdayMap()))
 ```
 
-Example: [Prophet](../generated/gallery/other_libraries/plot_prophet.md).
+Example: [Prophet](../generated/gallery/1_other_libraries/plot_prophet.md).
 
 ### Ticks over several weeks
 
