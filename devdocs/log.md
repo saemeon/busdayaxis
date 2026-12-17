@@ -62,3 +62,6 @@ Task from the coordinating session: one branch per library, built on `dev`. Dema
 - Docs: page `docs/libraries/bokeh.md` (shared layout from `dev`), with the example output `docs/assets/libraries/bokeh.html` (BokehJS from the CDN, figures stretch to the page width) embedded.
 - Checked in the browser (example HTML): fixed ticks 06 .. 10, 13 .. 17 with Thu 9 Jan as a gap; in data mode Thu 9 left out; zoomed to one day, hourly ticks Jan-06, 10:00 .. 16:00, Jan-07; hover shows "Mon 06 Jan 14:00".
 - Found, not changed: at minute frequencies `BusdayMap.ticks` labels the day tick "00:00" although it is drawn at the session open (`ZERO_FORMATS[4]` is `%H:%M`). Same in every adapter.
+
+## [2026-12-17] decision | Intraday ticks give way to day-start ticks
+A day starts where the previous one closed, so a 16:00 tick lies one business hour before the next day's tick and their labels collide (seen in the plotly example). `BusdayMap.ticks` now drops an intraday tick at half a tick step or closer to a day-start tick (`_clear_day_starts`). The step is the median step between intraday ticks, so data mode with `spacing="equal"` works the same way.

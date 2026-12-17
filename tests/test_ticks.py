@@ -85,20 +85,11 @@ def test_intraday_ticks_count_business_hours():
     # Mon 08:00 .. Tue 17:00 with bushours 9-17: 1 business day (< 5), 16
     # business hours. Hourly: 16 <= 1 * 11 fails, 16 <= 2 * 11 holds, so a
     # 2 h interval (10, 12, 14, 16), plus each day start at the session open.
+    # 10:00 and Mon 16:00 lie one business hour (half a step) from a day
+    # start (the session open): dropped, so the labels do not touch.
     bmap = busdayaxis.BusdayMap(bushours=(9, 17))
     t = bmap.ticks("2025-01-06 08:00", "2025-01-07 17:00")
-    assert t.labels == [
-        "Jan-06",
-        "10:00",
-        "12:00",
-        "14:00",
-        "16:00",
-        "Jan-07",
-        "10:00",
-        "12:00",
-        "14:00",
-        "16:00",
-    ]
+    assert t.labels == ["Jan-06", "12:00", "14:00", "Jan-07", "12:00", "14:00", "16:00"]
     assert t.offset == "2025-Jan-07"
 
 
@@ -127,7 +118,8 @@ def test_year_ticks():
 def test_freq_and_fmt_override_the_choice():
     bmap = busdayaxis.BusdayMap(bushours=(9, 17))
     t = bmap.ticks("2025-01-06", "2025-01-07 17:00", freq="4h", fmt="%a %H")
-    assert t.labels == ["Mon 00", "Mon 12", "Mon 16", "Tue 00", "Tue 12", "Tue 16"]
+    # Mon 16:00 lies 1 business hour before Tue 00:00 (step 4 h): dropped.
+    assert t.labels == ["Mon 00", "Mon 12", "Tue 00", "Tue 12", "Tue 16"]
 
 
 def test_ticks_skip_a_data_gap_and_the_next_day_opens_at_its_first_point():
@@ -141,7 +133,9 @@ def test_ticks_skip_a_data_gap_and_the_next_day_opens_at_its_first_point():
     t = bmap.ticks(stamps[0], stamps[-1])
     assert not any(s.startswith("2025-01-07") for s in _str(t.dates))
     assert t.labels[0] == "Jan-06"
-    assert t.labels[t.labels.index("Jan-08") - 1] == "16:00"
+    # The gap keeps one step: Mon 16:00 sits one position before Wed 09:00,
+    # half of the 2 h tick step, so it is dropped; 14:00 comes before Jan-08.
+    assert t.labels == ["Jan-06", "12:00", "14:00", "Jan-08", "12:00", "14:00", "16:00"]
 
 
 def test_positions_are_to_busday_of_the_dates():
