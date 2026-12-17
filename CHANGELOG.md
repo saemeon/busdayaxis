@@ -51,6 +51,11 @@
   for x values from `map.to_busday(dates)`: a JavaScript ticker with
   busdayaxis's ticks, which follow zoom, a legend with the real dates, and
   the offset text as the axis label. dygraphs is not a dependency.
+- `busdayaxis.bqplot`: the same axis in bqplot. Plot `map.to_busday(dates)`
+  on a `LinearScale`; `axis_ticks(map, start, end)` gives `tick_values`,
+  `tick_labels` and the offset text as `label` for `bqplot.Axis`, and
+  `link_zoom(axis, map, start, end)` recomputes them on pan and zoom (in a
+  live kernel only). bqplot is not a dependency.
 
 ### Fixed
 

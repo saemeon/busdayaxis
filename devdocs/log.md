@@ -136,3 +136,14 @@ Checked with seaborn 0.13.2 and Matplotlib 3.10.8.
 - A busday scale set before `.on(ax).plot()` is dropped: seaborn sets its own x scale (`get_xscale()` gives `"function"`). A test guards this.
 - `so.Continuous(trans=(to_busday, from_busday))`: the transform gets Matplotlib date numbers, not datetimes, and the inverse must return numbers. With wrappers that convert, positions are right, but `BusdayMapLocator` fails (it needs a busday scale on the axis), and calendar locators put ticks into closed time. Not documented as a route.
 - A helper (`busdayaxis.seaborn.scale(busday_map)` returning a configured `so.Continuous`) would need a locator that takes a `BusdayMap` directly, a new public argument. Not built; owner to decide.
+
+## [2026-12-17] decision | bqplot adapter: Python ticks, a Python zoom observer
+bqplot issue 801 asks for a discontinuous `DateScale`. bqplot has no tick callback in JavaScript, so `busdayaxis.bqplot` plots `to_busday(dates)` on a `LinearScale` and sets `Axis.tick_values` and `Axis.tick_labels` from `BusdayMap.ticks`. `link_zoom` observes `scale.min`/`scale.max` (set by `PanZoom`) and recomputes the ticks in Python. It works in a live kernel only; the static gallery pages keep the ticks of the full range. Not done: a custom bqplot JavaScript scale or axis (a separate npm package to maintain).
+
+## [2026-12-17] finding | bqplot details
+- `Axis.tick_labels` is looked up in JavaScript by the tick value as a string: a float key must be written as JavaScript writes it (`14354`, not `14354.0`). `_js_key` does this; a test guards it.
+- bqplot 0.13 `Axis` has no `orientation`; use `side="left"`. Passing it gives only a traitlets `DeprecationWarning`.
+- One `Lines` mark with 2-D x and `fill="inside"` drew some boxes but not the weekend box in the gallery; one mark per box draws all.
+- mkdocs-gallery re-runs an example only when its own file changes, not when its `_compare_*.py` helper changes: delete `docs/generated/gallery/<lib>/*.md5` to force it.
+- `to_datetime64` recurses without end on a list that mixes a string and a time-zone-aware `Timestamp` (pre-existing); `link_zoom` converts *start* and *end* one at a time.
+

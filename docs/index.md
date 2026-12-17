@@ -2,7 +2,7 @@
 
 Business-time axes for time-series plots. `busdayaxis` leaves out weekends, holidays, off-hours and, if you want, the gaps in your data, so that every unit on the axis is active time. You do not preprocess the data.
 
-At its core is a Matplotlib scale, `"busday"`. The business-time logic under it is plain numpy (`BusdayMap`), so other plotting libraries can use the same axis: plotly, plotnine, Altair, Bokeh and dygraphs, each through its own module.
+At its core is a Matplotlib scale, `"busday"`. The business-time logic under it is plain numpy (`BusdayMap`), so other plotting libraries can use the same axis: plotly, plotnine, Altair, Bokeh, bqplot and dygraphs, each through its own module.
 
 ![Remove weekend gaps](https://raw.githubusercontent.com/saemeon/busdayaxis/main/docs/assets/remove_weekend.png)
 
@@ -102,6 +102,13 @@ See [Bokeh and hvPlot](api/bokeh.md) for the routes and an example.
 - `busdayaxis.bokeh.fixed_ticker`: fixed ticks and labels from `busdayaxis` for a Bokeh axis of business time, as plain values
 - `busdayaxis.bokeh.zoom_ticker`: ticks and labels that follow pan and zoom (a `CustomJSTicker` fed by precomputed tick levels)
 - `busdayaxis.bokeh.xticks`: the same ticks as `(position, label)` pairs, for the `xticks` option of HoloViews and hvPlot
+
+### bqplot
+
+See [bqplot](api/bqplot.md) for the route and examples.
+
+- `busdayaxis.bqplot.axis_ticks`: `tick_values`, `tick_labels` and `label` for a `bqplot.Axis` on a `LinearScale` of x values from `BusdayMap.to_busday`
+- `busdayaxis.bqplot.link_zoom`: sets these ticks and recomputes them when the scale's range changes (pan and zoom); a Python callback, so in a live kernel only
 
 ### dygraphs
 
