@@ -45,6 +45,14 @@ def shade_off_time(
         chart.shading(start, dates[-1], color="rgba(128,128,128,0.15)")
 
 
+def shade_gaps(chart: Dygraph, dates: pd.DatetimeIndex) -> None:
+    """Shade each step between data points that is longer than the usual step."""
+    steps = np.diff(dates.asi8)
+    usual = np.median(steps)
+    for i in np.nonzero(steps > usual)[0]:
+        chart.shading(dates[i], dates[i + 1], color="rgba(128,128,128,0.15)")
+
+
 def save(charts: list[tuple[str, Dygraph]], name: str, height: int = 230) -> Path:
     """Write titled *charts* to one page ``docs/assets/libraries/dygraphs/<name>.html``.
 

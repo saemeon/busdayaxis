@@ -1,5 +1,8 @@
 """A lunch break and a holiday.
 
+The problem: once the weekends are gone, the holidays of the exchange
+calendar (and the lunch break) still show as plateaus.
+
 Trading from 09:00 to 12:00 and 13:30 to 17:00; Monday 20 January is a
 holiday. On dygraphs' date axis the lunch breaks, nights, weekend and holiday
 are plateaus. busdayaxis cuts all of them out, and its ticks skip the holiday.

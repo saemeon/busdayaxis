@@ -1,5 +1,8 @@
 """Business hours.
 
+The problem: on an intraday chart, the nights and the weekend take most of
+the width, and the trading hours are squeezed between them.
+
 15-minute prices that move only from 09:00 to 17:00, Monday to Friday. On
 dygraphs' date axis the nights and the weekend are plateaus that take most of
 the width. busdayaxis cuts them out; its ticks follow zoom.

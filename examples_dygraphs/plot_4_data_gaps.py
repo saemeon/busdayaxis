@@ -1,5 +1,9 @@
 """Gaps in the data: a trading halt.
 
+The problem: where the data itself has gaps (a halt, a missing day, nights
+without quotes), the chart draws long straight lines across the missing
+time.
+
 Hourly prices from 09:00 to 17:00 on weekdays, but no data on Thursday
 9 January (a halt). dygraphs draws a straight line across the missing time.
 Data mode (`BusdayMap(data=dates)`) cuts out the nights, the weekend and the
@@ -9,7 +13,7 @@ halt, as far as the data shows them; each gap keeps one step. With
 
 import numpy as np
 import pandas as pd
-from _compare import COLOUR, date_chart, save
+from _compare import COLOUR, date_chart, save, shade_gaps
 from dygraphs import Dygraph
 
 import busdayaxis
@@ -31,8 +35,11 @@ def busday_chart(busday_map: busdayaxis.BusdayMap) -> Dygraph:
     return chart.axis("x", **bdygraphs.axis(busday_map, dates))
 
 
+plain = date_chart(dates, y, draw_points=True, point_size=2)
+shade_gaps(plain, dates)
+
 charts = [
-    ("dygraphs date axis", date_chart(dates, y, draw_points=True, point_size=2)),
+    ("dygraphs date axis", plain),
     (
         "busdayaxis: BusdayMap(data=dates)",
         busday_chart(busdayaxis.BusdayMap(data=dates)),

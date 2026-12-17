@@ -1,5 +1,8 @@
 """Remove weekends.
 
+The problem: on a daily or hourly price chart, every weekend shows as a flat
+plateau or a long straight line.
+
 Hourly prices that do not move on Saturday and Sunday. On dygraphs' date axis
 each weekend is a flat plateau (shaded). With busdayaxis the x values are
 ``BusdayMap().to_busday(dates)``, and `busdayaxis.dygraphs.axis` labels them.
