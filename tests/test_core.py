@@ -92,8 +92,8 @@ def test_filter_ticks_drops_off_hours_and_keeps_day_starts():
         "2025-01-11 00:00",
         "2025-01-11 12:00",
     ]  # Fri, Sat
-    days = bmap.filter_ticks(ticks, day_level=True)
-    hours = bmap.filter_ticks(ticks, day_level=False)
+    days = bmap._filter_ticks(ticks, day_level=True)
+    hours = bmap._filter_ticks(ticks, day_level=False)
     assert [str(d)[:16] for d in days] == ["2025-01-10T00:00", "2025-01-10T12:00"]
     assert [str(d)[:16] for d in hours] == ["2025-01-10T12:00"]
 
@@ -101,7 +101,7 @@ def test_filter_ticks_drops_off_hours_and_keeps_day_starts():
 def test_with_data_keeps_the_weekmask():
     dates = pd.date_range("2025-01-06 09:00", periods=8, freq="h")
     bmap = busdayaxis.BusdayMap(bushours=(9, 17)).with_data(dates)
-    assert bmap.knots is not None
+    assert bmap._knots is not None
     assert bmap._busday_kwargs["weekmask"] == "1111100"
 
 

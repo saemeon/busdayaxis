@@ -169,7 +169,7 @@ class BusdayLocator(mdates.DateLocator):
         # Data mode of the scale: no ticks inside a data gap.
         busday_map = getattr(getattr(self.axis, "_scale", None), "_map", None)
         if busday_map is not None:
-            kept = busday_map.snap_to_data(kept, day_level=keep_midnight_ticks)
+            kept = busday_map._snap_to_data(kept, day_level=keep_midnight_ticks)
         return datetime64_to_num(kept).tolist()
 
     def __call__(self) -> Sequence[float]:

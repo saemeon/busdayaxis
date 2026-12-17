@@ -34,7 +34,7 @@ def _pattern_breaks(busday_map: BusdayMap) -> list[dict] | None:
     two others (plotly.js issue 7270), as weekends and nights do.
     """
     kwargs = busday_map._busday_kwargs
-    if busday_map.knots is not None:
+    if busday_map._knots is not None:
         return None
     if len(kwargs.get("holidays", ())) > 0:
         return None

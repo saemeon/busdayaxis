@@ -794,11 +794,6 @@ class BusdayMap:
         if data is not None:
             self._knots = self._build_knots(to_datetime64(data).ravel())
 
-    @property
-    def knots(self) -> Knots | None:
-        """Data points and their axis positions in data mode, or None."""
-        return self._knots
-
     def with_data(self, data: ArrayLike) -> BusdayMap:
         """Return a copy in data mode, with the gaps of *data*.
 
@@ -908,7 +903,7 @@ class BusdayMap:
         inside = (nxt >= 1) & (nxt < len(k.u)) & k.gap[prev] & (u > k.u[prev])
         return inside, np.clip(nxt, 0, len(k.x) - 1)
 
-    def snap_to_data(
+    def _snap_to_data(
         self, dates: ArrayLike, *, day_level: bool
     ) -> NDArray[np.datetime64]:
         """Drop dates inside a data gap, or move them to the next data point.
@@ -951,13 +946,13 @@ class BusdayMap:
         _, first = np.unique(u[order], return_index=True)
         return np.sort(moved[order][first])
 
-    def filter_ticks(
+    def _filter_ticks(
         self, dates: ArrayLike, *, day_level: bool
     ) -> NDArray[np.datetime64]:
         """Return the tick dates that fall on business time.
 
         Drop dates on off-days and outside business hours, then apply
-        `snap_to_data`.
+        ``_snap_to_data``.
 
         Parameters
         ----------
@@ -976,7 +971,7 @@ class BusdayMap:
         mask = business_mask(
             d, self._bushours, self._busday_kwargs, keep_midnight=day_level
         )
-        return self.snap_to_data(d[mask], day_level=day_level)
+        return self._snap_to_data(d[mask], day_level=day_level)
 
     def _counts(self, lo: np.datetime64, hi: np.datetime64) -> list[float]:
         """Return the span in years, months, business days, hours, minutes, seconds."""
@@ -1107,13 +1102,13 @@ class BusdayMap:
                         break
                 break
         candidates = self._candidates(lo, hi, unit, interval)
-        dates = self.filter_ticks(candidates, day_level=unit <= DAILY)
+        dates = self._filter_ticks(candidates, day_level=unit <= DAILY)
         days = np.array([], dtype="datetime64[us]")
         if unit > DAILY:
             # A tick at each business-day start (00:00, drawn at the session
             # open) carries the day label, as midnight does on a plain axis.
             days = self._candidates(lo, hi, DAILY, 1)
-            days = self.filter_ticks(days, day_level=True)
+            days = self._filter_ticks(days, day_level=True)
             dates = _first_per_position(self, np.concatenate((days, dates)))
             step = interval / _PER_DAY[unit]
             dates = _clear_day_starts(self, dates, np.isin(dates, days), step)
@@ -1243,7 +1238,7 @@ _ONE_DAY = np.timedelta64(1, "D")
 def _view(
     busday_map: BusdayMap, start: ArrayLike | None, end: ArrayLike | None
 ) -> tuple[np.datetime64, np.datetime64] | None:
-    knots = busday_map.knots
+    knots = busday_map._knots
     if start is None and knots is not None:
         start = knots.x[0]
     if end is None and knots is not None:
@@ -1289,7 +1284,7 @@ def _cut_out(
     if end_all > edges[-1]:
         cuts.append((edges[-1], end_all))
 
-    knots = busday_map.knots
+    knots = busday_map._knots
     if knots is not None:
         k = np.nonzero(knots.gap)[0]
         edge = (knots.v[k + 1] - knots.v[k]) / 2

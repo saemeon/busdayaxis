@@ -17,7 +17,7 @@
   together with `bushours`, `weekmask`, `holidays` and `busdaycal`.
 - `BusdayMap`: the business-time map without a plotting library.
   `BusdayMap(...).to_busday(dates)` gives axis positions for any library;
-  `from_busday`, `filter_ticks` and `gaps` give the rest. `BusdayScale` uses
+  `from_busday`, `ticks` and `gaps` give the rest. `BusdayScale` uses
   it, and `BusdayScale.busday_map` returns it.
 - `BusdayMap.ticks(start, end, freq=None, fmt=None)`: tick dates, axis
   positions and labels for any plotting library. It works as Matplotlib's

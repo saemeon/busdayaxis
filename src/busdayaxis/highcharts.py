@@ -129,7 +129,7 @@ def _subtract(
 
 def _has_extras(busday_map: BusdayMap) -> bool:
     """Return True if the map cuts out time the weekly pattern does not."""
-    if busday_map.knots is not None:
+    if busday_map._knots is not None:
         return True
     return len(busday_map._busday_kwargs.get("holidays", ())) > 0
 

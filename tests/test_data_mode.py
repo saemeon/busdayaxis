@@ -327,7 +327,7 @@ def test_trades_at_random_times_are_not_cut_into_pieces():
         days.append(pd.Timestamp(f"{day} 09:00") + pd.to_timedelta(waits, unit="s"))
     stamps = days[0].append(days[1])
     bmap = busdayaxis.BusdayMap(data=stamps)
-    assert bmap.knots.gap.sum() == 1
+    assert bmap._knots.gap.sum() == 1
     first = days[0]
     pos = bmap.to_busday(first[[0, -1]])
     span_days = (first[-1] - first[0]) / pd.Timedelta(days=1)
