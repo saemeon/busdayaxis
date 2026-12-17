@@ -568,7 +568,8 @@ class BusdayConciseFormatter(mticker.Formatter):
 
     Concise labels show only the parts that change over the ticks, with an
     offset text for the rest, as `matplotlib.dates.ConciseDateFormatter`
-    does. On a busday axis, the first tick of a new day or month names it.
+    does. A month name stands only on a tick that opens the month (the first
+    business day); another first tick of a month shows month and day.
     The labels are those that `BusdayMap.ticks` gives other libraries.
 
     Parameters

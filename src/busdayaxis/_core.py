@@ -563,6 +563,10 @@ _ANCHOR = np.datetime64("1970-01-05", "D")
 FORMATS = ["%Y", "%b", "%d", "%H:%M", "%H:%M", "%S.%f"]
 ZERO_FORMATS = ["", "%Y", "%b", "%b-%d", "%H:%M", "%H:%M"]
 OFFSET_FORMATS = ["", "%Y", "%Y-%b", "%Y-%b-%d", "%Y-%b-%d", "%Y-%b-%d %H:%M"]
+# The first tick in a new year (month ticks) or month (day ticks) that does
+# not open it: the larger unit and the tick's own, so it does not read as the
+# 1st.
+NEW_UNIT_FORMATS = ["", "%Y-%b", "%b-%d"]
 
 
 @dataclass(frozen=True)
@@ -608,14 +612,17 @@ def format_ticks(
     no offset. Otherwise the labels are concise, as
     `matplotlib.dates.ConciseDateFormatter` makes them: only the parts that
     change over the ticks, and the start of a year, month or day labelled
-    with the larger unit. On a business axis a month or day often starts on
-    its first business tick, not on the 1st or at 00:00, so the first tick
-    in a new month or day counts as its start too.
+    with the larger unit. The first tick in a new year (month ticks) or
+    month (day ticks) that does not open it gets both units ("Feb-17"), so
+    it does not read as the 1st; so does the first tick when the ticks cross
+    a year or month. With hour ticks, the first tick of a new day names the
+    day.
 
     *level* (0 years ... 5 seconds) is the unit the ticks step in; if None,
     it is found from the dates, as ``ConciseDateFormatter`` does. *starts*
-    marks ticks that open a unit (a day start moved to the session open or
-    to the first data point); they get the label of the larger unit.
+    marks ticks that open a unit (the first business day of a month, or a
+    day start moved to the session open or to the first data point); they
+    get the label of the larger unit.
     """
     d = to_datetime64(dates).ravel()
     if len(d) == 0:
@@ -638,21 +645,30 @@ def format_ticks(
         show_offset = False
 
     zero = [0, 1, 1, 0, 0, 0]
+    # The ticks cross a year (month ticks) or month (day ticks).
+    crosses = level in (1, 2) and len(np.unique(parts[:, level - 1])) > 1
     labels = []
     for i, (t, row) in enumerate(zip(py, parts, strict=True)):
+        start = starts is not None and bool(starts[i])
         if level < 5:
-            at_zero = row[level] == zero[level]
-            if 0 < level < 5 and i > 0:
-                at_zero |= bool(np.any(row[:level] != parts[i - 1][:level]))
-            if starts is not None:
-                at_zero |= bool(starts[i])
+            at_zero = row[level] == zero[level] or start
+            new_unit = 0 < level < 5 and (
+                bool(np.any(row[:level] != parts[i - 1][:level])) if i > 0 else crosses
+            )
         else:
             at_zero = t.second == t.microsecond == 0
-        if level > 3 and starts is not None and starts[i]:
+            new_unit = False
+        if level > 3 and start:
             # A day start (00:00, drawn at the session open) names the day.
             labels.append(t.strftime(ZERO_FORMATS[3]))
-            continue
-        labels.append(t.strftime(ZERO_FORMATS[level] if at_zero else FORMATS[level]))
+        elif at_zero:
+            labels.append(t.strftime(ZERO_FORMATS[level]))
+        elif new_unit and level in (1, 2):
+            labels.append(t.strftime(NEW_UNIT_FORMATS[level]))
+        elif new_unit:
+            labels.append(t.strftime(ZERO_FORMATS[level]))
+        else:
+            labels.append(t.strftime(FORMATS[level]))
     if level >= 5:
         # Same number of decimals for each label; drop zeros all share.
         trailing = min(
@@ -970,6 +986,13 @@ class BusdayMap:
         hours = float(np.diff(self.to_busday(np.array([lo, hi])))[0]) * 24
         return [months // 12, float(months), days, hours, hours * 60, hours * 3600]
 
+    def _opens_month(self, dates: NDArray[np.datetime64]) -> NDArray[np.bool_]:
+        """Return which *dates* are 00:00 on the first business day of a month."""
+        days = dates.astype("datetime64[D]")
+        first = days.astype("datetime64[M]").astype("datetime64[D]")
+        opening = np.busday_offset(first, 0, roll="forward", **self._busday_kwargs)
+        return (days == opening) & (dates == days)
+
     def _weekmask(self) -> NDArray[np.bool_]:
         """Return the weekmask, Monday first, from the busday settings."""
         cal = np.busdaycalendar(weekmask=self._busday_kwargs.get("weekmask", "1111100"))
@@ -1099,9 +1122,10 @@ class BusdayMap:
         pos_lo, pos_hi = self.to_busday(np.array([lo, hi]))
         eps = 1e-9
         dates = dates[(pos >= pos_lo - eps) & (pos <= pos_hi + eps)]
-        labels, offset = format_ticks(
-            dates, fmt, level=unit, starts=np.isin(dates, days)
-        )
+        starts = np.isin(dates, days)
+        if unit == DAILY:
+            starts |= self._opens_month(dates)
+        labels, offset = format_ticks(dates, fmt, level=unit, starts=starts)
         return Ticks(
             dates=dates, positions=self.to_busday(dates), labels=labels, offset=offset
         )

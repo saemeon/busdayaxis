@@ -210,3 +210,9 @@ Two wrong outputs from the package review (`tmp/review_2026-12-17/package_review
 
 ## [2026-12-17] done | Release blockers from the package review
 The busday scale warns for time-zone-aware data (read from the axis units, as Matplotlib converts the dates to UTC numbers before the scale sees them). `holidays_from_exchange` moved to `_holidays.py` and works without Matplotlib. The CHANGELOG no longer calls the new ticks opt-in and has a Changed section for the Matplotlib extra and the default ticks. The package description and keywords name the other libraries.
+
+## [2026-12-17] decision | Month names only on ticks that open the month
+The adapter reviews (`tmp/adapter_review_2026-12-17/SUMMARY.md`) found that the concise labels put a bare month name on the first tick of each month, also when that tick is mid-month: weekly ticks labelled 17 Feb "Feb", which reads as 1 Feb. Matplotlib's `ConciseDateFormatter` shows the day number there and names the month nowhere. Now a bare month name stands only on a tick that opens the month: the 1st, or in `BusdayMap.ticks` the first business day (`_opens_month`, passed as `starts`). Another first tick in a new month shows month and day ("Feb-17"); the same holds for years at month level ("2025-Oct"). The first tick also gets both units when the ticks cross a month or year, so January in a Jan-Mar view is named. Hour ticks keep their rule: the first tick of a new day names the day.
+
+## [2026-12-17] done | busdaycal copyable; pandas period warning
+A `numpy.busdaycalendar` cannot be pickled, so a map, scale or `Busday` holding one could not be copied: every plotnine plot with `busdaycal=` failed, and such Matplotlib figures could not be pickled (v0.3.1 too). `split_busdaycal` keeps its weekmask and holidays instead. The scale now warns when pandas plotted the axis as periods (a regular index plotted without `x_compat=True`, with or without `freq`); the axis then showed 2009.

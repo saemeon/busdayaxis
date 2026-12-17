@@ -51,10 +51,11 @@ def test_fmt_gives_strftime_labels_and_no_offset():
     assert offset == ""
 
 
-def test_first_tick_of_a_new_month_names_the_month():
-    # Business-day ticks skip Sat 1 Feb 2025; Mon 3 Feb opens February.
+def test_first_tick_of_a_new_month_names_month_and_day():
+    # Without a calendar, format_ticks cannot know that Mon 3 Feb 2025 is the
+    # first business day of February: it names month and day.
     labels, _ = format_ticks(_d(["2025-01-27", "2025-02-03", "2025-02-10"]), level=2)
-    assert labels == ["27", "Feb", "10"]
+    assert labels == ["Jan-27", "Feb-03", "10"]
 
 
 @pytest.mark.parametrize(
@@ -277,3 +278,29 @@ def test_naive_input_gives_no_time_zone_warning():
         warnings.simplefilter("error")
         bmap.to_busday(pd.DatetimeIndex(["2025-01-06 09:00"]))
         bmap.to_busday([dt.datetime(2025, 1, 6, 9)])
+
+
+def test_month_name_only_on_a_tick_that_opens_the_month():
+    # Ticks every 20 business days, 1 Jan .. 31 May 2025: 20 Jan, 17 Feb,
+    # 17 Mar, 14 Apr, 12 May. None opens its month, so a bare "Feb" would
+    # read as 1 Feb: each gets month and day; the first names January.
+    t = busdayaxis.BusdayMap().ticks("2025-01-01", "2025-05-31")
+    assert [d[:10] for d in _str(t.dates)] == [
+        "2025-01-20",
+        "2025-02-17",
+        "2025-03-17",
+        "2025-04-14",
+        "2025-05-12",
+    ]
+    assert t.labels == ["Jan-20", "Feb-17", "Mar-17", "Apr-14", "May-12"]
+
+
+def test_first_business_day_of_a_month_gets_the_month_name():
+    # Weekly ticks on Mondays; Mon 3 Feb 2025 is the first business day of
+    # February (1 Feb is a Saturday), so it opens the month.
+    labels, _ = format_ticks(
+        _d(["2025-01-27", "2025-02-03", "2025-02-10"]),
+        level=2,
+        starts=np.array([False, True, False]),
+    )
+    assert labels == ["Jan-27", "Feb", "10"]
