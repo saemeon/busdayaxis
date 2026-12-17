@@ -7,11 +7,13 @@ The scraper takes the chart that ends a code block, as a notebook shows it:
 a plotly figure, a Bokeh layout, an Altair chart, a dygraphs chart, a
 Jupyter widget (bqplot), or an ``HTMLPage``. It writes the chart to a
 standalone HTML file next to the gallery images and embeds the file in an
-iframe.
+iframe. A pyqtgraph widget (a Qt window, not HTML) becomes a PNG image
+instead; the build draws Qt offscreen.
 """
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -19,7 +21,7 @@ from typing import Any
 from mkdocs.plugins import event_priority
 
 #: Types whose repr the gallery must not print under the chart.
-REPR_TYPES = "plotly|bokeh|altair|dygraphs|bqplot|ipywidgets|HTMLPage"
+REPR_TYPES = "plotly|bokeh|altair|dygraphs|bqplot|ipywidgets|HTMLPage|GraphicsLayoutWidget"
 
 # An iframe of the chart's own height, when the chart knows it.
 IFRAME_FIXED = (
@@ -35,6 +37,9 @@ IFRAME = (
     '.observe(f.contentDocument.body)"></iframe>'
 )
 
+# A PNG of a Qt window, drawn at twice its size for sharp text.
+IMG = '<img src="../{src}" width="{width}" alt="pyqtgraph window">'
+
 
 @event_priority(100)
 def on_config(config: Any) -> None:  # noqa: ANN401
@@ -42,6 +47,8 @@ def on_config(config: Any) -> None:  # noqa: ANN401
     folder = str(Path(__file__).parent)
     if folder not in sys.path:
         sys.path.insert(0, folder)
+    # The pyqtgraph examples draw Qt windows: no screen needed, none opens.
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 
 def to_html(chart: object) -> tuple[str, int | None] | None:
@@ -81,6 +88,27 @@ def to_html(chart: object) -> tuple[str, int | None] | None:
     return None
 
 
+def is_pyqtgraph(chart: object) -> bool:
+    """Return True if *chart* is a pyqtgraph widget with a scene to export."""
+    package = type(chart).__module__.split(".")[0]
+    return package == "pyqtgraph" and hasattr(chart, "scene")
+
+
+def to_png(chart: Any, path: Path) -> int:  # noqa: ANN401
+    """Write the pyqtgraph widget *chart* to *path*; return its width in pixels."""
+    from pyqtgraph import exporters
+    from pyqtgraph.Qt import QtWidgets
+
+    # Let the layout settle (axis labels set while drawing move the plots).
+    for _ in range(3):
+        QtWidgets.QApplication.processEvents()
+    width = int(chart.width())
+    exporter = exporters.ImageExporter(chart.scene())
+    exporter.parameters()["width"] = 2 * width
+    exporter.export(str(path))
+    return width
+
+
 def gallery_html(block: tuple, script: Any, **kwargs: Any) -> str:  # noqa: ANN401
     """Write the chart that ends *block* to an HTML file and return its iframe."""
     chart = script.run_vars.example_globals.get("___")
@@ -89,14 +117,21 @@ def gallery_html(block: tuple, script: Any, **kwargs: Any) -> str:  # noqa: ANN4
     charts = shown.setdefault(str(script.src_py_file), [])
     if any(chart is c for c in charts):
         return ""
+    images = script.gallery.generated_dir / "images"
+    stem = Path(script.src_py_file).stem
+    if is_pyqtgraph(chart):
+        charts.append(chart)
+        images.mkdir(parents=True, exist_ok=True)
+        path = images / f"mkd_glr_{stem}_{len(charts):03d}.png"
+        width = to_png(chart, path)
+        src = path.relative_to(script.gallery.generated_dir).as_posix()
+        return IMG.format(src=src, width=width)
     page = to_html(chart)
     if page is None:
         return ""
     html, height = page
     charts.append(chart)
-    images = script.gallery.generated_dir / "images"
     images.mkdir(parents=True, exist_ok=True)
-    stem = Path(script.src_py_file).stem
     path = images / f"mkd_glr_{stem}_{len(charts):03d}.html"
     path.write_text(html, encoding="utf-8")
     src = path.relative_to(script.gallery.generated_dir).as_posix()

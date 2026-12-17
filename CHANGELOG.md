@@ -56,6 +56,11 @@
   `tick_labels` and the offset text as `label` for `bqplot.Axis`, and
   `link_zoom(axis, map, start, end)` recomputes them on pan and zoom (in a
   live kernel only). bqplot is not a dependency.
+- `busdayaxis.pyqtgraph`: the same axis in pyqtgraph. `BusdayAxisItem(map)`
+  is a `pyqtgraph.AxisItem` for x values from `map.to_busday(dates)`: its
+  ticks come from busdayaxis for the visible range, so they follow pan and
+  zoom, and `datetime_at(x)` turns a mouse position back into a datetime.
+  pyqtgraph is not a dependency.
 
 ### Fixed
 

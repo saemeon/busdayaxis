@@ -147,3 +147,12 @@ bqplot issue 801 asks for a discontinuous `DateScale`. bqplot has no tick callba
 - mkdocs-gallery re-runs an example only when its own file changes, not when its `_compare_*.py` helper changes: delete `docs/generated/gallery/<lib>/*.md5` to force it.
 - `to_datetime64` recurses without end on a list that mixes a string and a time-zone-aware `Timestamp` (pre-existing); `link_zoom` converts *start* and *end* one at a time.
 
+## [2026-12-17] decision | pyqtgraph adapter: an AxisItem subclass, PNGs in the docs
+`busdayaxis.pyqtgraph.BusdayAxisItem` subclasses `pyqtgraph.AxisItem` and overrides `tickValues` and `tickStrings`. pyqtgraph calls both in Python on every redraw, so the ticks of `BusdayMap.ticks` follow pan and zoom without precomputed levels (unlike Bokeh and dygraphs).
+- Import: the module imports pyqtgraph at the top; a lazy class factory was not worth its cost (worse docs, worse typing). `import busdayaxis` does not import the module, so pyqtgraph stays optional.
+- Tick density: `maxticks` = axis length / `label_spacing` (80 px), `minticks` = min(5, that). One tick level; no minor ticks.
+- Offset text: set as the axis label when it changes (`show_offset=False` keeps the user's label). Set inside the paint call, it moves the layout once; the scraper processes Qt events before the export.
+- Views beyond 1678-2261 are clipped to the calendar of `BusdayMap` (beyond it `from_busday` gives NaT).
+- Readouts: `datetime_at(x)` (`from_busday` of one position, None outside the calendar). pyqtgraph has no data-transform hook, so x values stay in business days.
+- Docs: pyqtgraph is a Qt app. `tools/gallery_html.py` sets `QT_QPA_PLATFORM=offscreen` in `on_config` and exports a `GraphicsLayoutWidget` that ends a code block to `images/mkd_glr_<example>_NNN.png` (`ImageExporter`, twice the size), shown with an `<img>`. `snapshot_thumbnails.py` copies these PNGs as thumbnails. The examples' `show()` runs the Qt event loop unless offscreen, so a run from a terminal opens the window.
+- Finding: the map's positions differ from exact sums by about 2e-8 days; a view edge exactly on a tick can drop it. Tests use a 1e-6 margin.

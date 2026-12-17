@@ -2,7 +2,7 @@
 
 Business-time axes for time-series plots. `busdayaxis` leaves out weekends, holidays, off-hours and, if you want, the gaps in your data, so that every unit on the axis is active time. You do not preprocess the data.
 
-At its core is a Matplotlib scale, `"busday"`. The business-time logic under it is plain numpy (`BusdayMap`), so other plotting libraries can use the same axis: plotly, plotnine, Altair, Bokeh, bqplot and dygraphs, each through its own module.
+At its core is a Matplotlib scale, `"busday"`. The business-time logic under it is plain numpy (`BusdayMap`), so other plotting libraries can use the same axis: plotly, plotnine, Altair, Bokeh, bqplot, dygraphs and pyqtgraph, each through its own module.
 
 ![Remove weekend gaps](https://raw.githubusercontent.com/saemeon/busdayaxis/main/docs/assets/remove_weekend.png)
 
@@ -129,6 +129,12 @@ See [plotnine](api/plotnine.md) for the scale and examples.
 
 - `busdayaxis.plotnine.scale_x_busday`: a continuous x scale in business time, with the ticks and labels of `BusdayMap.ticks`; zoom and facets with free scales get their own ticks
 - `busdayaxis.plotnine.busday_trans`: the mizani transform under it, for `scale_x_continuous(trans=...)`
+
+### pyqtgraph
+
+See [pyqtgraph](api/pyqtgraph.md) for the route and examples.
+
+- `busdayaxis.pyqtgraph.BusdayAxisItem`: a pyqtgraph axis for x values from `BusdayMap.to_busday`, with the busdayaxis ticks for the visible range, so they follow pan and zoom; `datetime_at` turns a mouse position back into a datetime
 
 ### Any plotting library
 
