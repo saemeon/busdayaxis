@@ -176,3 +176,10 @@ Prototype (ECharts 6.1.0 from jsDelivr, pyecharts 2.1.0, in the in-app browser):
 
 ## [2026-12-17] decision | plotly second; API pages link the gallery, not each example
 plotly is the second library after Matplotlib: it comes directly after Matplotlib in the API nav, the API index, the README and the overview, and its gallery folder is `examples/2_plotly` (sub-galleries sort by folder name). The API pages no longer list each example; one link points to the library's section of the gallery.
+
+## [2026-12-17] decision | Dashboards: a docs page, no adapter
+Dash, Streamlit, Panel and NiceGUI show the charts of plotly, Altair, Bokeh, Matplotlib, ECharts and Highcharts, so busdayaxis needs no module for them. `docs/dashboards.md` gives one snippet per dashboard with the existing adapters, and the points to look out for. Every snippet ran headless in a throwaway environment (dash 4.5.2, streamlit 1.68.0, streamlit-bokeh 3.10.1, panel 1.11.2, nicegui 4.2.0, nicegui-highcharts 3.5.0, anywidget 0.11.0), checked in a browser.
+- Streamlit 1.68 removed `st.bokeh_chart`; Bokeh goes through the `streamlit-bokeh` component. `st.line_chart` has no axis settings (only `x_label`, `y_label`), so it cannot show a busday axis.
+- NiceGUI `ui.altair` needs `anywidget`. `ui.echart` runs a value as JavaScript only under a key that starts with `":"`; the ECharts formatter of `echarts.axis` is moved to `":formatter"`. `ui.highchart` with the default chart type needs `extras=["broken-axis"]`; without it Highcharts ignores the breaks.
+- The NiceGUI snippet uses `busdayaxis.echarts` and `busdayaxis.highcharts` from their adapter branches; the page does not link their API pages until they are on `dev`.
+
