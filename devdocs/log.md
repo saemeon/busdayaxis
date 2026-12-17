@@ -129,3 +129,10 @@ The menu had API, Plotting libraries and Examples side by side, and each library
 
 ## [2026-12-17] done | Matplotlib groups first in the gallery
 The gallery sections that use the busday scale come first, each headed "Matplotlib: …": the folders are `0_financial_plots` and `1_other_libraries`, as mkdocs-gallery sorts sub-galleries by folder name (its `subsection_order` is broken in 0.10.4) and cannot nest them. Their page URLs changed. The known-limitations example (non-linear scales and `vlines`) is now `examples/plot_9d_known_limitations.py`, last in the Matplotlib section.
+
+## [2026-12-17] decision | seaborn.objects: set the scale after .plot(), no new API
+Checked with seaborn 0.13.2 and Matplotlib 3.10.8.
+- `so.Plot(...).on(fig).plot()`, then `ax.set_xscale("busday", ...)` on each axes: works, facets included. Fri 17:00 and Mon 09:00 share one position (`tests/test_works_with.py`).
+- A busday scale set before `.on(ax).plot()` is dropped: seaborn sets its own x scale (`get_xscale()` gives `"function"`). A test guards this.
+- `so.Continuous(trans=(to_busday, from_busday))`: the transform gets Matplotlib date numbers, not datetimes, and the inverse must return numbers. With wrappers that convert, positions are right, but `BusdayMapLocator` fails (it needs a busday scale on the axis), and calendar locators put ticks into closed time. Not documented as a route.
+- A helper (`busdayaxis.seaborn.scale(busday_map)` returning a configured `so.Continuous`) would need a locator that takes a `BusdayMap` directly, a new public argument. Not built; owner to decide.
