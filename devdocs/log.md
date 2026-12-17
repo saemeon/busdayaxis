@@ -69,3 +69,9 @@ Owner 2026-12-17: "rangebreaks first, since this is kind of the way meant by plo
 
 ## [2026-12-17] decision | Intraday ticks give way to day-start ticks
 A day starts where the previous one closed, so a 16:00 tick lies one business hour before the next day's tick and their labels collide (seen in the plotly example). `BusdayMap.ticks` now drops an intraday tick at half a tick step or closer to a day-start tick (`_clear_day_starts`). The step is the median step between intraday ticks, so data mode with `spacing="equal"` works the same way.
+
+## [2026-12-17] done | plotnine examples as comparisons
+Owner feedback: one busdayaxis-only example does not convince. `examples/plotnine/plot_1_remove_weekend.py` to `plot_5_facets_and_zoom.py` each stack plotnine's `scale_x_datetime` (off-time shaded with `annotate("rect", ...)`) over `scale_x_busday`, with plot composition (`p1 / p2`, plotnine 0.15). Each script is self-contained: a shared `_compare.py` in the gallery folder would be listed as a gallery entry unless `mkdocs.yml` ignored it.
+
+## [2026-12-17] finding | to_busday steps back at midnight by float noise
+`BusdayMap(bushours=(9, 17)).to_busday` gives 00:00 a position about 9e-13 below 23:45 of the day before. Comparing positions with `== 0` splits each night in two; the examples compare with a tolerance (1e-9). Not changed in the core.
