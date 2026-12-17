@@ -1,13 +1,10 @@
 # Copyright (c) Simon Niederberger.
 # Distributed under the terms of the MIT License.
 
-"""Bokeh adapter: a busday axis from a `busdayaxis.BusdayMap`.
+"""Busday ticks for Bokeh, HoloViews and hvPlot axes of business-time positions.
 
-Plot ``BusdayMap.to_busday(dates)`` on Bokeh's linear axis and label it
-with the ticks of `BusdayMap.ticks`. ``fixed_ticker`` gives fixed ticks as
-plain values; ``zoom_ticker`` gives ticks that follow pan and zoom (it
-imports Bokeh). ``xticks`` gives the ``xticks`` option of HoloViews and
-hvPlot.
+``fixed_ticker`` and ``xticks`` give fixed ticks as plain values. ``zoom_ticker``
+gives ticks that follow pan and zoom; it imports Bokeh.
 """
 
 from __future__ import annotations
@@ -108,19 +105,25 @@ def fixed_ticker(
 
     For x values from ``busday_map.to_busday(dates)`` on a linear axis:
     ``p.xaxis.update(**fixed_ticker(...))``. The ticks are fixed: they do
-    not change when the user pans or zooms (see `zoom_ticker`). The labels
-    are the concise labels that busdayaxis gives Matplotlib; the offset text
-    (the year or date the labels leave out) becomes the axis label. Needs no
-    Bokeh import: Bokeh makes a ``FixedTicker`` from the list of positions.
+    not change on pan or zoom (see `zoom_ticker`). The labels are the
+    concise labels that busdayaxis gives Matplotlib. The offset text (the
+    year or date that the labels leave out) is the axis label. Imports no
+    Bokeh: Bokeh makes a ``FixedTicker`` from the list of positions.
 
     Parameters
     ----------
     busday_map : BusdayMap
-        The schedule.
+        The schedule and, in data mode, the data gaps.
     start, end : datetime-like
-        The range to label.
+        Range to label.
     freq, fmt : str or None, optional
-        As for `BusdayMap.ticks`.
+        Tick frequency and label format, as for `BusdayMap.ticks`.
+
+    Returns
+    -------
+    dict
+        Keyword arguments for ``p.xaxis.update``: ``ticker``,
+        ``major_label_overrides`` and ``axis_label``.
 
     Examples
     --------
@@ -154,17 +157,22 @@ def xticks(
     """Return ``(position, label)`` pairs for the HoloViews ``xticks`` option.
 
     For x values from ``busday_map.to_busday(dates)`` in HoloViews or hvPlot:
-    ``.opts(xticks=xticks(...))``. The offset text is not included; take it
-    from ``busday_map.ticks(start, end).offset`` for ``xlabel``.
+    ``.opts(xticks=xticks(...))``. The result has no offset text; for
+    ``xlabel``, take it from ``busday_map.ticks(start, end).offset``.
 
     Parameters
     ----------
     busday_map : BusdayMap
-        The schedule.
+        The schedule and, in data mode, the data gaps.
     start, end : datetime-like
-        The range to label.
+        Range to label.
     freq, fmt : str or None, optional
-        As for `BusdayMap.ticks`.
+        Tick frequency and label format, as for `BusdayMap.ticks`.
+
+    Returns
+    -------
+    list of tuple of (float, str)
+        Tick position and label of each tick.
     """
     ticks = busday_map.ticks(start, end, freq=freq, fmt=fmt)
     pairs = list(zip(ticks.positions.tolist(), ticks.labels, strict=True))
@@ -212,7 +220,7 @@ def zoom_ticker(
 
     For x values from ``busday_map.to_busday(dates)`` on a linear axis:
     ``p.xaxis.update(**zoom_ticker(...))``. Python computes the ticks and
-    labels of `BusdayMap.ticks` for every tick frequency over the range
+    labels of `BusdayMap.ticks` for each tick frequency over the range
     (every business day, every 2 hours, ...). In the browser, a
     ``CustomJSTicker`` picks the frequency for the visible range, as
     `BusdayMap.ticks` does, and a ``CustomJSTickFormatter`` looks up the
@@ -221,24 +229,32 @@ def zoom_ticker(
     Parameters
     ----------
     busday_map : BusdayMap
-        The schedule.
+        The schedule and, in data mode, the data gaps.
     start, end : datetime-like
-        The range the ticks cover; outside it, the axis has no ticks.
+        Range that the ticks cover. Outside it, the axis has no ticks.
     minticks : int, optional
-        Fewest ticks for a frequency, as for `BusdayMap.ticks`.
+        Minimum number of ticks for a frequency, as for `BusdayMap.ticks`.
     limit : int, optional
-        Most ticks of one frequency over the whole range. Finer frequencies
-        are left out, so the page stays small; zoomed in further, the ticks
-        stay at the finest frequency kept.
+        Maximum number of ticks of one tick frequency over the range. Finer
+        frequencies are left out, which limits the size of the page. Zoomed
+        in further, the ticks stay at the finest frequency kept.
+
+    Returns
+    -------
+    dict
+        Keyword arguments for ``p.xaxis.update``: ``ticker``, ``formatter``
+        and ``axis_label``.
 
     Notes
     -----
-    Imports Bokeh. The labels of a view are those of the whole range: a
-    label can differ from ``BusdayMap.ticks`` for the view alone, where a
-    tick opens the view. For HoloViews and hvPlot, use it in a hook::
+    Imports Bokeh. The labels of a view are those of the whole range: where
+    a tick opens the view, its label can differ from `BusdayMap.ticks` for
+    the view alone. For HoloViews and hvPlot, use the result in a hook:
 
-        def busday_axis(plot, element):
-            plot.state.xaxis.update(**zoom_ticker(bmap, start, end))
+    ```python
+    def busday_axis(plot, element):
+        plot.state.xaxis.update(**zoom_ticker(bmap, start, end))
+    ```
     """
     from bokeh.models import CustomJSTicker, CustomJSTickFormatter
 

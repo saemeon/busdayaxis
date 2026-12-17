@@ -1,12 +1,10 @@
 # Copyright (c) Simon Niederberger.
 # Distributed under the terms of the MIT License.
 
-"""dygraphs adapter: a busday x axis from a `busdayaxis.BusdayMap`.
+"""Busday x axis for dygraphs, as JavaScript strings; imports no dygraphs.
 
-Plot ``BusdayMap.to_busday(dates)`` as numeric x values and pass ``axis(...)``
-to ``Dygraph.axis("x", ...)``: a JavaScript ticker with the busdayaxis ticks,
-which follows zoom, and a legend that shows the real date. Needs no dygraphs
-import: the result is a dict of keyword arguments with JavaScript strings.
+For x values from ``BusdayMap.to_busday(dates)``: ``axis`` gives a ticker that
+follows zoom and a legend that shows the real date.
 """
 
 from __future__ import annotations
@@ -75,34 +73,44 @@ def axis(
 ) -> dict:
     """Return keyword arguments for ``Dygraph.axis("x", ...)``.
 
-    ``chart.axis("x", **axis(busday_map, dates))``, for a chart whose x
-    values are ``busday_map.to_busday(dates)``. The result has a ``ticker``
-    with the ticks of `BusdayMap.ticks`, a ``value_formatter`` that shows
-    the real date in the legend, and, if the tick labels leave out a part
-    of the date, a ``label`` with the offset text.
+    For a chart whose x values are ``busday_map.to_busday(dates)``:
+    ``chart.axis("x", **axis(busday_map, dates))``.
 
     Parameters
     ----------
     busday_map : BusdayMap
-        The schedule.
+        The schedule and, in data mode, the data gaps.
     dates : array_like of datetime-like
-        The x values of the data, sorted. The ticks cover their range; the
-        legend shows them.
+        Sorted x values of the data, as dates. The ticks cover their range,
+        and the legend shows them.
     freq : str or None, optional
         Tick frequency, as for `BusdayMap.ticks`. If given, the ticks do not
-        change with zoom.
+        change on zoom.
     fmt : str or None, optional
-        strftime format for every tick label. ``None``: concise labels.
+        strftime format for every tick label. If None, concise labels.
     value_fmt : str, optional
         strftime format for the date in the legend.
     zoom : bool, optional
-        If True and *freq* is None, the ticker chooses ticks for the visible
-        range: from ticks precomputed at the frequencies in `ZOOM_FREQS`,
-        the finest that fits the axis width. If False, the ticks of the full
-        range only.
+        If True and *freq* is None, the ticker chooses the ticks for the
+        visible range: of the ticks precomputed at the frequencies in
+        `ZOOM_FREQS`, the finest that fit the axis width. If False, the
+        ticks of the full range only.
     max_ticks : int, optional
-        Most ticks per zoom level; a finer level is left out. Bounds the size
-        of the page for long data.
+        Maximum number of ticks of one tick frequency over the range. Finer
+        frequencies are left out, which limits the size of the page.
+
+    Returns
+    -------
+    dict
+        Keyword arguments for ``Dygraph.axis``: a ``ticker`` with the ticks
+        of `BusdayMap.ticks`, a ``value_formatter`` that shows the real date
+        in the legend and, if the tick labels leave out a part of the date,
+        a ``label`` with the offset text.
+
+    Raises
+    ------
+    ValueError
+        If *dates* holds no valid date.
 
     Examples
     --------

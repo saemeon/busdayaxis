@@ -1,11 +1,10 @@
 # Copyright (c) Simon Niederberger.
 # Distributed under the terms of the MIT License.
 
-"""Vectorized conversion between Matplotlib date numbers and naive datetime64.
+"""Vectorised conversion between Matplotlib date numbers and naive datetime64.
 
-busdayaxis treats all datetimes as naive wall-clock time. Matplotlib stores
-naive datetimes as if they were UTC, so the conversion back must also be done
-in UTC, never in ``rcParams["timezone"]`` (which ``mdates.num2date`` applies).
+Matplotlib stores naive datetimes as UTC, so convert back in UTC, never in
+``rcParams["timezone"]`` (which ``mdates.num2date`` applies).
 """
 
 from __future__ import annotations
@@ -31,9 +30,9 @@ def _epoch_us() -> np.datetime64:
 
 
 def num_to_datetime64(values: ArrayLike) -> NDArray[np.datetime64]:
-    """Matplotlib date numbers -> naive ``datetime64[us]``.
+    """Convert Matplotlib date numbers to naive ``datetime64[us]``.
 
-    Non-finite (and absurdly large) values become ``NaT``.
+    Non-finite and very large values become ``NaT``.
     """
     x = np.asarray(values, dtype=float)
     valid = np.isfinite(x) & (np.abs(x) < _MAX_ABS_DAYS)
@@ -45,7 +44,7 @@ def num_to_datetime64(values: ArrayLike) -> NDArray[np.datetime64]:
 
 
 def datetime64_to_num(values: ArrayLike) -> NDArray[np.float64]:
-    """Naive datetime64 -> Matplotlib date numbers (``NaT`` -> ``nan``)."""
+    """Convert naive datetime64 to Matplotlib date numbers; ``NaT`` becomes NaN."""
     d = np.asarray(values, dtype="datetime64[us]")
     out = (d - _epoch_us()).astype(np.int64) / US_PER_DAY
     return np.where(np.isnat(d), np.nan, out)

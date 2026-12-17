@@ -1,13 +1,10 @@
 # Copyright (c) Simon Niederberger.
 # Distributed under the terms of the MIT License.
 
-"""Altair / Vega-Lite adapter: a busday axis from a `busdayaxis.BusdayMap`.
+"""Busday axes for Altair (Vega-Lite), on a quantitative axis of business time.
 
-Vega-Lite has no time axis that leaves out time. So plot the positions
-``BusdayMap.to_busday(dates)`` on a quantitative axis, and label it with the
-ticks of `BusdayMap.ticks`. ``axis`` and ``scale`` return plain dicts (the
-Vega-Lite ``axis`` and ``scale`` properties); ``x`` returns a ready
-``alt.X``.
+``axis`` and ``scale`` return the Vega-Lite ``axis`` and ``scale`` properties as
+dicts. ``x`` returns an ``alt.X``; it imports Altair.
 """
 
 from __future__ import annotations
@@ -51,24 +48,30 @@ def axis(
 
     For a quantitative axis of ``busday_map.to_busday(dates)``:
     ``alt.X("pos:Q", axis=alt.Axis(**axis(...)))``. The tick values are the
-    tick positions; ``labelExpr`` gives each its concise label, as on the
-    Matplotlib axis. The offset text (the year or date the labels leave out)
-    is the axis title; without one, the axis has no title.
+    tick positions. ``labelExpr`` gives each tick its concise label, as on
+    the Matplotlib axis. The offset text (the year or date that the labels
+    leave out) is the axis title; without an offset text, the axis has no
+    title.
 
-    The ticks are fixed. When the chart is zoomed or panned (for example
-    with ``chart.interactive()``), the labelled ticks move with the data and
-    ticks outside the view disappear, but no new ticks appear: zoomed in far,
-    the axis can show one tick or none. Compute the ticks for the range that
-    the reader looks at.
+    The ticks are fixed. On pan or zoom (for example with
+    ``chart.interactive()``), the ticks move with the data and ticks outside
+    the view disappear, but no new ticks appear: zoomed in far, the axis can
+    show one tick or none. Compute the ticks for the range that the reader
+    looks at.
 
     Parameters
     ----------
     busday_map : BusdayMap
-        The schedule.
+        The schedule and, in data mode, the data gaps.
     start, end : datetime-like
-        The range to label.
+        Range to label.
     freq, fmt : str or None, optional
-        As for `BusdayMap.ticks`.
+        Tick frequency and label format, as for `BusdayMap.ticks`.
+
+    Returns
+    -------
+    dict
+        The Vega-Lite axis properties ``values``, ``labelExpr`` and ``title``.
     """
     ticks = busday_map.ticks(start, end, freq=freq, fmt=fmt)
     values = ticks.positions.tolist()
@@ -83,16 +86,21 @@ def axis(
 def scale(busday_map: BusdayMap, start: ArrayLike, end: ArrayLike) -> dict:
     """Return Vega-Lite scale properties for the range *start* to *end*.
 
-    The domain is the range in axis positions. A quantitative scale starts
-    at zero by default, which is far from any business-day position, so
-    ``zero`` is off; ``nice`` is off, so the axis ends at *start* and *end*.
+    The domain is the range in axis positions. ``zero`` is off: by default,
+    a quantitative scale starts at zero, which is far from any business-day
+    position. ``nice`` is off, so the axis ends at *start* and *end*.
 
     Parameters
     ----------
     busday_map : BusdayMap
-        The schedule.
+        The schedule and, in data mode, the data gaps.
     start, end : datetime-like
-        The range to show.
+        Range to show.
+
+    Returns
+    -------
+    dict
+        The Vega-Lite scale properties ``domain``, ``zero`` and ``nice``.
     """
     lo, hi = busday_map.to_busday(
         np.concatenate([to_datetime64(start).ravel(), to_datetime64(end).ravel()])
@@ -115,21 +123,26 @@ def x(
 
     *field* holds ``busday_map.to_busday(dates)``. The channel is
     quantitative, with `axis` and `scale` for *start* to *end*. Keep the
-    dates in another column for tooltips. As for `axis`, the ticks do not
-    change on zoom.
+    dates in another column for tooltips. As with `axis`, the ticks do not
+    change on zoom. Imports Altair.
 
     Parameters
     ----------
     busday_map : BusdayMap
-        The schedule.
+        The schedule and, in data mode, the data gaps.
     field : str
         Name of the column with the axis positions.
     start, end : datetime-like
-        The range to show and label.
+        Range to show and label.
     freq, fmt : str or None, optional
-        As for `BusdayMap.ticks`.
+        Tick frequency and label format, as for `BusdayMap.ticks`.
     title : str or None, optional
-        Axis title. ``None``: the offset text, as in `axis`.
+        Axis title. If None, the offset text, as in `axis`.
+
+    Returns
+    -------
+    altair.X
+        Quantitative x channel.
 
     Examples
     --------

@@ -23,39 +23,39 @@ def mark_gaps(
     style: str = "vline",
     **kwargs: Any,
 ) -> list[Artist]:
-    """Mark session-boundary gaps on a ``"busday"``-scale axis.
+    """Mark the places where a ``"busday"`` x axis collapses time.
 
-    Draws a visual indicator at every point where the axis collapses a gap
-    (end of a session, overnight, weekend, holiday). Useful for signalling
-    to the reader that time has been removed. In data mode (``data=``), a
-    data gap is marked in the middle of its shrunk step.
+    A mark goes at the end of each session (overnight, weekend, holiday) in
+    the current view. In data mode (``data=``), a data gap is marked in the
+    middle of its shrunk step.
 
     Parameters
     ----------
     ax : matplotlib.axes.Axes
-        Axis that must already use the ``"busday"`` scale.
-    style : {"vline", "broken", "both"}, default ``"vline"``
-        Visual style:
+        Axes whose x axis uses the ``"busday"`` scale.
+    style : {"vline", "broken", "both"}, optional
+        Kind of mark:
 
-        - ``"vline"`` — a thin vertical line at each seam.
-        - ``"broken"`` — two diagonal slash marks at the top and bottom of
-          the axes at each seam (traditional broken-axis convention).
-        - ``"both"`` — vline and broken marks combined.
+        - ``"vline"``: a thin vertical line at each gap.
+        - ``"broken"``: two diagonal slash marks, at the top and bottom of
+          the axes, at each gap (as on a broken axis).
+        - ``"both"``: the line and the slash marks.
     **kwargs
-        Forwarded to the underlying artists. Useful keys:
-
-        - ``color`` (default ``"gray"`` for vline, ``"k"`` for broken)
-        - ``linewidth`` (default ``0.8`` for vline, ``1.5`` for broken)
-        - ``linestyle`` — vline only (default ``"--"``)
-        - ``alpha``
-        - ``zorder``
-        - ``size`` — broken only, size of the slash marks in points
-          (default ``10``)
+        Passed to the artists, for example ``color``, ``linewidth``,
+        ``linestyle`` (line only), ``alpha`` or ``zorder``. ``size`` is the
+        size of the slash marks, in points. If not given, the line is gray,
+        0.8 wide and dashed; the slash marks are black, 1.5 wide and size 10.
 
     Returns
     -------
-    list of matplotlib artists
-        All artists added to the axes, so the caller can adjust them later.
+    list of matplotlib.artist.Artist
+        Artists added to the axes.
+
+    Raises
+    ------
+    ValueError
+        If *style* is not one of the values above, or if the x axis of *ax*
+        does not use the ``"busday"`` scale.
 
     Examples
     --------

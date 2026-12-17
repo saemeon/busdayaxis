@@ -1,11 +1,9 @@
 # Copyright (c) Simon Niederberger.
 # Distributed under the terms of the MIT License.
 
-"""seaborn.objects adapter: a busday scale for ``so.Plot.scale``.
+"""Busday scale for ``seaborn.objects`` (``so.Plot.scale``); needs seaborn.
 
-``Busday`` is a ``seaborn.objects`` scale, like ``so.Temporal``: seaborn sets
-the busday scale on every axes it draws, facets included. Classic seaborn
-(``sns.lineplot``) needs no adapter: set the scale on the axes. Needs seaborn.
+Classic seaborn (``sns.lineplot``) needs no adapter: set the scale on the axes.
 """
 
 from __future__ import annotations
@@ -44,18 +42,20 @@ class _SeabornBusdayScale(BusdayScale):
 class Busday(Temporal):
     """A busday scale for ``seaborn.objects``.
 
-    Use it as ``so.Plot(...).scale(x=Busday(bushours=(9, 17)))``. seaborn
-    then sets ``set_xscale("busday", ...)`` on each axes it draws, so the
-    time the schedule leaves out does not take space. Ticks and labels are
-    those of the busday scale; ``.tick()`` and ``.label()`` have no effect.
+    A scale like ``so.Temporal``: ``so.Plot(...).scale(x=Busday(...))``.
+    seaborn sets the busday scale on each axes it draws, facets included, so
+    the time that the schedule leaves out takes no space. Ticks and labels
+    are those of the busday scale; ``.tick()`` and ``.label()`` have no
+    effect.
 
     Parameters
     ----------
-    bushours, weekmask, holidays, busdaycal, spacing, maxgap
+    bushours, weekmask, holidays, busdaycal, spacing, maxgap : optional
         As for `BusdayScale`.
-    data : array-like, "auto" or None
-        As for `BusdayScale`. ``"auto"`` takes the data gaps from the values
-        seaborn passes to the scale (in each facet, the values it draws).
+    data : array_like, "auto" or None, optional
+        As for `BusdayScale`. If ``"auto"``, the data gaps come from the
+        values that seaborn passes to the scale (in each facet, the values
+        it draws).
 
     Examples
     --------

@@ -19,33 +19,34 @@ def holidays_from_exchange(
     start: str | dt.date | np.datetime64,
     end: str | dt.date | np.datetime64,
 ) -> list[str]:
-    """Return non-trading weekdays as ISO date strings for ``holidays=``.
+    """Return the weekdays on which an exchange does not trade.
 
-    Extracts trading days from an ``exchange_calendars`` or
-    ``pandas_market_calendars`` calendar object and returns all weekdays in
-    ``[start, end]`` that are *not* trading days — i.e. the holidays and
-    irregular closures you can pass directly to ``holidays=``.
-
-    The function duck-types the calendar object and tries all known calling
-    conventions, so no hard dependency on either library is introduced:
-    ``pandas_market_calendars`` uses ``schedule(start_date=, end_date=)``,
-    while ``exchange_calendars`` exposes ``sessions_in_range(start, end)``.
+    The result is the holidays and irregular closures in ``[start, end]``,
+    for ``holidays=``. The calendar is duck-typed, so neither calendar
+    library is a dependency. The function tries
+    ``schedule(start_date=, end_date=)`` (``pandas_market_calendars``),
+    then ``schedule(start=, end=)``, then ``sessions_in_range(start, end)``
+    (``exchange_calendars``).
 
     Parameters
     ----------
     calendar : exchange_calendars or pandas_market_calendars calendar
-        Any object that exposes either a ``schedule()`` method returning a
-        DataFrame (``pandas_market_calendars`` style) or a
-        ``sessions_in_range()`` method returning a ``DatetimeIndex``
-        (``exchange_calendars`` style).
+        Object with a ``schedule`` method that returns a DataFrame indexed
+        by trading day, or a ``sessions_in_range`` method that returns a
+        ``DatetimeIndex``.
     start, end : str or datetime-like
-        Inclusive date range to scan (e.g. ``"2024-01-01"``).
+        First and last date to scan, for example ``"2024-01-01"``.
 
     Returns
     -------
-    list[str]
-        ISO date strings (``"YYYY-MM-DD"``) of weekdays in ``[start, end]``
-        that are not trading sessions.
+    list of str
+        Dates ``"YYYY-MM-DD"`` of the weekdays in ``[start, end]`` that are
+        not trading days.
+
+    Raises
+    ------
+    ValueError
+        If *calendar* has neither method.
 
     Examples
     --------

@@ -1,12 +1,10 @@
 # Copyright (c) Simon Niederberger.
 # Distributed under the terms of the MIT License.
 
-"""ECharts adapter: axis breaks and ticks from a `busdayaxis.BusdayMap`.
+"""Axis breaks and ticks for an ECharts 6 time axis, as option dicts.
 
-``breaks`` gives the ``xAxis.breaks`` of an ECharts 6 time axis: one break
-with ``gap: 0`` per interval the map collapses. ``axis`` adds the hidden break
-marks and the ticks of `BusdayMap.ticks`, which a time axis with many breaks
-needs. Needs no ECharts or pyecharts import: the results are option dicts.
+``breaks`` gives ``xAxis.breaks``; ``axis`` adds hidden break marks and the ticks
+of `BusdayMap.ticks`. Imports no ECharts or pyecharts.
 """
 
 from __future__ import annotations
@@ -60,30 +58,35 @@ def breaks(
 ) -> list[dict]:
     """Return ECharts axis breaks that cut out the time *busday_map* collapses.
 
-    For the ``breaks`` option of an ECharts 6 ``time`` axis: one break per
-    collapsed interval (off-days, off-hours, holidays and, in data mode, the
-    cut-out part of each data gap), with ``gap: 0``. The breaks are sorted and
-    never overlap. Times stay proportional; a data gap keeps one typical step,
-    as with ``spacing="time"``.
+    For the ``breaks`` option of an ECharts 6 ``time`` axis. Times stay
+    proportional; a data gap keeps one typical step, as with
+    ``spacing="time"``.
 
     Parameters
     ----------
     busday_map : BusdayMap
-        The schedule, and in data mode the data gaps.
+        The schedule and, in data mode, the data gaps.
     start, end : datetime-like or None, optional
-        Range to cover. ``None``: in data mode, the first and last data
-        point.
+        Range to cover. If None, the first and last data point in data mode.
     epoch_ms : bool, optional
-        If True, break bounds are epoch milliseconds (UTC), for data given as
-        numbers; set ``useUTC: true`` so ECharts labels them in UTC. If False,
-        bounds are strings ``"YYYY-MM-DD HH:MM:SS"``, which ECharts reads in
-        the browser's local time zone, as it reads date strings in the data.
+        If True, the break bounds are epoch milliseconds (UTC), for data
+        given as numbers; set ``useUTC: true`` so that ECharts labels them in
+        UTC. If False, the bounds are strings ``"YYYY-MM-DD HH:MM:SS"``,
+        which ECharts reads in the browser's local time zone, as it reads
+        date strings in the data.
+
+    Returns
+    -------
+    list of dict
+        One break with ``gap: 0`` per collapsed interval (off-days,
+        off-hours, holidays and, in data mode, the cut-out part of each data
+        gap). The breaks are sorted and do not overlap.
 
     Raises
     ------
     ValueError
-        If *busday_map* uses ``spacing="equal"`` (breaks keep time
-        proportional), or *start* or *end* is missing and the map has no data.
+        If *busday_map* uses ``spacing="equal"``, which breaks cannot give,
+        or if *start* or *end* is None and the map has no data.
 
     Examples
     --------
@@ -125,25 +128,31 @@ def axis(
     else. This axis hides the break marks and labels the ticks of
     `BusdayMap.ticks` instead (``axisTick.customValues`` and
     ``axisLabel.customValues``, with a JavaScript ``formatter`` that returns
-    the busdayaxis labels). The offset text (the year or date the labels
-    leave out) becomes the axis name. The ticks are fixed: they do not follow
-    dataZoom.
+    the busdayaxis labels). The offset text (the year or date that the
+    labels leave out) is the axis name. The ticks are fixed: they do not
+    follow dataZoom.
 
     Parameters
     ----------
     busday_map : BusdayMap
-        The schedule, and in data mode the data gaps.
+        The schedule and, in data mode, the data gaps.
     start, end : datetime-like or None, optional
-        Range to cover and label. ``None``: in data mode, the first and last
-        data point.
+        Range to cover and label. If None, the first and last data point in
+        data mode.
     freq, fmt : str or None, optional
-        As for `BusdayMap.ticks`.
+        Tick frequency and label format, as for `BusdayMap.ticks`.
     epoch_ms : bool, optional
-        As for `breaks`.
+        If True, the break bounds and tick values are epoch milliseconds
+        (UTC). If False, they are local date strings. See `breaks`.
     js_code : callable or None, optional
         Wrapper for the JavaScript formatter, for example
-        ``pyecharts.commons.utils.JsCode``. ``None``: the formatter is a
-        plain string of JavaScript source.
+        ``pyecharts.commons.utils.JsCode``. If None, the formatter is a
+        string of JavaScript source.
+
+    Returns
+    -------
+    dict
+        ECharts ``xAxis`` options.
 
     Raises
     ------

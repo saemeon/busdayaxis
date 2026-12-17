@@ -1,6 +1,8 @@
 # Copyright (c) Simon Niederberger.
 # Distributed under the terms of the MIT License.
 
+"""The Matplotlib scale ``"busday"`` and its transforms."""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -47,15 +49,15 @@ from busdayaxis._locator import (
 
 
 def _accept_legacy_axis(init: Callable[..., None]) -> Callable[..., None]:
-    """Let a scale ``__init__`` without an *axis* parameter accept one anyway.
+    """Let a scale ``__init__`` without an *axis* parameter accept one.
 
-    Matplotlib >= 3.11 inspects the constructor signature and calls the scale
-    without *axis* when the parameter is absent; it emits a
-    ``PendingDeprecationWarning`` when it is present. Older Matplotlib always
-    passes *axis* positionally. This wrapper drops a leading ``Axis`` (or
-    ``None``) argument so both conventions, and direct calls such as
-    ``BusdayScale(ax.xaxis, ...)``, keep working. ``functools.wraps`` makes
-    ``inspect.signature`` report the wrapped, axis-free signature.
+    Matplotlib >= 3.11 reads the constructor signature and calls the scale
+    without *axis* if the parameter is absent; it emits a
+    ``PendingDeprecationWarning`` if it is present. Older Matplotlib always
+    passes *axis* positionally. The wrapper drops a leading ``Axis`` (or
+    ``None``) argument, so both conventions work, and so do direct calls
+    such as ``BusdayScale(ax.xaxis, ...)``. ``functools.wraps`` makes
+    ``inspect.signature`` report the wrapped signature, without *axis*.
     """
 
     @functools.wraps(init)
@@ -73,7 +75,7 @@ def _accept_legacy_axis(init: Callable[..., None]) -> Callable[..., None]:
 
 
 class _BusdayTransformBase(mtransforms.Transform):
-    """Shared base for forward and inverse business-day transforms."""
+    """Base of the forward and the inverse business-day transform."""
 
     input_dims = 1
     output_dims = 1
@@ -85,13 +87,11 @@ class _BusdayTransformBase(mtransforms.Transform):
 
 
 class BusdayTransform(_BusdayTransformBase):
-    """Forward transform: matplotlib date numbers -> business-day floats.
+    """Transform from Matplotlib date numbers to business-time positions.
 
-    Maps each matplotlib date number (float, days since epoch) to a
-    weighted business-day float: integer part corresponds to the
-    cumulative weighted business-day index, while the fractional
-    part represents the normalised position within the active session.
-    In data mode, gaps in the data shrink as well.
+    A position is the business time since 1970-01-01 in units of 24
+    business hours: with ``bushours=(9, 17)``, a business day is 1/3 wide.
+    In data mode, gaps in the data shrink too.
     """
 
     def transform_non_affine(self, values: ArrayLike) -> ArrayLike:
@@ -103,10 +103,10 @@ class BusdayTransform(_BusdayTransformBase):
 
 
 class InvertedBusdayTransform(_BusdayTransformBase):
-    """Inverse transform: business-day floats -> matplotlib date numbers.
+    """Transform from business-time positions to Matplotlib date numbers.
 
-    Not perfectly invertible: timestamps outside business hours were
-    clipped to session boundaries during the forward transform.
+    The forward transform maps times outside business hours to a session
+    boundary, so the inverse returns that boundary, not the original time.
     """
 
     def transform_non_affine(self, values: ArrayLike) -> ArrayLike:
@@ -117,43 +117,36 @@ class InvertedBusdayTransform(_BusdayTransformBase):
 
 
 class BusdayScale(mscale.ScaleBase):
-    """Matplotlib scale that compresses off-hours and non-business days.
+    """Matplotlib scale that collapses off-hours and non-business days.
 
-    Maps datetime values to business-day coordinates. Days and hours outside
-    the defined schedule are collapsed so that every visible unit on the axis
-    corresponds to active time.
+    Map datetimes to business time. Days and hours outside the schedule
+    take no space on the axis.
 
-    Registered as the ``"busday"`` scale automatically on ``import busdayaxis``.
-    All parameters below can be passed directly to
-    ``ax.set_xscale("busday", ...)``.
-
-    For backward compatibility, a leading ``matplotlib.axis.Axis`` argument
-    (e.g. ``BusdayScale(ax.xaxis, ...)``) is accepted and ignored.
+    ``import busdayaxis`` registers the scale as ``"busday"``. Pass the
+    parameters below to ``ax.set_xscale("busday", ...)``. A leading
+    ``matplotlib.axis.Axis`` argument, as in ``BusdayScale(ax.xaxis, ...)``,
+    is accepted and ignored.
 
     Parameters
     ----------
-    bushours : tuple[HourValue, HourValue]
-                | list[tuple[HourValue, HourValue]]
-                | Mapping[WeekdayKey, tuple[HourValue, HourValue]
-                          | list[tuple[HourValue, HourValue]]]
-                , optional
-        Active hours per weekday. Gaps between intervals (e.g. a lunch break)
-        are collapsed on the axis just like overnight gaps or weekends.
+    bushours : tuple, list of tuple or dict, optional
+        Business hours: one ``(start, end)`` interval or a list of intervals
+        for every day, or a dict from weekday to intervals. Gaps between
+        intervals (for example a lunch break) take no space on the axis, as
+        nights and weekends do.
 
-        ``HourValue`` is ``int | float | str | datetime.time``. Strings must
-        be valid ISO time strings (e.g. ``"09:30"``). Numbers are hours since
-        midnight (e.g. ``9.5`` = 09:30).
-        ``WeekdayKey`` means either weekday index ``0..6`` or weekday name
+        A start or end is an int or float (hours since midnight, ``9.5`` is
+        09:30), an ISO time string such as ``"09:30"``, or a
+        ``datetime.time``. A weekday key is an int ``0..6`` or a name
         ``"Mon"``..``"Sun"``.
 
-        Two accepted forms:
+        Two forms:
 
         - ``(start, end)`` or ``[(start, end), ...]``:
-            One or more sessions applied uniformly to all days. A plain
-            ``(start, end)`` tuple is shorthand for a single-element list.
-            Intervals must be sorted and non-overlapping. The weekmask still
-            applies, so off-days (Sat/Sun by default) are collapsed regardless.
-            Default ``(0, 24)``.
+            The same sessions on every day. ``(start, end)`` is short for a
+            list with one interval. Intervals must not overlap; their order
+            does not matter. The weekmask still applies, so off-days
+            (Saturday and Sunday by default) take no space.
 
             Example:
 
@@ -163,25 +156,23 @@ class BusdayScale(mscale.ScaleBase):
             bushours=(dt.time(9), dt.time(17))  # datetime.time objects
             ```
 
-            Multiple intervals — collapse a lunch break:
+            Several intervals, to collapse a lunch break:
 
             ```python
             bushours=[(9, 12), (13, 17)]
             ```
 
-            To apply also on weekends, use:
+            To include weekends:
 
             ```python
             bushours=(9, 17), weekmask="1111111"  # Mon–Sun
             ```
 
-        - ``Mapping[WeekdayKey, (start, end) | [(start, end), ...]]``:
-            Per-day schedule; keys are integers ``0..6`` or names
-            ``"Mon"``–``"Sun"``. Each value is either a single
-            ``(start, end)`` tuple or a list of tuples.
-            Defaults for unspecified days:
+        - ``{weekday: (start, end) | [(start, end), ...]}``:
+            One schedule per weekday. Each value is one ``(start, end)``
+            tuple or a list of tuples. Weekdays not in the dict get:
 
-            | Day  | Key  | Default      |
+            | Day  | Key  | Hours        |
             |------|------|--------------|
             | Mon  | 0    | `[(0, 24)]`  |
             | Tue  | 1    | `[(0, 24)]`  |
@@ -191,10 +182,9 @@ class BusdayScale(mscale.ScaleBase):
             | Sat  | 5    | `[]`         |
             | Sun  | 6    | `[]`         |
 
-            The weekmask is derived automatically: days with at least one
-            interval are treated as business days, so passing
-            ``{"Sun": (10, 18)}`` includes Sundays without a separate
-            *weekmask* override.
+            If *weekmask* is None, the days with at least one interval are
+            the business days. So ``{"Sun": (10, 18)}`` includes Sundays
+            without a *weekmask*.
 
             Example:
 
@@ -208,7 +198,7 @@ class BusdayScale(mscale.ScaleBase):
             bushours={"Mon": [(9, 12), (13, 17)], "Fri": (9, 13)}
             ```
 
-            FX Trading Hours:
+            FX trading hours:
 
             ```python
             bushours={
@@ -218,41 +208,41 @@ class BusdayScale(mscale.ScaleBase):
             }
             ```
 
-    weekmask : str, array-like, or None, optional
-        Which weekdays are business days (``"1"`` = on, ``"0"`` = off).
-        Passed to :func:`numpy.is_busday`. When ``None`` (default):
+    weekmask : str, array-like or None, optional
+        Which weekdays are business days, as for `numpy.is_busday`
+        (``"1"`` on, ``"0"`` off). If None:
 
-        - For dict *bushours*: derived automatically — days with at least one
-          interval become business days.
-        - For uniform *bushours* (tuple or list of tuples): ``"1111100"`` (Mon–Fri).
+        - dict *bushours*: the days with at least one interval.
+        - data mode: Monday to Friday, plus Saturday or Sunday if the data
+          has points on it.
+        - otherwise: ``"1111100"`` (Monday to Friday).
 
-        Use a string of 7 characters (Mon–Sun), a space-separated list of
-        three-letter day names, or any format accepted by ``numpy.is_busday``:
+        A string of 7 characters (Monday first), three-letter day names
+        separated by spaces, or any other form that `numpy.is_busday`
+        accepts:
 
         ```python
-        weekmask="1111100"              # Mon–Fri (default)
-        weekmask="Mon Tue Wed Thu Fri"  # equivalent
+        weekmask="1111100"              # Mon–Fri
+        weekmask="Mon Tue Wed Thu Fri"  # the same
         weekmask="Sun Mon Tue Wed Thu"  # Middle-Eastern work week
         weekmask="1111111"              # every day is a business day
         ```
 
     holidays : array-like or None, optional
-        Extra non-business dates, regardless of *weekmask*. Dates on these
-        days are collapsed to zero width on the axis, identical to weekends.
-        Accepts any format understood by :func:`numpy.is_busday` (ISO strings,
-        ``datetime.date``, ``numpy.datetime64``). Default ``None``.
+        Dates that are not business days, whatever the *weekmask*. They
+        take no space on the axis, as weekends do. ISO strings,
+        ``datetime.date``, ``numpy.datetime64`` or ``pandas.Timestamp``.
 
         ```python
         holidays=["2025-01-01", "2025-12-25"]
         ```
 
     busdaycal : numpy.busdaycalendar or None, optional
-        Pre-built calendar combining a weekmask and holiday list. When set,
-        *weekmask* and *holidays* are ignored. Useful when reusing the same
-        calendar across multiple axes. Default ``None``.
+        Calendar of business days. If given, *weekmask* and *holidays* are
+        ignored. Use it to share one calendar between several axes.
 
-        Note that ``busdaycal`` only controls *which days* are business days;
-        it does not affect *bushours*. The two parameters are independent.
+        *busdaycal* sets which days are business days only; *bushours* sets
+        the hours. The two are independent.
 
         ```python
         cal = np.busdaycalendar(weekmask="Mon Tue Wed Thu Fri",
@@ -261,26 +251,23 @@ class BusdayScale(mscale.ScaleBase):
         ```
 
     data : array-like, "auto" or None, optional
-        Data mode: leave out the time where there is no data. Each step
-        between two neighbouring data points that is larger than *maxgap* is
-        a gap: the axis shrinks it to the width of one typical step (the
-        upper quartile of the steps), and ticks inside it are dropped or
-        moved to the next data point. Half a typical step next to each data
-        point stays to scale, so a bar centred on a point keeps its shape.
-        Default ``None`` (no data mode).
+        Data mode: the data whose gaps the axis leaves out. A step between
+        two neighbouring data points that is longer than *maxgap* is a gap.
+        The axis shrinks a gap to the width of one typical step (the upper
+        quartile of the steps). Ticks inside a gap are dropped or move to
+        the next data point. Half a typical step next to each data point
+        stays to scale, so a bar centred on a point keeps its shape. If
+        None, no data mode.
 
-        - Array-like of datetimes (or Matplotlib date numbers): the data.
-        - ``"auto"``: the x values of the artists on the Axes (and on Axes
-          that share this axis) when the scale is set: lines, scatter points,
-          filled areas, line collections and bars (by their centre). Set the
-          scale after you plot. Data plotted later does not change the axis;
-          set the scale again to update it.
+        - Array-like of datetimes or Matplotlib date numbers: the data.
+        - ``"auto"``: the x values of the artists on the Axes, and on Axes
+          that share this axis, when the scale is set: lines, scatter
+          points, filled areas, line collections and bars (by their centre).
+          Set the scale after you plot. Data plotted later does not change
+          the axis; set the scale again to update it.
 
-        The explicit settings apply first: *bushours*, *weekmask*,
-        *holidays* and *busdaycal* collapse their off-times, then the data
-        mode shrinks the gaps that remain. In data mode the *weekmask*
-        defaults to Monday to Friday, plus Saturday or Sunday if the data has
-        points on it (unless *bushours* is a mapping).
+        *bushours*, *weekmask*, *holidays* and *busdaycal* collapse their
+        off-times first; the data mode then shrinks the gaps that remain.
 
         ```python
         ax.plot(dates, values)
@@ -292,94 +279,104 @@ class BusdayScale(mscale.ScaleBase):
         Width of a step between two data points in data mode.
 
         - ``"time"``: proportional to business time; a gap gets the width
-          of one typical step. Default.
-        - ``"equal"``: every step has the same width, gaps included: one
+          of one typical step.
+        - ``"equal"``: the same width for every step, gaps included: one
           entry after the other, as on a discontinuous time axis.
 
-    maxgap : float, datetime.timedelta or numpy.timedelta64, optional
-        Smallest step that counts as a gap in data mode. A float is in days.
-        Measured in business time, after the explicit settings collapsed
-        their off-times. Default ``None``: 1.5 times the typical step (the
-        upper quartile of the steps). If the steps are irregular (trades at
-        random times), the limit is higher, so that their longer steps are
-        not gaps.
+    maxgap : float, datetime.timedelta, numpy.timedelta64 or None, optional
+        Steps longer than *maxgap* are gaps in data mode. A float is in
+        days. Measured in business time, after *bushours*, *weekmask*,
+        *holidays* and *busdaycal* collapsed their off-times. If None, 1.5
+        times the typical step (the upper quartile of the steps); if the
+        steps are irregular (trades at random times), the limit is higher,
+        so that their longer steps are not gaps.
+
+    Raises
+    ------
+    ValueError
+        If *bushours* has an interval outside 0 to 24 or intervals that
+        overlap, if *data* is a string other than ``"auto"``, if *spacing*
+        is not ``"time"`` or ``"equal"``, or if *maxgap* is not positive.
 
     Notes
     -----
-    - **Clipping:** Timestamps outside ``bushours`` are clipped to the nearest
-      session boundary during the forward transform. For example, with
-      ``bushours=(9, 17)``, both 08:30 and 09:00 map to the same axis
-      position (the session open). With multiple intervals, times in a gap
-      (e.g. during a lunch break) are clipped to the end of the preceding
-      interval. The transform is therefore not perfectly invertible: the
-      inverse always returns a time on a session boundary or within a session.
-    - **Timezone handling:** The scale expects timezone-naive inputs and treats
-      them as wall-clock time. If your data carries timezone info (e.g. a
-      UTC-aware ``pandas.DatetimeIndex``), convert to the market's local
-      timezone and strip the tzinfo before plotting::
+    - **Clipping:** a time outside *bushours* maps to the position of the
+      session boundary. With ``bushours=(9, 17)``, 08:30 and 09:00 map to
+      the same position (the session open). With several intervals, a time
+      in a gap (for example a lunch break) maps to the end of the interval
+      before it. So the transform is not fully invertible: the inverse
+      returns a time on a session boundary or inside a session.
+    - **Time zones:** the scale reads naive datetimes as wall-clock time. It
+      reads time-zone-aware datetimes in UTC, with a warning. For local
+      business hours, convert to the market's time zone and remove the
+      time zone before you plot:
 
-          dates = dates_utc.tz_convert("America/New_York").tz_localize(None)
+      ```python
+      dates = dates_utc.tz_convert("America/New_York").tz_localize(None)
+      ```
 
-      ``rcParams["timezone"]`` does not affect the scale or the busdayaxis
+      ``rcParams["timezone"]`` does not change the scale or the busdayaxis
       locators. The default formatter labels in wall-clock time too; if you
-      set your own date formatter, pass ``tz="UTC"`` so labels are not shifted.
-    - **Missing values:** ``NaN``/``NaT`` x values are passed through as
-      ``NaN`` (a gap in the line), like on any other Matplotlib scale. Dates
-      outside 1678–2262 are treated the same way.
+      set your own date formatter, pass ``tz="UTC"`` so that the labels do
+      not shift.
+    - **Missing values:** ``NaN`` and ``NaT`` x values become ``NaN`` (a gap
+      in the line), as on any other Matplotlib scale. Dates outside
+      1678–2262 become ``NaN`` too.
 
     Examples
     --------
-    Compress weekends only (Mon–Fri default):
+    Collapse weekends only (Monday to Friday):
 
     ```python
     ax.set_xscale("busday")
     ```
 
-    Compress overnight gaps as well as weekends:
+    Collapse nights and weekends:
 
     ```python
     ax.set_xscale("busday", bushours=(9, 17))
     ```
 
-    Collapse a lunch break (12:00–13:00) in addition to overnight gaps:
+    Collapse a lunch break (12:00–13:00), nights and weekends:
 
     ```python
     ax.set_xscale("busday", bushours=[(9, 12), (13, 17)])
     ```
 
-    Per-day hours — Friday early close, Monday with a lunch break:
+    Hours per weekday: early close on Friday, lunch break on Monday:
 
     ```python
     ax.set_xscale("busday", bushours={"Mon": [(9, 12), (13, 17)], "Fri": (9, 13)})
     ```
 
-    Show Sundays with custom hours; weekmask derived automatically (Sat excluded):
+    Sundays with their own hours; the weekmask follows *bushours*
+    (Saturday off):
 
     ```python
     ax.set_xscale("busday", bushours={"Sun": (10, 18)})
     ```
 
-    FX-style session: Sunday open 22:00, Friday close 22:00, full days otherwise:
+    FX session: opens Sunday 22:00, closes Friday 22:00, full days between:
 
     ```python
     ax.set_xscale("busday", bushours={"Sun": (22, 24), "Fri": (0, 22)})
     ```
 
-    Middle-Eastern work week (Sun–Thu) with a holiday:
+    Middle-Eastern work week (Sunday to Thursday) with a holiday:
 
     ```python
     ax.set_xscale("busday", weekmask="Sun Mon Tue Wed Thu",
                   holidays=["2025-01-01"])
     ```
 
-    Reuse a pre-built ``numpy.busdaycalendar``:
+    A `numpy.busdaycalendar`:
 
     ```python
     cal = np.busdaycalendar(weekmask="1111100", holidays=["2025-12-25"])
     ax.set_xscale("busday", busdaycal=cal)
     ```
 
-    Custom tick placement with ``BusdayLocator``:
+    Ticks of your choice with `BusdayLocator`:
 
     ```python
     import matplotlib.dates as mdates
@@ -433,7 +430,7 @@ class BusdayScale(mscale.ScaleBase):
 
     @property
     def busday_map(self) -> BusdayMap:
-        """The `BusdayMap` behind this scale."""
+        """`BusdayMap` behind this scale."""
         return self._map
 
     @property
@@ -515,19 +512,17 @@ class BusdayScale(mscale.ScaleBase):
 def register_scale() -> None:
     """Register the ``"busday"`` scale with Matplotlib.
 
-    Called automatically on ``import busdayaxis``, so explicit calls are
-    not required. The function is idempotent — calling it again has no effect
-    and existing code that calls it explicitly continues to work.
+    ``import busdayaxis`` calls this function, so you need not call it. A
+    second call has no effect.
 
     After registration, ``ax.set_xscale("busday", ...)`` is available for the
-    lifetime of the Python session. The keyword arguments ``bushours``,
-    ``weekmask``, ``holidays``, and ``busdaycal`` are forwarded directly to
-    [`busdayaxis.BusdayScale`](https://saemeon.github.io/busdayaxis/api/#busdayaxis.BusdayScale).
+    rest of the Python session. ``set_xscale`` passes its keyword arguments
+    to [`busdayaxis.BusdayScale`](https://saemeon.github.io/busdayaxis/api/matplotlib/#busdayaxis.BusdayScale).
 
     Examples
     --------
     ```python
-    import busdayaxis          # scale is registered automatically
+    import busdayaxis          # registers the scale
     import matplotlib.pyplot as plt
     import pandas as pd
 
@@ -536,7 +531,7 @@ def register_scale() -> None:
 
     fig, ax = plt.subplots()
     ax.plot(dates, values)
-    ax.set_xscale("busday", bushours=(9, 17))  # kwargs forwarded to BusdayScale
+    ax.set_xscale("busday", bushours=(9, 17))  # keywords go to BusdayScale
     plt.show()
     ```
     """

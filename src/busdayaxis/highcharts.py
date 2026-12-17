@@ -1,13 +1,10 @@
 # Copyright (c) Simon Niederberger.
 # Distributed under the terms of the MIT License.
 
-"""Highcharts adapter: ``xAxis.breaks`` from a `busdayaxis.BusdayMap`.
+"""Highcharts ``xAxis.breaks`` and ticks for a datetime axis, as plain dicts.
 
-Highcharts cuts time out of a datetime axis with ``xAxis.breaks``; a
-``repeat`` covers nights and weekends. `breaks` gives that pattern, plus one
-break per holiday and data gap, which ``repeat`` cannot express. Needs no
-Highcharts import: the results are plain dicts for any route that takes a
-Highcharts options dict (highcharts-core, highcharts-stock, NiceGUI, a page).
+Fits any route that takes a Highcharts options dict (highcharts-core,
+highcharts-stock, NiceGUI, a page). Imports no Highcharts.
 """
 
 from __future__ import annotations
@@ -32,13 +29,18 @@ _MONDAY_MS = 4 * _DAY_MS
 def to_ms(dates: ArrayLike) -> list[int]:
     """Return *dates* as Highcharts timestamps (milliseconds since 1970, UTC).
 
-    Naive dates are wall-clock time; Highcharts shows them as UTC, its
+    Naive dates are wall-clock time. Highcharts shows them in UTC, its
     default ``time.timezone``.
 
     Parameters
     ----------
-    dates : datetime-like or array-like of datetime-like
-        The dates.
+    dates : datetime-like or array_like of datetime-like
+        Dates to convert.
+
+    Returns
+    -------
+    list of int
+        Milliseconds since 1970-01-01, one per date.
     """
     ms = to_datetime64(dates).ravel().astype("datetime64[ms]").astype(np.int64)
     return ms.tolist()
@@ -144,27 +146,33 @@ def breaks(
     """Return Highcharts ``xAxis.breaks`` that cut out the time *busday_map* collapses.
 
     For a datetime x axis with x values from `to_ms`:
-    ``{"xAxis": {"type": "datetime", "breaks": breaks(...)}}``. Each break is
-    ``{"from": ms, "to": ms, "breakSize": 0}``. The weekly schedule (off-days
-    and off-hours) comes as breaks with ``repeat``, daily if every day is the
-    same, else weekly; they cover any range. Holidays and data gaps come as
-    one break each. No two breaks overlap; adjacent breaks touch.
+    ``{"xAxis": {"type": "datetime", "breaks": breaks(...)}}``. The weekly
+    schedule (off-days and off-hours) gives breaks with ``repeat``: daily
+    if every day is the same, else weekly. These cover any range. Holidays
+    and data gaps give one break each.
 
     Parameters
     ----------
     busday_map : BusdayMap
-        The schedule, and in data mode the data gaps.
+        The schedule and, in data mode, the data gaps.
     start, end : datetime-like or None, optional
         Range to cover with the holiday and data-gap breaks. Needed if the
-        map has holidays; in data mode it defaults to the first and last
-        data point. Not needed for a weekly schedule alone.
+        map has holidays; not needed for a weekly schedule alone. If None,
+        the first and last data point in data mode.
+
+    Returns
+    -------
+    list of dict
+        Breaks ``{"from": ms, "to": ms, "breakSize": 0}``, with ``repeat``
+        for the weekly schedule. No two breaks overlap; adjacent breaks
+        touch.
 
     Raises
     ------
     ValueError
-        If *busday_map* uses ``spacing="equal"`` (breaks keep time
-        proportional), a range is needed and not given, or the schedule has
-        no business time.
+        If *busday_map* uses ``spacing="equal"``, which breaks cannot give,
+        if a range is needed and not given, or if the schedule has no
+        business time.
 
     Examples
     --------
@@ -212,20 +220,25 @@ def tick_positions(
 ) -> dict:
     """Return Highcharts ``xAxis`` settings for the ticks of `BusdayMap.ticks`.
 
-    ``{"xAxis": {**tick_positions(...), "breaks": ...}}``: ``tickPositions``
-    in milliseconds, and the labels in ``labels.format`` as a lookup by
-    tick position. A tick at a day start lies in a break, where Highcharts
-    drops it; it is drawn at the session open instead. The ticks are fixed:
-    they do not follow zoom.
+    For ``{"xAxis": {**tick_positions(...), "breaks": ...}}``. A tick at a
+    day start lies in a break, where Highcharts drops it, so it is drawn at
+    the session open. The ticks are fixed: they do not follow zoom.
 
     Parameters
     ----------
     busday_map : BusdayMap
-        The schedule.
+        The schedule and, in data mode, the data gaps.
     start, end : datetime-like
-        The range to label.
+        Range to label.
     freq, fmt : str or None, optional
-        As for `BusdayMap.ticks`.
+        Tick frequency and label format, as for `BusdayMap.ticks`.
+
+    Returns
+    -------
+    dict
+        ``tickPositions`` in milliseconds, the labels in ``labels.format``
+        as a lookup by tick position and, if there is an offset text, the
+        axis ``title``.
     """
     ticks = busday_map.ticks(start, end, freq=freq, fmt=fmt)
     positions = to_ms(busday_map.from_busday(ticks.positions))

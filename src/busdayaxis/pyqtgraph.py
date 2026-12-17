@@ -1,11 +1,10 @@
 # Copyright (c) Simon Niederberger.
 # Distributed under the terms of the MIT License.
 
-"""pyqtgraph adapter: a busday axis from a `busdayaxis.BusdayMap`.
+"""Busday axis for pyqtgraph, with ticks that follow pan and zoom.
 
-Plot ``BusdayMap.to_busday(dates)`` as x and give the plot a
-`BusdayAxisItem`. Its ticks come from `BusdayMap.ticks` for the visible
-range, so they follow pan and zoom. Importing this module imports pyqtgraph.
+Plot ``BusdayMap.to_busday(dates)`` as x and give the plot a `BusdayAxisItem`.
+Importing this module imports pyqtgraph.
 """
 
 from __future__ import annotations
@@ -36,19 +35,25 @@ class BusdayAxisItem(pg.AxisItem):
     Parameters
     ----------
     busday_map : BusdayMap
-        The schedule; the same map that gave the x values.
-    orientation : str, optional
-        ``"bottom"``, ``"top"``, ``"left"`` or ``"right"``.
+        The schedule and, in data mode, the data gaps. Use the map that gave
+        the x values.
+    orientation : {"bottom", "top", "left", "right"}, optional
+        Side of the plot.
     fmt : str or None, optional
-        strftime format for every tick label. ``None``: concise labels.
+        strftime format for every tick label. If None, concise labels.
     label_spacing : float, optional
-        Space per tick label in pixels. The axis length divided by it is the
-        largest number of ticks.
+        Space per tick label, in pixels. The axis length divided by it is the
+        maximum number of ticks.
     show_offset : bool, optional
         If True, the axis label shows the offset text: the year or date that
-        the tick labels leave out. Set False to keep your own axis label.
+        the tick labels leave out. If False, the axis label is left as it is.
     **kwargs
-        Passed on to ``pyqtgraph.AxisItem``.
+        Passed to ``pyqtgraph.AxisItem``.
+
+    Raises
+    ------
+    ValueError
+        If *label_spacing* is not positive.
 
     Examples
     --------
@@ -97,9 +102,14 @@ class BusdayAxisItem(pg.AxisItem):
         Parameters
         ----------
         minVal, maxVal : float
-            The visible range, in axis positions (business days).
+            Visible range, in axis positions (business days).
         size : float
-            Length of the axis in pixels.
+            Length of the axis, in pixels.
+
+        Returns
+        -------
+        list of tuple of (float, list of float)
+            One ``(spacing, positions)`` tick level, or an empty list.
         """
         lo, hi = sorted((minVal, maxVal))
         lo, hi = max(lo, self._limits[0]), min(hi, self._limits[1])
@@ -132,6 +142,11 @@ class BusdayAxisItem(pg.AxisItem):
             Tick positions, as `tickValues` returned them.
         scale, spacing : float
             Unused; part of the pyqtgraph signature.
+
+        Returns
+        -------
+        list of str
+            One label per tick.
         """
         if all(v in self._labels for v in values):
             return [self._labels[v] for v in values]
@@ -151,7 +166,7 @@ class BusdayAxisItem(pg.AxisItem):
         Returns
         -------
         datetime.datetime or None
-            The datetime, or None for a position outside the calendar.
+            Datetime at *x*, or None for a position outside the calendar.
         """
         value = self.busday_map.from_busday(np.array([x]))[0]
         # NaT becomes None.

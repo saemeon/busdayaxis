@@ -1,13 +1,10 @@
 # Copyright (c) Simon Niederberger.
 # Distributed under the terms of the MIT License.
 
-"""plotly adapter: a busday axis from a `busdayaxis.BusdayMap`, as plain dicts.
+"""Busday axes for plotly, as dicts for ``fig.update_xaxes``; imports no plotly.
 
-Two routes. ``rangebreaks`` keeps plotly's date axis and cuts out the time
-the map collapses (plotly's own way). The numeric route plots
-``BusdayMap.to_busday(dates)`` on a linear axis, labelled by ``tickvals``;
-it also gives equal spacing and works with ``scattergl``. Needs no plotly
-import: the results are dicts for ``fig.update_xaxes(...)``.
+``rangebreaks`` cuts time out of a date axis. ``tickvals`` labels a date axis, or a
+linear axis of ``BusdayMap.to_busday(dates)`` (equal spacing, ``scattergl``).
 """
 
 from __future__ import annotations
@@ -80,27 +77,32 @@ def rangebreaks(
     """Return plotly ``rangebreaks`` that cut out the time *busday_map* collapses.
 
     For a plotly date axis: ``fig.update_xaxes(rangebreaks=rangebreaks(...))``.
-    Times stay proportional; plotly cuts collapsed time out completely, and a
+    Times stay proportional. plotly cuts collapsed time out completely; a
     data gap keeps one typical step, as with ``spacing="time"``.
 
     Parameters
     ----------
     busday_map : BusdayMap
-        The schedule, and in data mode the data gaps.
+        The schedule and, in data mode, the data gaps.
     start, end : datetime-like or None, optional
         Range to cover. Only weekly off-days, or only daily off-hours, give
-        plotly patterns that cover any range. Other schedules (both, per-day
-        hours, holidays, data gaps) give one break per collapsed interval, and
-        need a range; in data mode it defaults to the first and last data
-        point. Breaks never overlap: plotly.js before 4.3.1 hides the plot
-        when one break overlaps two others.
+        plotly patterns, which cover any range. Other schedules (both,
+        per-day hours, holidays, a ``busdaycal``, data gaps) give one break
+        per collapsed interval and need a range. If None, the first and last
+        data point in data mode.
+
+    Returns
+    -------
+    list of dict
+        The rangebreaks. No two breaks overlap: plotly.js before 4.3.1 hides
+        the plot when one break overlaps two others.
 
     Raises
     ------
     ValueError
-        If *busday_map* uses ``spacing="equal"`` (rangebreaks cannot give
-        every entry the same width; use the numeric route), or a range is
-        needed and not given.
+        If *busday_map* uses ``spacing="equal"``, which rangebreaks cannot
+        give (use ``tickvals(..., numeric=True)``), or if a range is needed
+        and not given.
 
     Examples
     --------
@@ -141,22 +143,27 @@ def tickvals(
 ) -> dict:
     """Return plotly axis settings for the ticks of `BusdayMap.ticks`.
 
-    ``fig.update_xaxes(**tickvals(...))``. The labels are the concise labels
-    that busdayaxis gives Matplotlib; the offset text (the year or date the
-    labels leave out) becomes the axis title.
+    For ``fig.update_xaxes(**tickvals(...))``. The labels are the concise
+    labels that busdayaxis gives Matplotlib. The offset text (the year or
+    date that the labels leave out) is the axis title.
 
     Parameters
     ----------
     busday_map : BusdayMap
-        The schedule.
+        The schedule and, in data mode, the data gaps.
     start, end : datetime-like
-        The range to label.
+        Range to label.
     numeric : bool, optional
-        If True, tick values are axis positions, for x values from
-        ``busday_map.to_busday(dates)``; the result also sets the axis type
-        and range. If False, tick values are dates, for a date axis.
+        If True, the tick values are axis positions, for x values from
+        ``busday_map.to_busday(dates)``, and the result also sets the axis
+        type and range. If False, the tick values are dates, for a date axis.
     freq, fmt : str or None, optional
-        As for `BusdayMap.ticks`.
+        Tick frequency and label format, as for `BusdayMap.ticks`.
+
+    Returns
+    -------
+    dict
+        Keyword arguments for ``fig.update_xaxes``.
     """
     ticks = busday_map.ticks(start, end, freq=freq, fmt=fmt)
     settings: dict = {"tickmode": "array", "ticktext": ticks.labels}

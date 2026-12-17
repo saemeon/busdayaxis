@@ -1,6 +1,8 @@
 # Copyright (c) Simon Niederberger.
 # Distributed under the terms of the MIT License.
 
+"""Tick locators and the tick formatter for the ``"busday"`` scale."""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -29,13 +31,12 @@ _DEFAULT_BUSHOURS: dict[int, list[tuple[float, float]]] = {
 
 
 def _require_bushours(axis: AxisLike) -> dict[int, list[tuple[float, float]]]:
-    """Return the ``_bushours`` dict from *axis*.
+    """Return the ``_bushours`` dict of *axis*.
 
-    Raise if *axis* is a real axis without a busday scale.
-
-    Matplotlib's ``_DummyAxis`` (used internally before a locator is attached)
-    does not have ``get_scale``, so it passes through silently with the default.
-    A real ``Axis`` that lacks ``_bushours`` has a non-busday scale — raise.
+    Raise if *axis* is a real axis without the busday scale. Matplotlib's
+    ``_DummyAxis`` (used before a locator has an axis) has no ``get_scale``,
+    so it gets the default. A real ``Axis`` without ``_bushours`` has
+    another scale.
     """
     is_real_axis = axis is not None and hasattr(axis, "get_scale")
     if is_real_axis and not hasattr(axis, "_bushours"):
@@ -49,12 +50,11 @@ def _require_bushours(axis: AxisLike) -> dict[int, list[tuple[float, float]]]:
 def _legacy_keep_midnight_ticks(
     args: tuple, keep_midnight_ticks: bool | None
 ) -> tuple[tuple, bool | None]:
-    """Accept the v0.2.1 call form ``HourLocator(True)``.
+    """Accept the call form ``HourLocator(True)`` of v0.2.1 and earlier.
 
-    Up to v0.2.1 the wrappers took ``keep_midnight_ticks`` as their first
-    positional argument. No Matplotlib locator takes a bool there, so a leading
-    bool is still read as ``keep_midnight_ticks`` (with a deprecation warning)
-    and anything else is forwarded to the Matplotlib locator.
+    No Matplotlib locator takes a bool as its first argument, so a leading
+    bool is read as ``keep_midnight_ticks``, with a deprecation warning.
+    Other arguments go to the Matplotlib locator.
     """
     if not args or not isinstance(args[0], (bool, np.bool_)):
         return args, keep_midnight_ticks
@@ -70,45 +70,49 @@ def _legacy_keep_midnight_ticks(
 
 
 class BusdayLocator(mdates.DateLocator):
-    """Tick locator that filters out ticks outside business hours and business days.
+    """Tick locator that drops ticks outside business days and hours.
 
-    Wraps any Matplotlib date locator and discards ticks that fall on
-    non-business days or outside the active session defined by ``bushours``.
+    Wrap a Matplotlib date locator and drop its ticks on non-business days
+    and outside *bushours*. In data mode, ticks inside a data gap are
+    dropped or move to the next data point. The locator reads *bushours*
+    and the business days from the axis, which `BusdayScale` sets, so it
+    follows the scale.
 
-    The locator reads the business-hours and weekmask configuration from the
-    axis automatically (set by ``BusdayScale``), so it stays in sync with the
-    scale without any extra configuration.
-
-    The ``"busday"`` scale is registered automatically on ``import busdayaxis``.
-    ``BusdayLocator`` is set automatically when you call ``ax.set_xscale("busday")``.
+    The scale's default locator is `BusdayAutoLocator`; set a
+    `BusdayLocator` to choose the ticks yourself. The axis must use the
+    ``"busday"`` scale; otherwise the locator raises a ValueError when it
+    makes ticks.
 
     Parameters
     ----------
-    base_locator : matplotlib.dates.DateLocator, optional
-        The underlying datetime locator that proposes tick candidates.
-        If None, falls back to ``AutoDateLocator``. Its timezone is set to UTC
-        because the busday scale treats datetimes as naive wall-clock time;
-        ``rcParams["timezone"]`` and a ``tz=`` argument have no effect.
+    base_locator : matplotlib.dates.DateLocator or None, optional
+        Locator that proposes the ticks. If None, a
+        `matplotlib.dates.AutoDateLocator`. Its time zone is set to UTC,
+        because the busday scale reads datetimes as naive wall-clock time;
+        ``rcParams["timezone"]`` and a ``tz=`` argument of *base_locator*
+        have no effect.
     keep_midnight_ticks : bool or None, optional
-        Controls whether ticks at midnight (00:00) on business days are kept
-        even when they fall outside ``bushours``. When ``None`` (default), this
-        is determined automatically: midnight ticks are kept for
-        daily-granularity locators (e.g. ``DayLocator``) so that day labels
-        remain properly aligned, and suppressed for finer locators (e.g.
-        ``HourLocator``) where they would appear outside the visible session.
+        If True, keep ticks at 00:00 on business days, also outside
+        *bushours*. If None, keep them for locators that step in days or
+        longer, so that day labels stay aligned, and drop them for finer
+        locators.
 
     Examples
     --------
-    Hourly ticks during business hours (9–17)::
+    Hourly ticks during business hours (9–17):
 
-        ax.set_xscale("busday", bushours=(9, 17))
-        ax.xaxis.set_major_locator(
-            BusdayLocator(mdates.HourLocator())
-        )
+    ```python
+    ax.set_xscale("busday", bushours=(9, 17))
+    ax.xaxis.set_major_locator(
+        BusdayLocator(mdates.HourLocator())
+    )
+    ```
 
-    Daily ticks on business days only::
+    Daily ticks on business days only:
 
-        ax.xaxis.set_major_locator(BusdayLocator(mdates.DayLocator()))
+    ```python
+    ax.xaxis.set_major_locator(BusdayLocator(mdates.DayLocator()))
+    ```
     """
 
     def __init__(
@@ -200,9 +204,22 @@ class AutoDateLocator(BusdayLocator):
         keep_midnight_ticks: bool | None = None,
         **kwargs: Any,
     ) -> None:
-        """Business-day-aware wrapper around `matplotlib.dates.AutoDateLocator`.
+        """Business-day-aware `matplotlib.dates.AutoDateLocator`.
 
-        All other arguments are forwarded to `~matplotlib.dates.AutoDateLocator`.
+        Drop the ticks of `matplotlib.dates.AutoDateLocator` that fall
+        outside business days or business hours. Ticks a week or more apart
+        (days 1, 8, 15, 22; month starts) at 00:00 on an off-day move to the
+        next business day instead.
+
+        Parameters
+        ----------
+        *args, **kwargs
+            Passed to `matplotlib.dates.AutoDateLocator`.
+        keep_midnight_ticks : bool or None, optional
+            If True, keep ticks at 00:00 on business days, also outside
+            *bushours*. If None, keep them for locators that step in days or
+            longer, so that day labels stay aligned, and drop them for finer
+            locators.
         """
         args, keep_midnight_ticks = _legacy_keep_midnight_ticks(
             args, keep_midnight_ticks
@@ -240,13 +257,21 @@ class WeekdayLocator(BusdayLocator):
         keep_midnight_ticks: bool | None = None,
         **kwargs: Any,
     ) -> None:
-        """Business-day-aware wrapper around `matplotlib.dates.WeekdayLocator`.
+        """Business-day-aware `matplotlib.dates.WeekdayLocator`.
 
-        Places ticks on specified weekdays, then discards any that fall on
-        non-business days (e.g. public holidays). Midnight ticks are always kept
-        because weekday ticks are placed at day boundaries.
+        Place ticks on the given weekdays, then drop those on non-business
+        days (for example public holidays). By default, ticks at 00:00 stay,
+        because weekday ticks fall on day boundaries.
 
-        All other arguments are forwarded to `~matplotlib.dates.WeekdayLocator`.
+        Parameters
+        ----------
+        *args, **kwargs
+            Passed to `matplotlib.dates.WeekdayLocator`.
+        keep_midnight_ticks : bool or None, optional
+            If True, keep ticks at 00:00 on business days, also outside
+            *bushours*. If None, keep them for locators that step in days or
+            longer, so that day labels stay aligned, and drop them for finer
+            locators.
         """
         args, keep_midnight_ticks = _legacy_keep_midnight_ticks(
             args, keep_midnight_ticks
@@ -264,13 +289,21 @@ class DayLocator(BusdayLocator):
         keep_midnight_ticks: bool | None = None,
         **kwargs: Any,
     ) -> None:
-        """Business-day-aware wrapper around `matplotlib.dates.DayLocator`.
+        """Business-day-aware `matplotlib.dates.DayLocator`.
 
-        Places one tick per day (or every *interval* days), then discards any that
-        fall on non-business days. Midnight ticks are always kept because daily
-        ticks are placed at day boundaries.
+        Place one tick per day (or every *interval* days), then drop those
+        on non-business days. By default, ticks at 00:00 stay, because daily
+        ticks fall on day boundaries.
 
-        All other arguments are forwarded to `~matplotlib.dates.DayLocator`.
+        Parameters
+        ----------
+        *args, **kwargs
+            Passed to `matplotlib.dates.DayLocator`.
+        keep_midnight_ticks : bool or None, optional
+            If True, keep ticks at 00:00 on business days, also outside
+            *bushours*. If None, keep them for locators that step in days or
+            longer, so that day labels stay aligned, and drop them for finer
+            locators.
         """
         args, keep_midnight_ticks = _legacy_keep_midnight_ticks(
             args, keep_midnight_ticks
@@ -287,13 +320,21 @@ class HourLocator(BusdayLocator):
         keep_midnight_ticks: bool | None = None,
         **kwargs: Any,
     ) -> None:
-        """Business-day-aware wrapper around `matplotlib.dates.HourLocator`.
+        """Business-day-aware `matplotlib.dates.HourLocator`.
 
-        Places ticks at the specified hours, then discards any that fall outside
-        business days or business hours. Midnight ticks are not kept by default
-        because hourly ticks are sub-daily.
+        Place ticks at the given hours, then drop those outside business
+        days or business hours. By default, ticks at 00:00 are dropped,
+        because the ticks step in less than a day.
 
-        All other arguments are forwarded to `~matplotlib.dates.HourLocator`.
+        Parameters
+        ----------
+        *args, **kwargs
+            Passed to `matplotlib.dates.HourLocator`.
+        keep_midnight_ticks : bool or None, optional
+            If True, keep ticks at 00:00 on business days, also outside
+            *bushours*. If None, keep them for locators that step in days or
+            longer, so that day labels stay aligned, and drop them for finer
+            locators.
         """
         args, keep_midnight_ticks = _legacy_keep_midnight_ticks(
             args, keep_midnight_ticks
@@ -310,13 +351,21 @@ class MinuteLocator(BusdayLocator):
         keep_midnight_ticks: bool | None = None,
         **kwargs: Any,
     ) -> None:
-        """Business-day-aware wrapper around `matplotlib.dates.MinuteLocator`.
+        """Business-day-aware `matplotlib.dates.MinuteLocator`.
 
-        Places ticks at the specified minutes, then discards any that fall outside
-        business days or business hours. Midnight ticks are not kept by default
-        because minute-level ticks are sub-daily.
+        Place ticks at the given minutes, then drop those outside business
+        days or business hours. By default, ticks at 00:00 are dropped,
+        because the ticks step in less than a day.
 
-        All other arguments are forwarded to `~matplotlib.dates.MinuteLocator`.
+        Parameters
+        ----------
+        *args, **kwargs
+            Passed to `matplotlib.dates.MinuteLocator`.
+        keep_midnight_ticks : bool or None, optional
+            If True, keep ticks at 00:00 on business days, also outside
+            *bushours*. If None, keep them for locators that step in days or
+            longer, so that day labels stay aligned, and drop them for finer
+            locators.
         """
         args, keep_midnight_ticks = _legacy_keep_midnight_ticks(
             args, keep_midnight_ticks
@@ -334,13 +383,21 @@ class SecondLocator(BusdayLocator):
         keep_midnight_ticks: bool | None = None,
         **kwargs: Any,
     ) -> None:
-        """Business-day-aware wrapper around `matplotlib.dates.SecondLocator`.
+        """Business-day-aware `matplotlib.dates.SecondLocator`.
 
-        Places ticks at the specified seconds, then discards any that fall outside
-        business days or business hours. Midnight ticks are not kept by default
-        because second-level ticks are sub-daily.
+        Place ticks at the given seconds, then drop those outside business
+        days or business hours. By default, ticks at 00:00 are dropped,
+        because the ticks step in less than a day.
 
-        All other arguments are forwarded to `~matplotlib.dates.SecondLocator`.
+        Parameters
+        ----------
+        *args, **kwargs
+            Passed to `matplotlib.dates.SecondLocator`.
+        keep_midnight_ticks : bool or None, optional
+            If True, keep ticks at 00:00 on business days, also outside
+            *bushours*. If None, keep them for locators that step in days or
+            longer, so that day labels stay aligned, and drop them for finer
+            locators.
         """
         args, keep_midnight_ticks = _legacy_keep_midnight_ticks(
             args, keep_midnight_ticks
@@ -358,13 +415,21 @@ class MicrosecondLocator(BusdayLocator):
         keep_midnight_ticks: bool | None = None,
         **kwargs: Any,
     ) -> None:
-        """Business-day-aware wrapper around `matplotlib.dates.MicrosecondLocator`.
+        """Business-day-aware `matplotlib.dates.MicrosecondLocator`.
 
-        Places ticks at the specified microseconds, then discards any that fall
-        outside business days or business hours. Midnight ticks are not kept by
-        default because microsecond-level ticks are sub-daily.
+        Place ticks at the given microseconds, then drop those outside business
+        days or business hours. By default, ticks at 00:00 are dropped,
+        because the ticks step in less than a day.
 
-        All other arguments are forwarded to `~matplotlib.dates.MicrosecondLocator`.
+        Parameters
+        ----------
+        *args, **kwargs
+            Passed to `matplotlib.dates.MicrosecondLocator`.
+        keep_midnight_ticks : bool or None, optional
+            If True, keep ticks at 00:00 on business days, also outside
+            *bushours*. If None, keep them for locators that step in days or
+            longer, so that day labels stay aligned, and drop them for finer
+            locators.
         """
         args, keep_midnight_ticks = _legacy_keep_midnight_ticks(
             args, keep_midnight_ticks
@@ -376,18 +441,21 @@ class MicrosecondLocator(BusdayLocator):
 
 
 class MidBusdayLocator(mdates.DateLocator):
-    """Places one tick at the midpoint of the business hours for each business day.
+    """Tick locator with one tick in the middle of each business day.
 
-    Useful for centering day labels within each session, even when business
-    hours vary by weekday or differ from the standard 9–17 window.
+    The tick lies halfway between the start of the day's first interval of
+    *bushours* and the end of its last. Use it to centre day labels in
+    their session, also if the hours differ between weekdays.
 
     Examples
     --------
-    Center day labels as minor ticks::
+    Centre day labels as minor ticks:
 
-        ax.set_xscale("busday", bushours=(9, 17))
-        ax.xaxis.set_minor_locator(busdayaxis.MidBusdayLocator())
-        ax.xaxis.set_minor_formatter(mdates.DateFormatter("%a"))
+    ```python
+    ax.set_xscale("busday", bushours=(9, 17))
+    ax.xaxis.set_minor_locator(busdayaxis.MidBusdayLocator())
+    ax.xaxis.set_minor_formatter(mdates.DateFormatter("%a"))
+    ```
     """
 
     def __call__(self) -> Sequence[float]:
@@ -438,22 +506,24 @@ def _busday_map(axis: AxisLike) -> BusdayMap:
 
 
 class BusdayAutoLocator(mticker.Locator):
-    """Tick locator from the neutral core: `BusdayMap.ticks`.
+    """Tick locator of the busday scale, from `BusdayMap.ticks`.
 
-    Works as Matplotlib's ``AutoDateLocator`` does, but measures the view in
-    business time and places ticks on business time only, so that plotly and
-    other libraries can get the same ticks from the same `BusdayMap`. Pair
-    it with `BusdayConciseFormatter`.
+    Work as `matplotlib.dates.AutoDateLocator` does, but measure the view in
+    business time and place ticks on business time only. Other plotting
+    libraries get the same ticks from the same `BusdayMap`. Use it with
+    `BusdayConciseFormatter`. It is the default locator of the busday scale.
 
     Parameters
     ----------
     freq : str or None, optional
         Tick frequency, for example ``"2h"``, ``"D"`` or ``"MS"``; see
-        `BusdayMap.ticks`. ``None``: chosen from the view.
+        `BusdayMap.ticks`. If None, chosen from the view, as
+        `matplotlib.dates.AutoDateLocator` does.
     minticks : int, optional
         Fewest ticks for the automatic frequency.
     maxticks : int or None, optional
-        Most ticks for the automatic interval.
+        Most ticks for the automatic frequency. If None, Matplotlib's
+        default for each frequency (11 or 12).
 
     Examples
     --------
@@ -494,17 +564,18 @@ class BusdayAutoLocator(mticker.Locator):
 
 
 class BusdayConciseFormatter(mticker.Formatter):
-    """Tick labels from the neutral core: concise, or one strftime format.
+    """Tick formatter of the busday scale: concise labels or one format.
 
-    Concise labels show only what changes over the ticks, with an offset text
-    for the rest, as Matplotlib's ``ConciseDateFormatter`` does; on a busday
-    axis the first tick of a new day or month names it. Labels are the same
-    as those `BusdayMap.ticks` gives other libraries.
+    Concise labels show only the parts that change over the ticks, with an
+    offset text for the rest, as `matplotlib.dates.ConciseDateFormatter`
+    does. On a busday axis, the first tick of a new day or month names it.
+    The labels are those that `BusdayMap.ticks` gives other libraries.
 
     Parameters
     ----------
     fmt : str or None, optional
-        strftime format for every label. ``None``: concise labels.
+        strftime format for every label. If None, concise labels, as
+        `matplotlib.dates.ConciseDateFormatter` makes them.
     """
 
     def __init__(self, fmt: str | None = None) -> None:

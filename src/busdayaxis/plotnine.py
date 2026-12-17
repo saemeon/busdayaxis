@@ -1,11 +1,9 @@
 # Copyright (c) Simon Niederberger.
 # Distributed under the terms of the MIT License.
 
-"""plotnine adapter: a busday axis from a `busdayaxis.BusdayMap`, as a mizani transform.
+"""Busday x scale for plotnine, as a mizani transform; needs plotnine.
 
-``busday_trans`` maps datetimes to business time, so a continuous x scale
-leaves out the time the map collapses. ``scale_x_busday`` is the ready
-scale. Needs plotnine (and so mizani and pandas).
+``busday_trans`` maps datetimes to business time; ``scale_x_busday`` is the scale.
 """
 
 from __future__ import annotations
@@ -54,25 +52,25 @@ def _to_naive(x: ArrayLike) -> NDArray[np.datetime64]:
 class busday_trans(trans):  # noqa: N801
     """Business-time transform for plotnine scales.
 
-    A mizani transform: datetimes go to `BusdayMap.to_busday` positions and
-    back with `BusdayMap.from_busday`. Breaks and labels come from one
-    `BusdayMap.ticks` call over the view, so they are the ticks busdayaxis
-    gives Matplotlib. Use it as ``scale_x_continuous(trans=busday_trans(...))``,
-    or use `scale_x_busday`.
+    A mizani transform: `BusdayMap.to_busday` maps datetimes to positions,
+    and `BusdayMap.from_busday` maps them back. Breaks and labels come from
+    one `BusdayMap.ticks` call over the view, so they are the ticks that
+    busdayaxis gives Matplotlib. Use it as
+    ``scale_x_continuous(trans=busday_trans(...))``, or use `scale_x_busday`.
 
     Parameters
     ----------
     busday_map : BusdayMap, optional
-        The schedule, and in data mode the data gaps. Not given:
+        The schedule and, in data mode, the data gaps. If not given,
         ``BusdayMap()``, which leaves out weekends.
     freq, fmt : str or None, optional
-        As for `BusdayMap.ticks`.
+        Tick frequency and label format, as for `BusdayMap.ticks`.
 
     Notes
     -----
-    The concise labels leave out what all ticks share (for example the
-    year); `BusdayMap.ticks` returns that as ``offset``, which a transform
-    cannot show. Put it in the axis title if needed.
+    The concise labels leave out what all ticks share, for example the
+    year. `BusdayMap.ticks` returns this as ``offset``, which a transform
+    cannot show; put it in the axis title if needed.
 
     A timedelta (for example in ``expand``) counts as business time: one
     hour is one business hour.
@@ -144,13 +142,18 @@ def scale_x_busday(
     Parameters
     ----------
     busday_map : BusdayMap or None, optional
-        The schedule, and in data mode the data gaps. None: ``BusdayMap()``,
-        which leaves out weekends.
+        The schedule and, in data mode, the data gaps. If None,
+        ``BusdayMap()``, which leaves out weekends.
     freq, fmt : str or None, optional
-        As for `BusdayMap.ticks`.
+        Tick frequency and label format, as for `BusdayMap.ticks`.
     **kwargs
-        Passed to ``plotnine.scale_x_continuous`` (for example ``name``,
-        ``limits``, ``expand``). Limits are datetimes.
+        Passed to ``plotnine.scale_x_continuous``, for example ``name``,
+        ``limits`` or ``expand``. Limits are datetimes.
+
+    Returns
+    -------
+    plotnine.scale_x_continuous
+        Continuous x scale with a `busday_trans`.
 
     Examples
     --------

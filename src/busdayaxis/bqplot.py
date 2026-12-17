@@ -1,12 +1,10 @@
 # Copyright (c) Simon Niederberger.
 # Distributed under the terms of the MIT License.
 
-"""bqplot adapter: a busday axis from a `busdayaxis.BusdayMap`.
+"""Busday ticks for a bqplot axis on a ``LinearScale``; imports no bqplot.
 
-Plot ``BusdayMap.to_busday(dates)`` on a ``bqplot.LinearScale`` and label the
-axis with the ticks of `BusdayMap.ticks`. ``axis`` gives fixed ticks as
-plain values; ``link_zoom`` recomputes them when the scale's range changes
-(pan and zoom), in a live kernel only. Imports no bqplot.
+Plot ``BusdayMap.to_busday(dates)``. ``axis`` gives fixed ticks as plain values;
+``link_zoom`` recomputes them on pan and zoom, in a live kernel only.
 """
 
 from __future__ import annotations
@@ -47,20 +45,25 @@ def axis(
     """Return ``bqplot.Axis`` settings for the ticks of `BusdayMap.ticks`.
 
     For x values from ``busday_map.to_busday(dates)`` on a ``LinearScale``:
-    ``bqplot.Axis(scale=x_scale, **axis(...))``. The result has
-    ``tick_values`` (the tick positions), ``tick_labels`` (a dictionary from
-    position to label) and ``label`` (the offset text: the year or date the
-    labels leave out). The ticks are fixed: they do not change when the user
-    pans or zooms (see `link_zoom`).
+    ``bqplot.Axis(scale=x_scale, **axis(...))``. The ticks are fixed: they
+    do not change on pan or zoom (see `link_zoom`).
 
     Parameters
     ----------
     busday_map : BusdayMap
-        The schedule.
+        The schedule and, in data mode, the data gaps.
     start, end : datetime-like
-        The range to label.
+        Range to label.
     freq, fmt : str or None, optional
-        As for `BusdayMap.ticks`.
+        Tick frequency and label format, as for `BusdayMap.ticks`.
+
+    Returns
+    -------
+    dict
+        Keyword arguments for ``bqplot.Axis``: ``tick_values`` (the tick
+        positions), ``tick_labels`` (a dict from position to label) and
+        ``label`` (the offset text: the year or date that the labels leave
+        out).
 
     Examples
     --------
@@ -105,25 +108,25 @@ def link_zoom(
     ``PanZoom`` interaction sets, and sets the settings of the function
     `axis` for the range in view. A bound that is None (the scale fits the
     data) counts as *start* or *end*. This runs in Python: it works in a
-    live kernel (Jupyter, Voilà), not in a page saved as static HTML, where
-    the ticks stay as they were when the page was saved.
+    live kernel (Jupyter, Voilà). In a page saved as static HTML, the ticks
+    stay as they were when the page was saved.
 
     Parameters
     ----------
     axis : bqplot.Axis
-        The axis of business-time positions, on a ``LinearScale``.
+        Axis of business-time positions, on a ``LinearScale``.
     busday_map : BusdayMap
-        The schedule.
+        The schedule and, in data mode, the data gaps.
     start, end : datetime-like
-        The full range: the ticks to start with, and the range of a bound
+        Full range: the range of the first ticks, and the value of a bound
         that is None.
     freq, fmt : str or None, optional
-        As for `BusdayMap.ticks`.
+        Tick frequency and label format, as for `BusdayMap.ticks`.
 
     Returns
     -------
     callable
-        Call it to stop following the scale.
+        Function that stops following the scale.
 
     Examples
     --------
