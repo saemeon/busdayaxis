@@ -51,3 +51,18 @@ Owner 2026-12-17: "rangebreaks first, since this is kind of the way meant by plo
 - Rangebreaks are proportional: `spacing="equal"` is refused there, and goes the numeric route.
 - On a date axis a day tick (00:00) lies in cut-out time, where plotly hides ticks; `tickvals` puts it at `from_busday(position)`, the session open.
 - Facts from plotly's reference and set_convert.js: day of week counts from Sunday = 0, bounds `[a, b)`; hour bounds take floats and wrap midnight; bounds without pattern are dates.
+
+## [2026-12-17] decision | plotnine adapter: a mizani transform and scale_x_busday
+`busdayaxis.plotnine` on branch `claude/adapter-plotnine-f15cd1` (built on `dev`). Read plotnine 0.15.9 and mizani 0.14.6.
+- What plotnine passes: `transform` gets data columns (pandas Series, maybe tz-aware), limits (tuples of Timestamps or datetimes, also from `coord_cartesian(xlim=...)`) and breaks (numpy datetime64). `inverse` gets floats. `breaks` gets the inverse of the expanded view (our datetime64). `format` gets the inverse of the transformed breaks: a day tick (00:00) comes back as the session open, so labels match ticks by axis position, not by date. `diff_type_to_num` gets timedeltas (`expand`).
+- Names: `busday_trans`, lower case as mizani names transforms (`datetime_trans`); mizani registers it, so `trans="busday"` works (default `BusdayMap()`). `scale_x_busday`, as plotnine names scales and as the Matplotlib scale is called; it returns `scale_x_continuous(trans=...)`, so no extra class. R's bdscale calls it `scale_x_bd`.
+- `scale_x_datetime(trans=busday_trans(...))` works, with the same ticks, but plotnine warns that the transform of a specialised scale changed. `scale_x_busday` uses `scale_x_continuous`, which does not warn.
+- `breaks` overrides mizani's `trans.breaks`, which clips limits to `domain` by comparison. `domain` holds datetimes so that mizani puts minor breaks halfway in business time.
+- A timedelta counts as business time: one hour is one business hour (axis unit: 24 business hours).
+- Free-scale facets deep-copy the scale, and with it the transform and its last ticks.
+- Gallery: plotnine figures are not in pyplot after `draw()`; the example calls `.show()`, which leaves them open for the mkdocs-gallery scraper.
+
+## [2026-12-17] finding | plotnine adapter: what does not work
+- The offset text of `BusdayMap.ticks` (for example "2025-Jan") has no place in a mizani transform; the example puts it in the axis name.
+- At the exact right view edge plotnine keeps a tick that Matplotlib leaves out (zoom 2025-01-09 09:00 to 01-10 17:00: plotnine ends with "Jan-13", Matplotlib with "16:00"). Otherwise the ticks match `BusdayMapLocator`/`BusdayMapFormatter`.
+- Only x: no `scale_y_busday`.

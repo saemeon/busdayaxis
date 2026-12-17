@@ -24,6 +24,12 @@
   end)` labels it with busdayaxis's ticks, also for a numeric axis of
   `map.to_busday(dates)` (equal spacing, `scattergl`). plotly is not a
   dependency.
+- `busdayaxis.plotnine`: the same axis in plotnine.
+  `scale_x_busday(map)` is a continuous x scale in business time, with the
+  ticks and concise labels of `BusdayMap.ticks`; `busday_trans(map)` is the
+  mizani transform under it, for `scale_x_continuous(trans=...)`. Zoom
+  (`coord_cartesian(xlim=...)`) and facets with free scales get their own
+  ticks. plotnine is not a dependency.
 
 ## [0.3.1] — 2026-10-20
 
