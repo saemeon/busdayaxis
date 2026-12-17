@@ -1,22 +1,28 @@
 """Holidays next to the weekends
 
-Problem: a chart of daily closes over the turn of the year still shows the
-exchange holidays (Christmas, Boxing Day, New Year) as plateaus, next to the
-weekends. Above: Altair's temporal axis, closed days shaded. Below, the same
-data: the fix, ``BusdayMap(holidays=...)``; a list of dates, or a calendar
-from ``busdayaxis.holidays_from_exchange``.
+Problem: hourly prices around Christmas and New Year 2024/25 still show the
+exchange holidays as plateaus, next to the weekends. The NYSE was closed on
+25 December, 1 January and 9 January (a national day of mourning). Above:
+Altair's temporal axis, closed time shaded. Below, the same data: the fix,
+``BusdayMap(holidays=...)`` with the holidays that
+``busdayaxis.holidays_from_exchange`` reads from the exchange calendar.
+
+This example needs ``pandas_market_calendars`` (``exchange_calendars`` works
+too).
 """
 
 # mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_altair_3_holidays.png"
 
 import pandas as pd
+import pandas_market_calendars as mcal
 from _compare_altair import busday, off_time, page, prices, temporal
 
 import busdayaxis
 
-holidays = ["2024-12-24", "2024-12-25", "2024-12-26", "2024-12-31", "2025-01-01"]
+start, end = "2024-12-16", "2025-01-17"
+holidays = busdayaxis.holidays_from_exchange(mcal.get_calendar("NYSE"), start, end)
 busday_map = busdayaxis.BusdayMap(holidays=holidays)
-dates = pd.date_range("2024-12-09", "2025-01-17", freq="D")
+dates = pd.date_range(start, end, freq="h")
 y = prices(dates, busday_map, seed=3)
 
 page(
@@ -26,15 +32,13 @@ page(
             y,
             "Problem: Altair temporal axis, weekends and holidays are plateaus",
             off_time(dates, busday_map),
-            points=True,
         ),
         busday(
             dates,
             y,
-            "Fix: busdayaxis, BusdayMap(holidays=holidays)",
+            "Fix: busdayaxis, BusdayMap(holidays=NYSE holidays)",
             busday_map,
             "zoom",
-            points=True,
         ),
     ]
 )

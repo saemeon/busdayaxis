@@ -3,6 +3,7 @@ Matplotlib scale that compresses non-business days and off-hours, with business-
 
 ## In progress
 ## Todo
+- Before the next release: review the CHANGELOG entries that the adapter branches added (seaborn.objects, bqplot, pyqtgraph, ECharts, Highcharts, dashboards). Owner: reminder asked for 2026-12-17.
 ## Review
 - Neutral core, ticks and plotly adapter (PR 5, branch `dev`): data mode, `BusdayMap`, `BusdayMap.ticks` with `BusdayMapLocator`/`BusdayMapFormatter`, `busdayaxis.plotly`. Owner: review on GitHub; open the plotly examples in the docs gallery (`examples/plotly/`).
   - Q: Names: `BusdayMap`, `BusdayMapLocator`, `BusdayMapFormatter`, `busdayaxis.plotly.rangebreaks`/`tickvals`. Keep?
