@@ -221,3 +221,13 @@ def test_scale_without_map_leaves_out_weekends():
     scale = scale_x_busday()
     x = scale.transform([dt.datetime(2025, 1, 10, 12), dt.datetime(2025, 1, 13, 12)])
     np.testing.assert_allclose(np.diff(x), [1.0])
+
+
+@pytest.mark.parametrize("name", ["date_breaks", "date_labels"])
+def test_date_breaks_and_date_labels_name_freq_and_fmt(name):
+    # Regression: the error named scale_x_continuous, which the user did not
+    # call, and not the arguments to use.
+    from busdayaxis.plotnine import scale_x_busday
+
+    with pytest.raises(TypeError, match=r"takes (freq|fmt)= instead"):
+        scale_x_busday(busdayaxis.BusdayMap(), **{name: "1 day"})

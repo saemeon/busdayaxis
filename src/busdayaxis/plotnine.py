@@ -172,6 +172,18 @@ def scale_x_busday(
     plotnine.scale_x_continuous
         Continuous x scale with a `busday_trans`.
 
+    Raises
+    ------
+    TypeError
+        If *kwargs* has ``date_breaks`` or ``date_labels``; use *freq* and
+        *fmt*.
+
+    Notes
+    -----
+    ``xlim()`` and ``lims()`` add a new x scale, which replaces this one (and
+    plotnine warns that it replaces the scale). Pass ``limits=`` to this
+    function, or zoom with ``coord_cartesian(xlim=...)``.
+
     Examples
     --------
     ```python
@@ -185,6 +197,12 @@ def scale_x_busday(
     """
     from plotnine import scale_x_continuous
 
+    renamed = {"date_breaks": "freq", "date_labels": "fmt"}
+    for name in renamed.keys() & kwargs.keys():
+        raise TypeError(
+            f"scale_x_busday takes {renamed[name]}= instead of {name}=, for example "
+            "freq='2D' (two business days) or fmt='%d %b'."
+        )
     bmap = BusdayMap() if busday_map is None else busday_map
     t = busday_trans(bmap, freq=freq, fmt=fmt, minticks=minticks, maxticks=maxticks)
     return scale_x_continuous(trans=t, **kwargs)

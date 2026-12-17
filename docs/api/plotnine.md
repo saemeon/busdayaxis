@@ -31,6 +31,8 @@ plotnine has no date scale that leaves time out. In R, the package bdscale does 
 - The concise labels leave out what all ticks share (for example "2025-Jan"). A transform cannot show this offset text; put it in the axis name.
 - `scale_x_datetime(trans=busday_trans(...))` gives the same ticks, but plotnine warns that the transform of a specialised scale changed. Use `scale_x_busday`.
 - At the exact right edge of the view, plotnine keeps a tick that Matplotlib leaves out.
+- `xlim()` and `lims()` add a new x scale, which replaces the busday scale; plotnine only warns. Pass `limits=` to `scale_x_busday`, or zoom with `coord_cartesian(xlim=...)`.
+- The tick frequency and the label format are `freq=` and `fmt=`, not `date_breaks=` and `date_labels=`.
 - A timedelta (for example in `expand`) counts as business time: one hour is one business hour.
 - Only the x axis: there is no `scale_y_busday`.
 
