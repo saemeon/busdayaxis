@@ -17,294 +17,28 @@ import numpy as np
 
 if TYPE_CHECKING:
     from matplotlib.axis import Axis
-    from numpy.typing import ArrayLike, NDArray
+    from numpy.typing import ArrayLike
 
 from busdayaxis import _data
-from busdayaxis._dates import (
-    US_PER_DAY,
-    datetime64_to_num,
-    intraday_fraction,
-    num_to_datetime64,
+from busdayaxis._core import (  # noqa: F401  (re-exported for the tests)
+    WEEKDAYS,
+    WEEKDAYS_MAP,
+    BusdayMap,
+    HourValue,
+    WeekdayKey,
+    _build_weighted_calendar,
+    _busday_float_to_datetime,
+    _coerce_intervals,
+    _datetime_to_busday_float,
+    _is_single_interval,
+    _normalize_bushours,
+    _normalize_holidays,
+    _to_hour_float,
+    _total_durations,
+    _weekday_from_days,
 )
+from busdayaxis._dates import datetime64_to_num, num_to_datetime64
 from busdayaxis._locator import AutoDateLocator, BusdayLocator
-
-WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-WEEKDAYS_MAP = {name: i for i, name in enumerate(WEEKDAYS)}
-
-HourValue = int | float | str | dt.time
-WeekdayKey = str | int
-
-#####################################################################
-# Helper functions
-#####################################################################
-
-
-def _to_hour_float(v: HourValue) -> float:
-    if isinstance(v, str):
-        v = dt.time.fromisoformat(v)
-    if isinstance(v, dt.time):
-        return v.hour + v.minute / 60 + v.second / 3600 + v.microsecond / 3_600_000_000
-    return float(v)
-
-
-def _is_single_interval(v: object) -> bool:
-    return (
-        isinstance(v, tuple)
-        and len(v) == 2
-        and all(isinstance(x, int | float | str | dt.time) for x in v)
-    )
-
-
-def _coerce_intervals(v: object, *, label: str = "hours") -> list[tuple[float, float]]:
-    """Normalize a single ``(start, end)`` tuple or list of such tuples into
-    a sorted, non-overlapping list of ``(start_float, end_float)`` pairs.
-    """
-    if _is_single_interval(v):
-        v = cast(tuple[HourValue, HourValue], v)
-        s, e = _to_hour_float(v[0]), _to_hour_float(v[1])
-        if not (0 <= s <= e <= 24):
-            raise ValueError(
-                f"{label}: 0 <= start <= end <= 24 required, got ({s}, {e})"
-            )
-        return [(s, e)]
-    if isinstance(v, list | tuple):
-        result: list[tuple[float, float]] = []
-        for i, item in enumerate(v):
-            if not (isinstance(item, list | tuple) and len(item) == 2):
-                raise ValueError(
-                    f"{label}[{i}]: each interval must be a (start, end) pair, "
-                    f"got {item!r}"
-                )
-            s = _to_hour_float(item[0])
-            e = _to_hour_float(item[1])
-            if not (0 <= s <= e <= 24):
-                raise ValueError(
-                    f"{label}[{i}]: 0 <= start <= end <= 24 required, got ({s}, {e})"
-                )
-            result.append((s, e))
-        result.sort()
-        for i in range(len(result) - 1):
-            if result[i][1] > result[i + 1][0]:
-                raise ValueError(
-                    f"{label}: intervals must not overlap, "
-                    f"got {result[i]} and {result[i + 1]}"
-                )
-        return result
-    raise ValueError(
-        f"{label}: expected (start, end) tuple or list of (start, end) pairs, got {v!r}"
-    )
-
-
-def _normalize_bushours(
-    bushours: tuple[HourValue, HourValue]
-    | Sequence[tuple[HourValue, HourValue]]
-    | Mapping[
-        WeekdayKey, tuple[HourValue, HourValue] | Sequence[tuple[HourValue, HourValue]]
-    ],
-) -> dict[int, list[tuple[float, float]]]:
-    """Return a dict ``{0..6: [(start, end), ...]}`` from any supported bushours form.
-
-    Accepted forms:
-
-    - ``(start, end)``: single interval applied to all 7 days
-    - ``[(start, end), ...]``: list of intervals applied to all 7 days
-    - ``{weekday: (start, end) | [(start, end), ...]}``: per-day intervals;
-      unspecified weekdays default to ``[(0, 24)]`` for Mon–Fri and ``[]`` for weekends
-    """
-    if isinstance(bushours, dict):
-        int_dict: dict[int, list[tuple[float, float]]] = {}
-        for k, v in bushours.items():
-            if isinstance(k, str) and k in WEEKDAYS_MAP:
-                weekday = WEEKDAYS_MAP[k]
-            elif isinstance(k, int) and 0 <= k <= 6:
-                weekday = k
-            else:
-                raise ValueError(f"Got {k!r}; expected int 0-6 or name in {WEEKDAYS}")
-            int_dict[weekday] = _coerce_intervals(
-                v, label=f"bushours for {WEEKDAYS[weekday]}"
-            )
-        # Unspecified weekdays: Mon–Fri full day, weekends closed
-        return {i: int_dict.get(i, [] if i >= 5 else [(0.0, 24.0)]) for i in range(7)}
-
-    # Uniform form: single (start, end) tuple or list of (start, end) tuples
-    intervals = _coerce_intervals(bushours)
-    return dict.fromkeys(range(7), intervals)
-
-
-def _normalize_holidays(holidays: object) -> NDArray[np.datetime64]:
-    """Convert any date-like sequence (ISO strings, ``datetime.date``,
-    ``pandas.Timestamp``, ``DatetimeIndex``, ``datetime64`` of any unit) into
-    the ``datetime64[D]`` array that :func:`numpy.is_busday` requires.
-    """
-    return np.asarray(holidays, dtype="datetime64[us]").astype("datetime64[D]")
-
-
-def _total_durations(
-    bushours_dict: dict[int, list[tuple[float, float]]],
-) -> NDArray[np.float64]:
-    """Return total active duration as a day-fraction (0–1) for each weekday."""
-    return np.array([sum(e - s for s, e in bushours_dict[i]) / 24.0 for i in range(7)])
-
-
-def _weekday_from_days(days_d64: NDArray[np.datetime64]) -> NDArray[np.int64]:
-    """
-    Compute weekday as 0=Mon, ..., 6=Sun for datetime64[D] arrays.
-
-    1970-01-01 was a Thursday, which corresponds to weekday=3 in the
-    Mon=0 convention.
-    """
-    return ((days_d64.view("int64") + 3) % 7).astype(int)
-
-
-def _build_weighted_calendar(
-    weights: NDArray[np.float64],
-    **busday_kwargs,
-) -> tuple[NDArray[np.datetime64], NDArray[np.float64]]:
-    """Construct a lookup table mapping calendar days to cumulative
-    weighted business-day coordinates.
-    """
-    # Cover the full datetime64[ns] representable range (~1678–2262).
-    # Dates outside this range cannot be expressed as datetime64[ns] anyway,
-    # so there is no value in extending further in either direction.
-    days = np.arange(
-        np.datetime64("1678-01-01", "D"),
-        np.datetime64("2262-01-01", "D"),
-        dtype="datetime64[D]",
-    )
-
-    weekday = _weekday_from_days(days)
-    is_busday = np.is_busday(days, **busday_kwargs)
-
-    day_weights = np.where(is_busday, weights[weekday], 0.0)
-    cumulative = np.concatenate(([0.0], np.cumsum(day_weights)))
-
-    # Anchor the representation to the matplotlib epoch (1970-01-01) so that
-    # the busday float for 1970-01-01 is 0.0 and pre-1970 values are negative,
-    # mirroring matplotlib's own date-number convention.
-    epoch_idx = int((np.datetime64("1970-01-01", "D") - days[0]).astype(int))
-    cumulative -= cumulative[epoch_idx]
-
-    return days, cumulative
-
-
-def _datetime_to_busday_float(
-    values: ArrayLike,
-    bushours_dict: dict[int, list[tuple[float, float]]],
-    calendar_days: NDArray[np.datetime64],
-    cumulative: NDArray[np.float64],
-    weights: NDArray[np.float64],
-    **busday_kwargs,
-) -> NDArray[np.float64]:
-    """Convert datetime-like values to business-day floats.
-
-    Mapping:
-        business_day_weighted_index + compressed_intraday
-
-    The first part is a cumulative weighted index from a precomputed calendar
-    table. The second part is the total elapsed active time within the day's
-    session(s), computed as a piecewise-linear compression across all intervals:
-    gaps between intervals (e.g. lunch breaks) are collapsed just like
-    off-hours.
-
-    ``NaT`` and dates outside the calendar table map to ``nan``.
-    """
-    values = np.asarray(values, dtype="datetime64[us]")
-
-    day = values.astype("datetime64[D]")
-    valid = ~np.isnat(values) & (day >= calendar_days[0]) & (day <= calendar_days[-1])
-    # Placeholder day for invalid entries so indexing below stays in bounds.
-    day = np.where(valid, day, calendar_days[0])
-    t_frac = np.where(valid, intraday_fraction(values), 0.0)
-
-    weekday = _weekday_from_days(day)
-
-    # Piecewise compression: for each interval (s, e) sum up how much of it
-    # has elapsed by intraday_fraction.  Gaps between intervals collapse to zero.
-    # For each timestamp, compute how much active time has elapsed within the day.
-    # Each interval (s, e) contributes min(max(t - s, 0), e - s): zero before the
-    # interval starts, linear growth while inside it, and capped once past it.
-    # Summing over all intervals gives the total compressed intraday offset.
-    compressed = np.zeros_like(t_frac)
-    for wd in range(7):
-        mask = weekday == wd
-        if not np.any(mask):
-            continue
-        t = t_frac[mask]
-        c = np.zeros_like(t)
-        for s, e in bushours_dict[wd]:
-            s_f, e_f = s / 24.0, e / 24.0
-            c += np.clip(t - s_f, 0.0, e_f - s_f)  # elapsed time within this interval
-        compressed[mask] = c
-
-    idx = (day - calendar_days[0]).astype(int)
-    business_days = cumulative[idx]
-    is_busday = np.is_busday(day, **busday_kwargs)
-    intraday = np.where(is_busday, compressed, 0.0)
-    busday_float = (business_days + intraday).astype(float)
-    return np.where(valid, busday_float, np.nan)
-
-
-def _busday_float_to_datetime(
-    values: ArrayLike,
-    bushours_dict: dict[int, list[tuple[float, float]]],
-    calendar_days: NDArray[np.datetime64],
-    cumulative: NDArray[np.float64],
-    weights: NDArray[np.float64],
-) -> NDArray[np.datetime64]:
-    """Convert business-day floats back to datetime values.
-
-    Note that the transform is not perfectly invertible because timestamps
-    outside business hours are clipped during the forward transformation.
-    Times in gaps between intervals (e.g. lunch) map to the end of the
-    preceding interval.
-
-    ``nan`` and values outside the calendar table map to ``NaT``.
-    """
-    values = np.asarray(values, dtype=float)
-
-    original_shape = values.shape
-    values_flat = values.ravel()
-    valid = np.isfinite(values_flat) & (
-        (values_flat >= cumulative[0]) & (values_flat <= cumulative[-1])
-    )
-    values_flat = np.where(valid, values_flat, cumulative[0])
-
-    idx = np.searchsorted(cumulative, values_flat, side="right") - 1
-    idx = np.clip(idx, 0, len(calendar_days) - 1)
-
-    date_d = calendar_days[idx]
-    weekday = _weekday_from_days(date_d)
-
-    base = cumulative[idx]
-
-    # scaled: day-fraction of wall-clock time within the session
-    scaled = np.zeros_like(values_flat)
-    for wd in range(7):
-        mask = weekday == wd
-        if not np.any(mask):
-            continue
-        intervals = bushours_dict[wd]
-        if not intervals:
-            scaled[mask] = 0.0
-            continue
-        # remaining: compressed active-time offset from start of this day
-        remaining = values_flat[mask] - base[mask]
-        result = np.full_like(remaining, intervals[-1][1] / 24.0)
-        found = np.zeros(len(remaining), dtype=bool)
-        for s, e in intervals:
-            s_f, e_f = s / 24.0, e / 24.0
-            dur = e_f - s_f
-            in_this = (~found) & (remaining <= dur)
-            result = np.where(in_this, s_f + remaining, result)
-            found |= in_this
-            remaining = np.where(~found, remaining - dur, remaining)
-        scaled[mask] = result
-
-    intraday_us = np.round(scaled * US_PER_DAY).astype(np.int64)
-    datetimes = date_d.astype("datetime64[us]") + intraday_us.astype("timedelta64[us]")
-    datetimes[~valid] = np.datetime64("NaT", "us")
-
-    return datetimes.reshape(original_shape)
 
 
 def _accept_legacy_axis(init: Callable[..., None]) -> Callable[..., None]:
@@ -340,19 +74,8 @@ class _BusdayTransformBase(mtransforms.Transform):
     output_dims = 1
     is_separable = True
 
-    def __init__(
-        self,
-        bushours_dict: dict[int, list[tuple[float, float]]],
-        calendar_days: NDArray[np.datetime64],
-        cumulative: NDArray[np.float64],
-        weights: NDArray[np.float64],
-        **busday_kwargs,
-    ) -> None:
-        self._bushours_dict = bushours_dict
-        self._calendar_days = calendar_days
-        self._calendar_cumulative = cumulative
-        self._weights = weights
-        self._busday_kwargs = busday_kwargs
+    def __init__(self, busday_map: BusdayMap) -> None:
+        self._map = busday_map
         super().__init__()
 
 
@@ -363,28 +86,15 @@ class BusdayTransform(_BusdayTransformBase):
     weighted business-day float: integer part corresponds to the
     cumulative weighted business-day index, while the fractional
     part represents the normalised position within the active session.
+    In data mode, gaps in the data shrink as well.
     """
 
     def transform_non_affine(self, values: ArrayLike) -> ArrayLike:
         values = np.asarray(values, dtype=float)
-        result = _datetime_to_busday_float(
-            num_to_datetime64(values.ravel()),
-            self._bushours_dict,
-            self._calendar_days,
-            self._calendar_cumulative,
-            self._weights,
-            **self._busday_kwargs,
-        )
-        return result.reshape(values.shape)
+        return self._map.to_busday(num_to_datetime64(values))
 
     def inverted(self) -> InvertedBusdayTransform:
-        return InvertedBusdayTransform(
-            self._bushours_dict,
-            self._calendar_days,
-            self._calendar_cumulative,
-            self._weights,
-            **self._busday_kwargs,
-        )
+        return InvertedBusdayTransform(self._map)
 
 
 class InvertedBusdayTransform(_BusdayTransformBase):
@@ -395,24 +105,10 @@ class InvertedBusdayTransform(_BusdayTransformBase):
     """
 
     def transform_non_affine(self, values: ArrayLike) -> ArrayLike:
-        values = np.asarray(values, dtype=float)
-        dates = _busday_float_to_datetime(
-            values.ravel(),
-            self._bushours_dict,
-            self._calendar_days,
-            self._calendar_cumulative,
-            self._weights,
-        )
-        return datetime64_to_num(dates).reshape(values.shape)
+        return datetime64_to_num(self._map.from_busday(values))
 
     def inverted(self) -> BusdayTransform:
-        return BusdayTransform(
-            self._bushours_dict,
-            self._calendar_days,
-            self._calendar_cumulative,
-            self._weights,
-            **self._busday_kwargs,
-        )
+        return BusdayTransform(self._map)
 
 
 class BusdayScale(mscale.ScaleBase):
@@ -706,104 +402,48 @@ class BusdayScale(mscale.ScaleBase):
         spacing: str = "time",
         maxgap: float | dt.timedelta | np.timedelta64 | None = None,
     ) -> None:
-        if spacing not in _data.SPACINGS:
-            raise ValueError(f"spacing must be 'time' or 'equal', got {spacing!r}")
         if isinstance(data, str) and data != "auto":
             raise ValueError(f"data must be array-like, 'auto' or None, got {data!r}")
-        self._spacing = spacing
-        self._maxgap = None if maxgap is None else _data.to_days(maxgap)
-        if self._maxgap is not None and self._maxgap <= 0:
-            raise ValueError(f"maxgap must be positive, got {maxgap!r}")
         self._data_auto = isinstance(data, str)
-        self._knots: _data.Knots | None = None
-
-        self._bushours_dict = _normalize_bushours(bushours)
-        self._weights = _total_durations(self._bushours_dict)
-        busday_kwargs: dict = {}
-        if busdaycal is not None:
-            busday_kwargs["busdaycal"] = busdaycal
-        else:
-            if weekmask is None:
-                # Dict form: derive weekmask from which days have active intervals.
-                # Uniform form: default to Mon–Fri.
-                if isinstance(bushours, dict):
-                    weekmask = "".join(
-                        "1" if self._bushours_dict[i] else "0" for i in range(7)
-                    )
-                elif data is not None:
-                    # Data mode: the data decides which days stay.
-                    weekmask = "1111111"
-                else:
-                    weekmask = "1111100"
-            busday_kwargs["weekmask"] = weekmask
-            if holidays is not None:
-                busday_kwargs["holidays"] = _normalize_holidays(holidays)
-
-        self._calendar_days, self._calendar_cumulative = _build_weighted_calendar(
-            self._weights,
-            **busday_kwargs,
+        if self._data_auto:
+            data = None
+            # The data-mode default: all seven days, the data decides.
+            if (
+                weekmask is None
+                and busdaycal is None
+                and not isinstance(bushours, dict)
+            ):
+                weekmask = "1111111"
+        elif data is not None and np.asarray(data).dtype.kind in "fiu":
+            data = num_to_datetime64(np.asarray(data, dtype=float).ravel())
+        self._map = BusdayMap(
+            bushours,
+            weekmask,
+            holidays,
+            busdaycal,
+            data=cast("ArrayLike | None", data),
+            spacing=spacing,
+            maxgap=maxgap,
         )
-
-        self._busday_kwargs = busday_kwargs
-
-        if data is not None and not self._data_auto:
-            self._set_data(_data.to_date_numbers(data))
 
         # ScaleBase ignores *axis*; pass None so this works on all versions.
         super().__init__(None)
 
-    def _busday_transform(self) -> BusdayTransform:
-        return BusdayTransform(
-            self._bushours_dict,
-            self._calendar_days,
-            self._calendar_cumulative,
-            self._weights,
-            **self._busday_kwargs,
-        )
+    @property
+    def busday_map(self) -> BusdayMap:
+        """The `BusdayMap` behind this scale."""
+        return self._map
 
-    def _set_data(self, x: NDArray[np.float64]) -> None:
-        u = np.asarray(self._busday_transform().transform(x), dtype=float)
-        self._knots = _data.build_knots(
-            x, u, maxgap=self._maxgap, spacing=self._spacing
-        )
-        if self._knots is None:
-            warnings.warn(
-                "busday data mode: fewer than two distinct data points; "
-                "no gaps are left out."
-                + (" Set the scale after you plot." if self._data_auto else ""),
-                UserWarning,
-                stacklevel=4,
-            )
+    @property
+    def _bushours_dict(self) -> dict[int, list[tuple[float, float]]]:
+        return self._map._bushours
 
-    def _snap_to_data(
-        self, ticks: NDArray[np.float64], *, keep_day_ticks: bool
-    ) -> NDArray[np.float64]:
-        """Drop ticks inside a data gap, or move day ticks to the next point."""
-        k = self._knots
-        if k is None or len(ticks) == 0:
-            return ticks
-        u = np.asarray(self._busday_transform().transform(ticks), dtype=float)
-        nxt = np.searchsorted(k.u, u, side="right")
-        inside = (nxt >= 1) & (nxt < len(k.u))
-        prev = np.clip(nxt - 1, 0, len(k.gap) - 1)
-        in_gap = inside & k.gap[prev] & (u > k.u[prev])
-        if not np.any(in_gap):
-            return ticks
-        if not keep_day_ticks:
-            return ticks[~in_gap]
-        nxt = np.clip(nxt, 0, len(k.x) - 1)
-        moved = np.where(in_gap, k.x[nxt], ticks)
-        u = np.where(in_gap, k.u[nxt], u)
-        # One tick per axis position; a tick that was not moved wins.
-        order = np.lexsort((in_gap, u))
-        _, first = np.unique(u[order], return_index=True)
-        return np.sort(moved[order][first])
+    @property
+    def _busday_kwargs(self) -> dict:
+        return self._map._busday_kwargs
 
-    def get_transform(self) -> mtransforms.Transform:
-        busday = self._busday_transform()
-        if self._knots is None:
-            return busday
-        return busday + _data.DataGapTransform(self._knots)
+    def get_transform(self) -> BusdayTransform:
+        return BusdayTransform(self._map)
 
     def set_default_locators_and_formatters(self, axis: Axis) -> None:
         class _AxisBusdayState(Protocol):
@@ -813,7 +453,16 @@ class BusdayScale(mscale.ScaleBase):
         if self._data_auto:
             # Matplotlib calls get_transform() only after this method, so the
             # snapshot is in place for the axis transform.
-            self._set_data(_data.collect_values(axis))
+            values = _data.collect_values(axis)
+            if len(np.unique(values)) < 2:
+                warnings.warn(
+                    "busday data mode: fewer than two distinct data points; "
+                    "no gaps are left out. Set the scale after you plot.",
+                    UserWarning,
+                    stacklevel=4,
+                )
+            else:
+                self._map = self._map.with_data(num_to_datetime64(values))
 
         axis_state = cast(_AxisBusdayState, axis)
         axis_state._busday_kwargs = self._busday_kwargs.copy()

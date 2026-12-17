@@ -15,10 +15,11 @@ from typing import TYPE_CHECKING
 import matplotlib.dates as mdates
 import numpy as np
 
+from busdayaxis._core import US_PER_DAY, intraday_fraction  # noqa: F401
+
 if TYPE_CHECKING:
     from numpy.typing import ArrayLike, NDArray
 
-US_PER_DAY = 86_400_000_000
 
 # Date numbers beyond this many days from the epoch would overflow int64
 # microseconds; they are far outside any representable calendar anyway.
@@ -48,9 +49,3 @@ def datetime64_to_num(values: ArrayLike) -> NDArray[np.float64]:
     d = np.asarray(values, dtype="datetime64[us]")
     out = (d - _epoch_us()).astype(np.int64) / US_PER_DAY
     return np.where(np.isnat(d), np.nan, out)
-
-
-def intraday_fraction(values: NDArray[np.datetime64]) -> NDArray[np.float64]:
-    """Fraction of the day elapsed since midnight, at microsecond resolution."""
-    us = values.astype("datetime64[us]")
-    return (us - us.astype("datetime64[D]")).astype(np.int64) / US_PER_DAY

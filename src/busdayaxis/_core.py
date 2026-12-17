@@ -1,0 +1,690 @@
+# Copyright (c) Simon Niederberger.
+# Distributed under the terms of the MIT License.
+
+"""Business time without a plotting library: the neutral core of busdayaxis.
+
+Numpy only. The Matplotlib scale and the plotly helpers are adapters on top.
+"""
+
+from __future__ import annotations
+
+import copy
+import datetime as dt
+import warnings
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, cast
+
+import numpy as np
+
+if TYPE_CHECKING:
+    from numpy.typing import ArrayLike, NDArray
+
+US_PER_DAY = 86_400_000_000
+SPACINGS = ("time", "equal")
+
+
+def intraday_fraction(values: NDArray[np.datetime64]) -> NDArray[np.float64]:
+    """Fraction of the day elapsed since midnight, at microsecond resolution."""
+    us = values.astype("datetime64[us]")
+    return (us - us.astype("datetime64[D]")).astype(np.int64) / US_PER_DAY
+
+
+def to_datetime64(values: ArrayLike) -> NDArray[np.datetime64]:
+    """Return naive ``datetime64[us]`` for any datetime-like input."""
+    return np.asarray(values, dtype="datetime64[us]")
+
+
+WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+WEEKDAYS_MAP = {name: i for i, name in enumerate(WEEKDAYS)}
+
+HourValue = int | float | str | dt.time
+WeekdayKey = str | int
+
+#####################################################################
+# Helper functions
+#####################################################################
+
+
+def _to_hour_float(v: HourValue) -> float:
+    if isinstance(v, str):
+        v = dt.time.fromisoformat(v)
+    if isinstance(v, dt.time):
+        return v.hour + v.minute / 60 + v.second / 3600 + v.microsecond / 3_600_000_000
+    return float(v)
+
+
+def _is_single_interval(v: object) -> bool:
+    return (
+        isinstance(v, tuple)
+        and len(v) == 2
+        and all(isinstance(x, int | float | str | dt.time) for x in v)
+    )
+
+
+def _coerce_intervals(v: object, *, label: str = "hours") -> list[tuple[float, float]]:
+    """Normalize a single ``(start, end)`` tuple or list of such tuples into
+    a sorted, non-overlapping list of ``(start_float, end_float)`` pairs.
+    """
+    if _is_single_interval(v):
+        v = cast(tuple[HourValue, HourValue], v)
+        s, e = _to_hour_float(v[0]), _to_hour_float(v[1])
+        if not (0 <= s <= e <= 24):
+            raise ValueError(
+                f"{label}: 0 <= start <= end <= 24 required, got ({s}, {e})"
+            )
+        return [(s, e)]
+    if isinstance(v, list | tuple):
+        result: list[tuple[float, float]] = []
+        for i, item in enumerate(v):
+            if not (isinstance(item, list | tuple) and len(item) == 2):
+                raise ValueError(
+                    f"{label}[{i}]: each interval must be a (start, end) pair, "
+                    f"got {item!r}"
+                )
+            s = _to_hour_float(item[0])
+            e = _to_hour_float(item[1])
+            if not (0 <= s <= e <= 24):
+                raise ValueError(
+                    f"{label}[{i}]: 0 <= start <= end <= 24 required, got ({s}, {e})"
+                )
+            result.append((s, e))
+        result.sort()
+        for i in range(len(result) - 1):
+            if result[i][1] > result[i + 1][0]:
+                raise ValueError(
+                    f"{label}: intervals must not overlap, "
+                    f"got {result[i]} and {result[i + 1]}"
+                )
+        return result
+    raise ValueError(
+        f"{label}: expected (start, end) tuple or list of (start, end) pairs, got {v!r}"
+    )
+
+
+def _normalize_bushours(
+    bushours: tuple[HourValue, HourValue]
+    | Sequence[tuple[HourValue, HourValue]]
+    | Mapping[
+        WeekdayKey, tuple[HourValue, HourValue] | Sequence[tuple[HourValue, HourValue]]
+    ],
+) -> dict[int, list[tuple[float, float]]]:
+    """Return a dict ``{0..6: [(start, end), ...]}`` from any supported bushours form.
+
+    Accepted forms:
+
+    - ``(start, end)``: single interval applied to all 7 days
+    - ``[(start, end), ...]``: list of intervals applied to all 7 days
+    - ``{weekday: (start, end) | [(start, end), ...]}``: per-day intervals;
+      unspecified weekdays default to ``[(0, 24)]`` for Mon–Fri and ``[]`` for weekends
+    """
+    if isinstance(bushours, dict):
+        int_dict: dict[int, list[tuple[float, float]]] = {}
+        for k, v in bushours.items():
+            if isinstance(k, str) and k in WEEKDAYS_MAP:
+                weekday = WEEKDAYS_MAP[k]
+            elif isinstance(k, int) and 0 <= k <= 6:
+                weekday = k
+            else:
+                raise ValueError(f"Got {k!r}; expected int 0-6 or name in {WEEKDAYS}")
+            int_dict[weekday] = _coerce_intervals(
+                v, label=f"bushours for {WEEKDAYS[weekday]}"
+            )
+        # Unspecified weekdays: Mon–Fri full day, weekends closed
+        return {i: int_dict.get(i, [] if i >= 5 else [(0.0, 24.0)]) for i in range(7)}
+
+    # Uniform form: single (start, end) tuple or list of (start, end) tuples
+    intervals = _coerce_intervals(bushours)
+    return dict.fromkeys(range(7), intervals)
+
+
+def _normalize_holidays(holidays: object) -> NDArray[np.datetime64]:
+    """Convert any date-like sequence (ISO strings, ``datetime.date``,
+    ``pandas.Timestamp``, ``DatetimeIndex``, ``datetime64`` of any unit) into
+    the ``datetime64[D]`` array that :func:`numpy.is_busday` requires.
+    """
+    return np.asarray(holidays, dtype="datetime64[us]").astype("datetime64[D]")
+
+
+def _total_durations(
+    bushours_dict: dict[int, list[tuple[float, float]]],
+) -> NDArray[np.float64]:
+    """Return total active duration as a day-fraction (0–1) for each weekday."""
+    return np.array([sum(e - s for s, e in bushours_dict[i]) / 24.0 for i in range(7)])
+
+
+def _weekday_from_days(days_d64: NDArray[np.datetime64]) -> NDArray[np.int64]:
+    """
+    Compute weekday as 0=Mon, ..., 6=Sun for datetime64[D] arrays.
+
+    1970-01-01 was a Thursday, which corresponds to weekday=3 in the
+    Mon=0 convention.
+    """
+    return ((days_d64.view("int64") + 3) % 7).astype(int)
+
+
+def _build_weighted_calendar(
+    weights: NDArray[np.float64],
+    **busday_kwargs,
+) -> tuple[NDArray[np.datetime64], NDArray[np.float64]]:
+    """Construct a lookup table mapping calendar days to cumulative
+    weighted business-day coordinates.
+    """
+    # Cover the full datetime64[ns] representable range (~1678–2262).
+    # Dates outside this range cannot be expressed as datetime64[ns] anyway,
+    # so there is no value in extending further in either direction.
+    days = np.arange(
+        np.datetime64("1678-01-01", "D"),
+        np.datetime64("2262-01-01", "D"),
+        dtype="datetime64[D]",
+    )
+
+    weekday = _weekday_from_days(days)
+    is_busday = np.is_busday(days, **busday_kwargs)
+
+    day_weights = np.where(is_busday, weights[weekday], 0.0)
+    cumulative = np.concatenate(([0.0], np.cumsum(day_weights)))
+
+    # Anchor the representation to the matplotlib epoch (1970-01-01) so that
+    # the busday float for 1970-01-01 is 0.0 and pre-1970 values are negative,
+    # mirroring matplotlib's own date-number convention.
+    epoch_idx = int((np.datetime64("1970-01-01", "D") - days[0]).astype(int))
+    cumulative -= cumulative[epoch_idx]
+
+    return days, cumulative
+
+
+def _datetime_to_busday_float(
+    values: ArrayLike,
+    bushours_dict: dict[int, list[tuple[float, float]]],
+    calendar_days: NDArray[np.datetime64],
+    cumulative: NDArray[np.float64],
+    weights: NDArray[np.float64],
+    **busday_kwargs,
+) -> NDArray[np.float64]:
+    """Convert datetime-like values to business-day floats.
+
+    Mapping:
+        business_day_weighted_index + compressed_intraday
+
+    The first part is a cumulative weighted index from a precomputed calendar
+    table. The second part is the total elapsed active time within the day's
+    session(s), computed as a piecewise-linear compression across all intervals:
+    gaps between intervals (e.g. lunch breaks) are collapsed just like
+    off-hours.
+
+    ``NaT`` and dates outside the calendar table map to ``nan``.
+    """
+    values = np.asarray(values, dtype="datetime64[us]")
+
+    day = values.astype("datetime64[D]")
+    valid = ~np.isnat(values) & (day >= calendar_days[0]) & (day <= calendar_days[-1])
+    # Placeholder day for invalid entries so indexing below stays in bounds.
+    day = np.where(valid, day, calendar_days[0])
+    t_frac = np.where(valid, intraday_fraction(values), 0.0)
+
+    weekday = _weekday_from_days(day)
+
+    # Piecewise compression: for each interval (s, e) sum up how much of it
+    # has elapsed by intraday_fraction.  Gaps between intervals collapse to zero.
+    # For each timestamp, compute how much active time has elapsed within the day.
+    # Each interval (s, e) contributes min(max(t - s, 0), e - s): zero before the
+    # interval starts, linear growth while inside it, and capped once past it.
+    # Summing over all intervals gives the total compressed intraday offset.
+    compressed = np.zeros_like(t_frac)
+    for wd in range(7):
+        mask = weekday == wd
+        if not np.any(mask):
+            continue
+        t = t_frac[mask]
+        c = np.zeros_like(t)
+        for s, e in bushours_dict[wd]:
+            s_f, e_f = s / 24.0, e / 24.0
+            c += np.clip(t - s_f, 0.0, e_f - s_f)  # elapsed time within this interval
+        compressed[mask] = c
+
+    idx = (day - calendar_days[0]).astype(int)
+    business_days = cumulative[idx]
+    is_busday = np.is_busday(day, **busday_kwargs)
+    intraday = np.where(is_busday, compressed, 0.0)
+    busday_float = (business_days + intraday).astype(float)
+    return np.where(valid, busday_float, np.nan)
+
+
+def _busday_float_to_datetime(
+    values: ArrayLike,
+    bushours_dict: dict[int, list[tuple[float, float]]],
+    calendar_days: NDArray[np.datetime64],
+    cumulative: NDArray[np.float64],
+    weights: NDArray[np.float64],
+) -> NDArray[np.datetime64]:
+    """Convert business-day floats back to datetime values.
+
+    Note that the transform is not perfectly invertible because timestamps
+    outside business hours are clipped during the forward transformation.
+    Times in gaps between intervals (e.g. lunch) map to the end of the
+    preceding interval.
+
+    ``nan`` and values outside the calendar table map to ``NaT``.
+    """
+    values = np.asarray(values, dtype=float)
+
+    original_shape = values.shape
+    values_flat = values.ravel()
+    valid = np.isfinite(values_flat) & (
+        (values_flat >= cumulative[0]) & (values_flat <= cumulative[-1])
+    )
+    values_flat = np.where(valid, values_flat, cumulative[0])
+
+    idx = np.searchsorted(cumulative, values_flat, side="right") - 1
+    idx = np.clip(idx, 0, len(calendar_days) - 1)
+
+    date_d = calendar_days[idx]
+    weekday = _weekday_from_days(date_d)
+
+    base = cumulative[idx]
+
+    # scaled: day-fraction of wall-clock time within the session
+    scaled = np.zeros_like(values_flat)
+    for wd in range(7):
+        mask = weekday == wd
+        if not np.any(mask):
+            continue
+        intervals = bushours_dict[wd]
+        if not intervals:
+            scaled[mask] = 0.0
+            continue
+        # remaining: compressed active-time offset from start of this day
+        remaining = values_flat[mask] - base[mask]
+        result = np.full_like(remaining, intervals[-1][1] / 24.0)
+        found = np.zeros(len(remaining), dtype=bool)
+        for s, e in intervals:
+            s_f, e_f = s / 24.0, e / 24.0
+            dur = e_f - s_f
+            in_this = (~found) & (remaining <= dur)
+            result = np.where(in_this, s_f + remaining, result)
+            found |= in_this
+            remaining = np.where(~found, remaining - dur, remaining)
+        scaled[mask] = result
+
+    intraday_us = np.round(scaled * US_PER_DAY).astype(np.int64)
+    datetimes = date_d.astype("datetime64[us]") + intraday_us.astype("timedelta64[us]")
+    datetimes[~valid] = np.datetime64("NaT", "us")
+
+    return datetimes.reshape(original_shape)
+
+
+def business_mask(
+    dates: NDArray[np.datetime64],
+    bushours: dict[int, list[tuple[float, float]]],
+    busday_kwargs: dict,
+    *,
+    keep_midnight: bool,
+) -> NDArray[np.bool_]:
+    """Return True for dates on a business day and inside business hours.
+
+    With *keep_midnight*, 00:00 on a business day counts too, so that ticks
+    of daily granularity (placed at 00:00) are kept.
+    """
+    dates = to_datetime64(dates)
+    if len(dates) == 0:
+        return np.zeros(0, dtype=bool)
+    days = dates.astype("datetime64[D]")
+    on_busday = np.is_busday(days, **busday_kwargs)
+    weekday = _weekday_from_days(days)
+    frac = intraday_fraction(dates)
+
+    within_hours = np.zeros(len(dates), dtype=bool)
+    for wd in range(7):
+        wd_mask = weekday == wd
+        if not np.any(wd_mask):
+            continue
+        for s, e in bushours[wd]:
+            s_f, e_f = s / 24.0, e / 24.0
+            within_hours[wd_mask] |= (frac[wd_mask] >= s_f) & (frac[wd_mask] < e_f)
+    if keep_midnight:
+        within_hours |= frac < 1e-9
+    return on_busday & within_hours
+
+
+#####################################################################
+# Data mode
+#####################################################################
+
+
+@dataclass(frozen=True)
+class Knots:
+    """Data points in business time and their positions on the axis.
+
+    ``x`` are the data points, ``u`` the same points after the explicit
+    settings collapsed their off-times, ``v`` the axis positions.
+    ``gap[k]`` is True if the step from point ``k`` to ``k + 1`` is a gap.
+    ``bu`` and ``bv`` are the break points of the piecewise-linear map from
+    ``u`` to ``v``: the data points plus two points inside each gap.
+    """
+
+    x: NDArray[np.datetime64]
+    u: NDArray[np.float64]
+    v: NDArray[np.float64]
+    gap: NDArray[np.bool_]
+    bu: NDArray[np.float64]
+    bv: NDArray[np.float64]
+
+
+def to_days(maxgap: float | dt.timedelta | np.timedelta64) -> float:
+    """Return *maxgap* in days."""
+    if isinstance(maxgap, dt.timedelta | np.timedelta64):
+        us = np.asarray(maxgap, dtype="timedelta64[us]").astype(np.int64)
+        return float(us) / US_PER_DAY
+    return float(maxgap)
+
+
+def build_knots(
+    x: NDArray[np.datetime64],
+    u: NDArray[np.float64],
+    *,
+    maxgap: float | None,
+    spacing: str,
+) -> Knots | None:
+    """Return the knots of the data mode, or None if there are fewer than two.
+
+    Points that the explicit settings map to the same business time (for
+    example two times in one night) count once.
+    """
+    finite = ~np.isnat(x) & np.isfinite(u)
+    x, u = x[finite], u[finite]
+    order = np.argsort(u, kind="stable")
+    u, first = np.unique(u[order], return_index=True)
+    x = x[order][first]
+    if len(u) < 2:
+        return None
+
+    step = np.diff(u)
+    # The upper quartile, not the median: in data with 30-minute mornings and
+    # hourly afternoons, the hourly steps are not gaps.
+    typical = float(np.quantile(step, 0.75, method="lower"))
+    limit = 1.5 * typical if maxgap is None else maxgap
+    gap = step > limit
+    # A gap keeps the width of one typical step, so the seam stays visible.
+    # Half a step next to each data point stays to scale (a bar centred on
+    # the point keeps its shape); the time between the two halves is cut out.
+    edge = np.minimum(typical, step) / 2
+    if spacing == "equal":
+        width = np.where(gap, 2 * edge, typical)
+    else:
+        width = np.where(gap, 2 * edge, step)
+    v = u[0] + np.concatenate(([0.0], np.cumsum(width)))
+
+    k = np.nonzero(gap)[0]
+    bu = np.concatenate((u, u[k] + edge[k], u[k + 1] - edge[k]))
+    bv = np.concatenate((v, v[k] + edge[k], v[k + 1] - edge[k]))
+    order = np.argsort(bu, kind="stable")
+    return Knots(x=x, u=u, v=v, gap=gap, bu=bu[order], bv=bv[order])
+
+
+def _interp(
+    values: NDArray[np.float64], xp: NDArray[np.float64], fp: NDArray[np.float64]
+) -> NDArray[np.float64]:
+    """Interpolate piecewise linearly; extrapolate with slope 1 at both ends."""
+    out = np.interp(values, xp, fp)
+    out = np.where(values < xp[0], fp[0] + (values - xp[0]), out)
+    return np.where(values > xp[-1], fp[-1] + (values - xp[-1]), out)
+
+
+#####################################################################
+# BusdayMap
+#####################################################################
+
+
+class BusdayMap:
+    """Map datetimes to business time and back, for any plotting library.
+
+    Holds the business schedule once: business hours, business days and,
+    in data mode, the gaps found in the data. ``BusdayScale`` uses it for
+    Matplotlib; `busdayaxis.plotly` uses it for plotly. Datetimes are naive
+    wall-clock time.
+
+    Parameters
+    ----------
+    bushours, weekmask, holidays, busdaycal, spacing, maxgap
+        As for `busdayaxis.BusdayScale`.
+    data : array-like of datetimes or None, optional
+        Data mode: the data whose gaps the map leaves out. As for
+        `busdayaxis.BusdayScale`, except that ``"auto"`` needs a plot and so
+        is not accepted here.
+
+    Examples
+    --------
+    ```python
+    bmap = busdayaxis.BusdayMap(bushours=(9, 17), data=dates, spacing="equal")
+    x = bmap.to_busday(dates)       # positions for any plotting library
+    bmap.from_busday(x)             # and back to datetimes
+    ```
+    """
+
+    def __init__(
+        self,
+        bushours: tuple[HourValue, HourValue]
+        | Sequence[tuple[HourValue, HourValue]]
+        | Mapping[
+            WeekdayKey,
+            tuple[HourValue, HourValue] | Sequence[tuple[HourValue, HourValue]],
+        ] = (0, 24),
+        weekmask: ArrayLike | None = None,
+        holidays: ArrayLike | Sequence[str | dt.date | np.datetime64] | None = None,
+        busdaycal: np.busdaycalendar | None = None,
+        *,
+        data: ArrayLike | None = None,
+        spacing: str = "time",
+        maxgap: float | dt.timedelta | np.timedelta64 | None = None,
+    ) -> None:
+        if spacing not in SPACINGS:
+            raise ValueError(f"spacing must be 'time' or 'equal', got {spacing!r}")
+        if isinstance(data, str):
+            raise ValueError(f"data must be array-like or None, got {data!r}")
+        self._spacing = spacing
+        self._maxgap = None if maxgap is None else to_days(maxgap)
+        if self._maxgap is not None and self._maxgap <= 0:
+            raise ValueError(f"maxgap must be positive, got {maxgap!r}")
+
+        self._bushours = _normalize_bushours(bushours)
+        self._weights = _total_durations(self._bushours)
+        busday_kwargs: dict = {}
+        if busdaycal is not None:
+            busday_kwargs["busdaycal"] = busdaycal
+        else:
+            if weekmask is None:
+                # Mapping form: days with active intervals are business days.
+                # Data mode: the data decides which days stay.
+                if isinstance(bushours, dict):
+                    weekmask = "".join(
+                        "1" if self._bushours[i] else "0" for i in range(7)
+                    )
+                elif data is not None:
+                    weekmask = "1111111"
+                else:
+                    weekmask = "1111100"
+            busday_kwargs["weekmask"] = weekmask
+            if holidays is not None:
+                busday_kwargs["holidays"] = _normalize_holidays(holidays)
+        self._busday_kwargs = busday_kwargs
+        self._calendar_days, self._cumulative = _build_weighted_calendar(
+            self._weights, **busday_kwargs
+        )
+        self._knots: Knots | None = None
+        if data is not None:
+            self._knots = self._build_knots(to_datetime64(data).ravel())
+
+    @property
+    def knots(self) -> Knots | None:
+        """Data points and their axis positions in data mode, else None."""
+        return self._knots
+
+    def with_data(self, data: ArrayLike) -> BusdayMap:
+        """Return a copy in data mode, with the gaps of *data*.
+
+        The weekmask stays as it was set; pass the data to the constructor to
+        get the data-mode default of all seven days.
+        """
+        new = copy.copy(self)
+        new._knots = new._build_knots(to_datetime64(data).ravel())
+        return new
+
+    def _build_knots(self, x: NDArray[np.datetime64]) -> Knots | None:
+        knots = build_knots(
+            x, self._busday(x), maxgap=self._maxgap, spacing=self._spacing
+        )
+        if knots is None:
+            warnings.warn(
+                "busdayaxis data mode: fewer than two distinct data points; "
+                "no gaps are left out.",
+                UserWarning,
+                stacklevel=4,
+            )
+        return knots
+
+    def _busday(self, dates: NDArray[np.datetime64]) -> NDArray[np.float64]:
+        """Return business time of the explicit settings only (no data gaps)."""
+        return _datetime_to_busday_float(
+            dates,
+            self._bushours,
+            self._calendar_days,
+            self._cumulative,
+            self._weights,
+            **self._busday_kwargs,
+        )
+
+    def _from_busday(self, values: ArrayLike) -> NDArray[np.datetime64]:
+        return _busday_float_to_datetime(
+            values, self._bushours, self._calendar_days, self._cumulative, self._weights
+        )
+
+    def to_busday(self, dates: ArrayLike) -> NDArray[np.float64]:
+        """Return the axis positions of *dates*, in business days.
+
+        Times outside business hours move to the session boundary; in data
+        mode, gaps in the data shrink. ``NaT`` gives ``nan``.
+        """
+        d = to_datetime64(dates)
+        u = self._busday(d.ravel())
+        k = self._knots
+        if k is not None:
+            u = _interp(u, k.bu, k.bv)
+        return u.reshape(d.shape)
+
+    def from_busday(self, positions: ArrayLike) -> NDArray[np.datetime64]:
+        """Return the datetimes at axis *positions* (inverse of `to_busday`).
+
+        A position in collapsed time gives the time at its boundary.
+        """
+        p = np.asarray(positions, dtype=float)
+        u = p.ravel()
+        k = self._knots
+        if k is not None:
+            u = _interp(u, k.bv, k.bu)
+        return self._from_busday(u).reshape(p.shape)
+
+    def _in_data_gap(
+        self, u: NDArray[np.float64]
+    ) -> tuple[NDArray[np.bool_], NDArray[np.intp]]:
+        """Return which business times lie inside a data gap.
+
+        Also return the index of the data point after each.
+        """
+        k = self._knots
+        if k is None:
+            return np.zeros(u.shape, dtype=bool), np.zeros(u.shape, dtype=np.intp)
+        nxt = np.searchsorted(k.u, u, side="right")
+        prev = np.clip(nxt - 1, 0, len(k.gap) - 1)
+        inside = (nxt >= 1) & (nxt < len(k.u)) & k.gap[prev] & (u > k.u[prev])
+        return inside, np.clip(nxt, 0, len(k.x) - 1)
+
+    def snap_to_data(
+        self, dates: ArrayLike, *, day_level: bool
+    ) -> NDArray[np.datetime64]:
+        """Drop dates inside a data gap, or move them to the next data point.
+
+        With *day_level* (ticks of a day or coarser), a date inside a gap
+        moves to the next data point, one per axis position, and a date that
+        did not move wins. Otherwise it is dropped. Without data mode, the
+        dates come back unchanged.
+        """
+        d = to_datetime64(dates).ravel()
+        if self._knots is None or len(d) == 0:
+            return d
+        u = self._busday(d)
+        in_gap, nxt = self._in_data_gap(u)
+        if not np.any(in_gap):
+            return d
+        if not day_level:
+            return d[~in_gap]
+        moved = np.where(in_gap, self._knots.x[nxt], d)
+        u = np.where(in_gap, self._knots.u[nxt], u)
+        order = np.lexsort((in_gap, u))
+        _, first = np.unique(u[order], return_index=True)
+        return np.sort(moved[order][first])
+
+    def filter_ticks(
+        self, dates: ArrayLike, *, day_level: bool
+    ) -> NDArray[np.datetime64]:
+        """Keep the tick dates that fall on business time.
+
+        Drops dates on off-days and outside business hours (with *day_level*,
+        00:00 on a business day counts), then applies `snap_to_data`.
+        """
+        d = to_datetime64(dates).ravel()
+        mask = business_mask(
+            d, self._bushours, self._busday_kwargs, keep_midnight=day_level
+        )
+        return self.snap_to_data(d[mask], day_level=day_level)
+
+    def gaps(self, start: ArrayLike, end: ArrayLike) -> NDArray[np.datetime64]:
+        """Return where the axis collapses time between *start* and *end*.
+
+        Session closes (end of a session, overnight, weekend, holiday) and,
+        in data mode, the middle of each data gap. A close that lies inside a
+        data gap is part of that gap and is not returned on its own.
+        """
+        lo = cast("np.datetime64", to_datetime64(start)[()])
+        hi = cast("np.datetime64", to_datetime64(end)[()])
+        closes = self._session_closes(lo, hi)
+        k = self._knots
+        if k is None:
+            return closes
+        in_gap, _ = self._in_data_gap(self._busday(closes))
+        idx = np.nonzero(k.gap)[0]
+        middles = self._from_busday((k.u[idx] + k.u[idx + 1]) / 2)
+        middles = middles[(middles >= lo) & (middles <= hi)]
+        return np.unique(np.concatenate((closes[~in_gap], middles)))
+
+    def _session_closes(
+        self, lo: np.datetime64, hi: np.datetime64
+    ) -> NDArray[np.datetime64]:
+        one_day = np.timedelta64(1, "D")
+        days = np.arange(
+            lo.astype("datetime64[D]"),
+            hi.astype("datetime64[D]") + one_day,
+            dtype="datetime64[D]",
+        )
+        business_days = days[np.is_busday(days, **self._busday_kwargs)]
+        weekdays = _weekday_from_days(business_days)
+
+        def at(day: np.datetime64, hour: float) -> np.datetime64:
+            us = round(hour * 3_600_000_000)
+            return day.astype("datetime64[us]") + np.timedelta64(us, "us")
+
+        closes: list[np.datetime64] = []
+        n = len(business_days)
+        for i, (day, wd) in enumerate(zip(business_days, weekdays, strict=True)):
+            intervals = self._bushours[int(wd)]
+            for j, (_, e) in enumerate(intervals):
+                close = at(day, e)
+                # An end-of-day close where the next business day opens at the
+                # same instant (Mon 24:00 == Tue 00:00) is no gap.
+                if j == len(intervals) - 1 and i + 1 < n:
+                    nxt = self._bushours[int(weekdays[i + 1])]
+                    if nxt and close == at(business_days[i + 1], nxt[0][0]):
+                        continue
+                if lo <= close <= hi:
+                    closes.append(close)
+        return np.unique(np.array(closes, dtype="datetime64[us]"))

@@ -11,7 +11,8 @@ from typing import TYPE_CHECKING
 import matplotlib.dates as mdates
 import numpy as np
 
-from busdayaxis._dates import datetime64_to_num, intraday_fraction, num_to_datetime64
+from busdayaxis._core import business_mask
+from busdayaxis._dates import datetime64_to_num, num_to_datetime64
 
 if TYPE_CHECKING:
     from matplotlib.axis import Axis
@@ -146,25 +147,8 @@ class BusdayLocator(mdates.DateLocator):
             return []
 
         dts = num_to_datetime64(ticks_arr)
-
-        days = dts.astype("datetime64[D]")
-
         busday_kwargs = getattr(self.axis, "_busday_kwargs", {})
-        busday_mask = np.is_busday(days, **busday_kwargs)
-
-        weekday = (days.view("int64") + 3) % 7  # epoch (1970-01-01) was Thursday = 3
-        frac = intraday_fraction(dts)
-
         bushours_dict = _require_bushours(self.axis)
-
-        within_hours = np.zeros(len(ticks_arr), dtype=bool)
-        for wd in range(7):
-            wd_mask = weekday == wd
-            if not np.any(wd_mask):
-                continue
-            for s, e in bushours_dict[wd]:
-                s_f, e_f = s / 24.0, e / 24.0
-                within_hours[wd_mask] |= (frac[wd_mask] >= s_f) & (frac[wd_mask] < e_f)
         if self._keep_midnight_ticks is None:
             # allow midnight ticks through so daily-granularity ticks (placed at 00:00
             # by AutoDateLocator) are not filtered by the business-hours check
@@ -172,18 +156,15 @@ class BusdayLocator(mdates.DateLocator):
         else:
             keep_midnight_ticks = self._keep_midnight_ticks
 
-        if keep_midnight_ticks:
-            day_start = frac < 1e-9
-            bushour_mask = within_hours | day_start
-        else:
-            bushour_mask = within_hours
-
-        kept = ticks_arr[busday_mask & bushour_mask]
+        mask = business_mask(
+            dts, bushours_dict, busday_kwargs, keep_midnight=keep_midnight_ticks
+        )
+        kept = dts[mask]
         # Data mode of the scale: no ticks inside a data gap.
-        snap = getattr(getattr(self.axis, "_scale", None), "_snap_to_data", None)
-        if snap is not None:
-            kept = snap(kept, keep_day_ticks=keep_midnight_ticks)
-        return kept.tolist()
+        busday_map = getattr(getattr(self.axis, "_scale", None), "_map", None)
+        if busday_map is not None:
+            kept = busday_map.snap_to_data(kept, day_level=keep_midnight_ticks)
+        return datetime64_to_num(kept).tolist()
 
     def __call__(self) -> Sequence[float]:
         return self._filter_ticks(self.base_locator())

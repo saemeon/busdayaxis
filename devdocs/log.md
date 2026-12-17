@@ -29,3 +29,7 @@ Owner's choice 2026-12-17 (asked from snbplt, whose Gallery Portal export uses a
 - `"auto"` is a snapshot when the scale is set (lines, collections, bars by centre; shared axes included; `mark_gaps` artists skipped). Refresh at draw time was not built (no clean Matplotlib hook).
 - Day-level ticks inside a gap move to the next data point (one tick per position); finer ticks inside a gap are dropped. `mark_gaps` marks each data gap once, and drops session closes inside a data gap.
 - Not covered: `MidBusdayLocator` ignores the data gaps. No row in `tests/test_invariants.py`: its reference is `np.busday_count` and knows no data gaps; `tests/test_data_mode.py` has hand-worked values instead.
+
+## [2026-12-17] decision | Neutral core BusdayMap
+Owner's choice 2026-12-17: option 2+3 (neutral core, then adapters for plotly and others), on branch `dev` (PR #5). `BusdayMap` in `_core.py` holds the schedule, the calendar and the data knots once; `to_busday`, `from_busday`, `filter_ticks`, `snap_to_data`, `gaps`. `_core.py` imports numpy only (AST test). `BusdayScale` keeps its API and builds a `BusdayMap`; `BusdayTransform` and `InvertedBusdayTransform` now take the map. The axis copies (`_bushours`, `_busday_kwargs`) stay for now.
+Check: the 29 gallery figures render pixel-identical before and after the move (renders of `git archive HEAD` against the working tree).

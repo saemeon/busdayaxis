@@ -7,6 +7,7 @@ try:
 except ImportError:
     __version__ = "unknown"
 
+from ._core import BusdayMap
 from ._locator import (
     AutoDateLocator,
     BusdayLocator,
@@ -28,6 +29,7 @@ register_scale()
 __all__ = [
     "AutoDateLocator",
     "BusdayLocator",
+    "BusdayMap",
     "BusdayScale",
     "DayLocator",
     "HourLocator",

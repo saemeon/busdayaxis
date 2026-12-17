@@ -260,7 +260,10 @@ def test_day_ticks_do_not_pile_up():
     ax.set_xscale("busday", bushours=(9, 17), weekmask="1111100", data="auto")
     ax.xaxis.set_major_locator(busdayaxis.DayLocator())
     fig.canvas.draw()
-    u = ax.xaxis._scale._busday_transform().transform(ax.get_xticks())
+    ticks = mdates.num2date(ax.get_xticks(), tz=dt.timezone.utc)
+    u = ax.xaxis._scale.busday_map._busday(
+        np.array([t.replace(tzinfo=None) for t in ticks], dtype="datetime64[us]")
+    )
     plt.close(fig)
     assert len(np.unique(np.round(u, 9))) == len(u)
 

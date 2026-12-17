@@ -9,6 +9,10 @@
   `spacing="equal"` gives every entry the same width, as on a discontinuous
   time axis; `maxgap` sets the smallest step that counts as a gap. Works
   together with `bushours`, `weekmask`, `holidays` and `busdaycal`.
+- `BusdayMap`: the business-time map without a plotting library.
+  `BusdayMap(...).to_busday(dates)` gives axis positions for any library;
+  `from_busday`, `filter_ticks` and `gaps` give the rest. `BusdayScale` uses
+  it, and `BusdayScale.busday_map` returns it.
 
 ## [0.3.1] — 2026-10-20
 

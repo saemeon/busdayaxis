@@ -3,10 +3,7 @@
 
 from __future__ import annotations
 
-import datetime as dt
 from typing import TYPE_CHECKING
-
-import numpy as np
 
 from busdayaxis._data import GAP_MARK_ATTR
 from busdayaxis._dates import datetime64_to_num, num_to_datetime64
@@ -202,69 +199,11 @@ def mark_gaps(
 
 
 def _find_gap_positions(ax: Axes, scale) -> list[float]:
-    """Return sorted matplotlib-date-number positions of all session closes
-    in the current view.
-
-    ``ax.get_xlim()`` returns data coordinates (matplotlib date numbers),
-    so gap positions are returned in the same space. The busday scale
-    transform handles display positioning automatically.
-    """
-    vmin_mpl, vmax_mpl = ax.get_xlim()  # matplotlib date numbers (data coords)
-
-    day_min, day_max = num_to_datetime64([vmin_mpl, vmax_mpl]).astype("datetime64[D]")
-
-    days = np.arange(day_min, day_max + np.timedelta64(1, "D"), dtype="datetime64[D]")
-    business_days = days[np.is_busday(days, **scale._busday_kwargs)]
-    if len(business_days) == 0:
-        return []
-
-    weekdays = ((business_days.view("int64") + 3) % 7).astype(int)
-
-    n = len(business_days)
-    gap_positions: set[float] = set()
-    for i, (day, wd) in enumerate(zip(business_days, weekdays)):
-        intervals = scale._bushours_dict[wd]
-        py_day = day.astype("datetime64[us]").astype(object)
-        for j, (_, e) in enumerate(intervals):
-            close_dt = py_day + dt.timedelta(hours=e)
-            is_last_interval = j == len(intervals) - 1
-
-            # For end-of-day closes: skip if the next business day opens at the
-            # exact same instant (e.g. Mon 24:00 == Tue 00:00 when bushours=(0,24)).
-            if is_last_interval and i + 1 < n:
-                next_wd = int(weekdays[i + 1])
-                next_intervals = scale._bushours_dict[next_wd]
-                if next_intervals:
-                    next_day = business_days[i + 1]
-                    py_next = next_day.astype("datetime64[us]").astype(object)
-                    next_open_dt = py_next + dt.timedelta(hours=next_intervals[0][0])
-                    if close_dt == next_open_dt:
-                        continue
-
-            mpl_num = float(datetime64_to_num(np.datetime64(close_dt, "us")))
-            if vmin_mpl <= mpl_num <= vmax_mpl:
-                gap_positions.add(round(mpl_num, 10))
-
-    knots = scale._knots
-    if knots is None:
-        return sorted(gap_positions)
-
-    # Data mode: a close inside a data gap is part of that gap; mark the data
-    # gap once, in the middle of its shrunk step.
-    closes = np.array(sorted(gap_positions), dtype=float)
-    busday = scale._busday_transform()
-    u = np.asarray(busday.transform(closes), dtype=float) if len(closes) else closes
-    nxt = np.searchsorted(knots.u, u, side="right")
-    prev = np.clip(nxt - 1, 0, len(knots.gap) - 1)
-    in_gap = (nxt >= 1) & (nxt < len(knots.u)) & knots.gap[prev] & (u > knots.u[prev])
-    positions = set(closes[~in_gap].tolist())
-
-    # The middle of a data gap in business time lies in the cut-out part.
-    k = np.nonzero(knots.gap)[0]
-    middle = (knots.u[k] + knots.u[k + 1]) / 2
-    x = np.asarray(busday.inverted().transform(middle), dtype=float)
-    positions.update(round(float(p), 10) for p in x if vmin_mpl <= p <= vmax_mpl)
-    return sorted(positions)
+    """Return the sorted date-number positions of all gaps in the current view."""
+    vmin, vmax = ax.get_xlim()  # matplotlib date numbers (data coords)
+    lo, hi = num_to_datetime64([vmin, vmax])
+    gaps = scale.busday_map.gaps(lo, hi)
+    return sorted(round(float(x), 10) for x in datetime64_to_num(gaps))
 
 
 def _draw_broken_marks(ax: Axes, x: float, size: float = 10, **kwargs) -> list[Artist]:
