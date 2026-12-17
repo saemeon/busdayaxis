@@ -242,8 +242,8 @@ def tick_positions(
 def _lookup(positions: list[int], labels: list[str]) -> str:
     """Return a Highcharts format string that picks the label of each tick.
 
-    Highcharts format strings have ``{#if}`` blocks and ``{#eq}`` helpers
-    (Highcharts 11.1 and later); a chain of them maps a tick to its label.
+    Highcharts format strings have block helpers such as ``{#eq}`` (checked
+    with Highcharts 13.1); a chain of them maps a tick to its label.
     """
     parts = []
     for pos, label in zip(positions, labels, strict=True):

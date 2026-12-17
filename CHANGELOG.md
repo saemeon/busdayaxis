@@ -51,6 +51,12 @@
   for x values from `map.to_busday(dates)`: a JavaScript ticker with
   busdayaxis's ticks, which follow zoom, a legend with the real dates, and
   the offset text as the axis label. dygraphs is not a dependency.
+- `busdayaxis.highcharts`: the same axis in Highcharts. `breaks(map, start,
+  end)` gives `xAxis.breaks` for a datetime axis: the weekly schedule as
+  repeating breaks, holidays and data gaps as one break each, never
+  overlapping. `tick_positions(map, start, end)` gives busdayaxis's ticks and
+  labels; `to_ms(dates)` gives Highcharts timestamps. Highcharts is not a
+  dependency.
 
 ### Fixed
 

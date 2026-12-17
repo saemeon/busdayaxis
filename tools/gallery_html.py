@@ -5,8 +5,9 @@ import path, and as the gallery's image scraper ``gallery_html``.
 
 The scraper takes the chart that ends a code block, as a notebook shows it:
 a plotly figure, a Bokeh layout, an Altair chart, a dygraphs chart, or an
-``HTMLPage``. It writes the chart to a standalone HTML file next to the
-gallery images and embeds the file in an iframe.
+``HTMLPage`` (the dygraphs and Highcharts pages). It writes the chart to a
+standalone HTML file next to the gallery images and embeds the file in an
+iframe.
 """
 
 from __future__ import annotations

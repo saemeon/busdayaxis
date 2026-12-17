@@ -129,3 +129,11 @@ The menu had API, Plotting libraries and Examples side by side, and each library
 
 ## [2026-12-17] done | Matplotlib groups first in the gallery
 The gallery sections that use the busday scale come first, each headed "Matplotlib: …": the folders are `0_financial_plots` and `1_other_libraries`, as mkdocs-gallery sorts sub-galleries by folder name (its `subsection_order` is broken in 0.10.4) and cannot nest them. Their page URLs changed. The known-limitations example (non-linear scales and `vlines`) is now `examples/plot_9d_known_limitations.py`, last in the Matplotlib section.
+
+## [2026-12-17] decision | Highcharts adapter: breaks from a BusdayMap
+- `busdayaxis.highcharts.breaks` gives `xAxis.breaks`; Highcharts Stock's ordinal axis already hides time without data but gives every point the same width, and `repeat` breaks cannot express holidays or data gaps. The adapter adds these two.
+- Weekly schedule as `repeat` breaks (any range, few breaks); holidays and gaps as explicit breaks minus the repeats, so the list never overlaps. Highcharts would merge overlaps itself (its `setAxisTranslation` counts in/out edges), but a clean list is easier to check and matches the plotly adapter.
+- Labels without JavaScript: `labels.format` with a chain of `{#eq value ms}label{/eq}` blocks. A JS formatter would need a wrapper that evaluates JS strings (highcharts-core `CallbackFunction`, NiceGUI `:` keys).
+- The examples are plain HTML pages with the options dict, not highcharts-stock objects: no Python dependency for the docs, and the same dict goes to any route. highcharts-stock is a test dependency only, to check it accepts the dicts.
+- The examples load Highcharts Stock from jsDelivr (`npm/highcharts@13`), not code.highcharts.com: the latter answers 403 without a Referer header, so pages opened from disk and the headless thumbnail run get no chart.
+- Licence: Highcharts JS is commercial, free for non-commercial use; the docs page says so. Nothing of Highcharts is in the repo or the package.

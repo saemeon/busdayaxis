@@ -17,6 +17,7 @@ nav:
       - Altair: "api/altair.md"
       - Bokeh and hvPlot: "api/bokeh.md"
       - dygraphs: "api/dygraphs.md"
+      - Highcharts: "api/highcharts.md"
       - plotly: "api/plotly.md"
       - plotnine: "api/plotnine.md"
   - Examples: "generated/gallery"
@@ -126,7 +127,7 @@ plugins:
       examples_dirs: examples
       gallery_dirs: docs/generated/gallery
       within_subsection_order: FileNameSortKey
-      # plotly, Bokeh, Altair and dygraphs charts go into iframes (tools/gallery_html.py).
+      # plotly, Bokeh, Altair, dygraphs and Highcharts charts go into iframes (tools/gallery_html.py).
       image_scrapers: ["matplotlib", "gallery_html"]
       ignore_repr_types: "plotly|bokeh|altair|dygraphs|HTMLPage"
       # Hide the "# mkdocs_gallery_thumbnail_path" lines in the shown code.
