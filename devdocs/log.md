@@ -63,3 +63,5 @@ Demand: altair issue 1904 (a temporal axis cannot leave out time, so users take 
 - Zoom (`.interactive()`): works; ticks are fixed, those outside the view disappear (Vega drops values outside the domain), no new ticks appear. Documented in `axis`. Checked in the browser pane on `tmp/busday_altair_inline.html`.
 - Tests render the spec with vl-convert (new in the `test` group), so the `labelExpr` is evaluated by Vega itself.
 - Finding: `to_busday` of a day tick (00:00) gives 4783.99999998, not 4784, so a tick exactly on a hand-set domain edge falls 2e-8 outside and Vega drops it. Domains from `scale` use the same `to_busday`, so they are not affected.
+- Examples follow the plotly layout: `examples_altair/plot_1..5`, each a comparison of Altair's temporal axis (off-time shaded) with busdayaxis; plot 5 compares the ordinal workaround.
+- Finding (core, not changed): in data mode the weekmask is all seven days, so automatic ticks every two days on Mon 6 to Fri 17 Jan give 06, 08, 10, 13, 14, 16 (the Sunday 12 tick moves to Monday 13, next to 14). Plot 5 uses `bushours=(9, 17)` instead.
