@@ -4,8 +4,9 @@
 
 ### Added
 
-- Tests and gallery examples ("Works With") for libraries that draw on
-  Matplotlib axes: seaborn, pandas `.plot`, mplfinance and Prophet (also
+- Docs page, tests and gallery examples ("Other libraries on Matplotlib") for
+  libraries that draw on Matplotlib axes: seaborn, pandas `.plot`, mplfinance
+  and Prophet (also
   `prophet.plot.plot_plotly` with `busdayaxis.plotly.rangebreaks`). pandas
   needs `x_compat=True` for an index with a regular frequency; mplfinance
   needs `show_nontrading=True`. No code change was needed.

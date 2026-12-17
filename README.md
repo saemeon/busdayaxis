@@ -15,8 +15,6 @@ Business-time axes for time-series plots. `busdayaxis` leaves out weekends, holi
 
 At its core is a Matplotlib scale, `"busday"`. The business-time logic under it is plain numpy (`BusdayMap`), so other plotting libraries can use the same axis: plotly is supported now, through `busdayaxis.plotly`.
 
-Works with libraries that draw on Matplotlib axes: seaborn, pandas `.plot` (with `x_compat=True` for an index with a regular frequency), mplfinance (with `show_nontrading=True`) and Prophet. Set the scale after the library has drawn. See the "Works With" examples.
-
 ![Remove weekend gaps](https://raw.githubusercontent.com/saemeon/busdayaxis/main/docs/assets/remove_weekend.png)
 
 **Full documentation at [saemeon.github.io/busdayaxis](https://saemeon.github.io/busdayaxis/)**
@@ -102,6 +100,10 @@ See [plotly](https://saemeon.github.io/busdayaxis/libraries/plotly/) for the rou
 
 - `busdayaxis.plotly.rangebreaks`: plotly `rangebreaks` that cut the off-time out of plotly's own date axis
 - `busdayaxis.plotly.tickvals`: tick values and labels from `busdayaxis`, for a date axis or for a numeric axis of business time (equal spacing, `scattergl`)
+
+### seaborn, pandas, mplfinance, Prophet
+
+These draw on Matplotlib axes: set the busday scale after they have drawn. See [seaborn, pandas, mplfinance, Prophet](https://saemeon.github.io/busdayaxis/libraries/matplotlib-based/) for the flags each needs.
 
 ### Any plotting library
 
