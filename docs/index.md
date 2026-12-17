@@ -136,6 +136,10 @@ See [pyqtgraph](api/pyqtgraph.md) for the route and examples.
 
 - `busdayaxis.pyqtgraph.BusdayAxisItem`: a pyqtgraph axis for x values from `BusdayMap.to_busday`, with the busdayaxis ticks for the visible range, so they follow pan and zoom; `datetime_at` turns a mouse position back into a datetime
 
+### Dashboards
+
+Dash, Streamlit, Panel and NiceGUI show the charts of these libraries, so busdayaxis works in them through the same modules. See [Dashboards](dashboards.md) for a snippet per dashboard and what to look out for.
+
 ### Any plotting library
 
 - `BusdayMap`: the business-time mapping, numpy only. `to_busday(dates)` gives axis positions, `from_busday(positions)` gives the dates back, and `ticks(start, end)` gives tick positions and labels. An adapter for another library needs only these.

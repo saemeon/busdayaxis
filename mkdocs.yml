@@ -21,6 +21,7 @@ nav:
       - plotly: "api/plotly.md"
       - plotnine: "api/plotnine.md"
       - pyqtgraph: "api/pyqtgraph.md"
+  - Dashboards: "dashboards.md"
   - Examples: "generated/gallery"
 
 theme:

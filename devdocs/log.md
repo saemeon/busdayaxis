@@ -156,3 +156,10 @@ bqplot issue 801 asks for a discontinuous `DateScale`. bqplot has no tick callba
 - Readouts: `datetime_at(x)` (`from_busday` of one position, None outside the calendar). pyqtgraph has no data-transform hook, so x values stay in business days.
 - Docs: pyqtgraph is a Qt app. `tools/gallery_html.py` sets `QT_QPA_PLATFORM=offscreen` in `on_config` and exports a `GraphicsLayoutWidget` that ends a code block to `images/mkd_glr_<example>_NNN.png` (`ImageExporter`, twice the size), shown with an `<img>`. `snapshot_thumbnails.py` copies these PNGs as thumbnails. The examples' `show()` runs the Qt event loop unless offscreen, so a run from a terminal opens the window.
 - Finding: the map's positions differ from exact sums by about 2e-8 days; a view edge exactly on a tick can drop it. Tests use a 1e-6 margin.
+
+## [2026-12-17] decision | Dashboards: a docs page, no adapter
+Dash, Streamlit, Panel and NiceGUI show the charts of plotly, Altair, Bokeh, Matplotlib, ECharts and Highcharts, so busdayaxis needs no module for them. `docs/dashboards.md` gives one snippet per dashboard with the existing adapters, and the points to look out for. Every snippet ran headless in a throwaway environment (dash 4.5.2, streamlit 1.68.0, streamlit-bokeh 3.10.1, panel 1.11.2, nicegui 4.2.0, nicegui-highcharts 3.5.0, anywidget 0.11.0), checked in a browser.
+- Streamlit 1.68 removed `st.bokeh_chart`; Bokeh goes through the `streamlit-bokeh` component. `st.line_chart` has no axis settings (only `x_label`, `y_label`), so it cannot show a busday axis.
+- NiceGUI `ui.altair` needs `anywidget`. `ui.echart` runs a value as JavaScript only under a key that starts with `":"`; the ECharts formatter of `echarts.axis` is moved to `":formatter"`. `ui.highchart` with the default chart type needs `extras=["broken-axis"]`; without it Highcharts ignores the breaks.
+- The NiceGUI snippet uses `busdayaxis.echarts` and `busdayaxis.highcharts` from their adapter branches; the page does not link their API pages until they are on `dev`.
+
