@@ -195,3 +195,6 @@ A search for existing solutions per library (local note `tmp/review_2026-12-17/p
 
 ## [2026-12-17] decision | Adapters never import each other
 An adapter builds on the core only. `_view` and `_cut_out` (the collapsed time between two dates), which the ECharts and Highcharts adapters imported from `busdayaxis.plotly`, moved to `_core.py`. `tests/test_layers.py` checks that no adapter imports another. A case where sharing between adapters makes sense needs the owner's approval first.
+
+## [2026-12-17] decision | busdayaxis.seaborn.Busday, a scale for seaborn.objects
+seaborn.objects sets its own x scale on the axes, so a busday scale had to be set after `.plot()`, on each axes. `Busday` is a subclass of `so.Temporal` for `.scale(x=...)`, the native place in seaborn.objects: its `_get_scale` returns a `BusdayScale`, which seaborn sets on every axes (facets included), and its `_get_transform` is the busday transform, as seaborn maps coordinates back with the axis transform. It takes the parameters of `set_xscale("busday", ...)`, keyword-only; `data="auto"` uses the values seaborn passes to the scale. `.tick()` and `.label()` have no effect. It overrides private seaborn methods (`_setup`, `_get_transform`, `_get_scale`); `tests/test_seaborn.py` guards their signatures. Tested with seaborn 0.13.2.

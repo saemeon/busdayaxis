@@ -4,16 +4,15 @@ The problem: an hourly price, traded from 09:00 to 17:00 on weekdays. On a
 date axis, `so.Plot` draws long straight lines across each night and the
 weekend (top, shaded).
 
-The fix: draw with `.on(...)` and `.plot()`, then set the busday scale on the
-axes (bottom). Each trading hour gets the same width.
+The fix: the scale `busdayaxis.seaborn.Busday`, set like `so.Temporal`
+(bottom). seaborn sets the busday scale on the axes, and each trading hour
+gets the same width.
 
 ```python
-so.Plot(df, x="time", y="price").add(so.Line()).on(fig).plot()
-fig.axes[0].set_xscale("busday", bushours=(9, 17))
-```
+from busdayaxis.seaborn import Busday
 
-Set the scale after `.plot()`: `so.Plot` sets its own x scale on the axes and
-drops a scale set before.
+so.Plot(df, x="time", y="price").add(so.Line()).scale(x=Busday(bushours=(9, 17)))
+```
 """
 
 # %%
@@ -25,6 +24,7 @@ import pandas as pd
 import seaborn.objects as so
 
 import busdayaxis
+from busdayaxis.seaborn import Busday
 
 # seaborn 0.13 passes `copy=` to pandas, which pandas 3 deprecates.
 warnings.filterwarnings("ignore", message="The copy keyword is deprecated")
@@ -50,9 +50,6 @@ for day in pd.date_range("2025-01-08", "2025-01-13"):
         alpha=0.15,
     )
 
-plot.label(title='Fix: ax.set_xscale("busday", bushours=(9, 17))').on(bottom).plot()
-ax2 = bottom.axes[0]
-ax2.set_xscale("busday", bushours=(OPEN, CLOSE))
-ax2.xaxis.set_major_locator(busdayaxis.BusdayMapLocator())
-ax2.xaxis.set_major_formatter(busdayaxis.BusdayMapFormatter())
-_ = busdayaxis.mark_gaps(ax2)
+fixed = plot.scale(x=Busday(bushours=(OPEN, CLOSE)))
+fixed.label(title="Fix: .scale(x=Busday(bushours=(9, 17)))").on(bottom).plot()
+_ = busdayaxis.mark_gaps(bottom.axes[0])

@@ -98,7 +98,7 @@ Time series that only evolve on business days — prices, signals, operational m
 
 ### seaborn, pandas, mplfinance, Prophet
 
-These draw on Matplotlib axes, and so does seaborn's objects interface (`so.Plot`): set the busday scale after they have drawn. See [seaborn, pandas, mplfinance, Prophet](https://saemeon.github.io/busdayaxis/api/matplotlib/#seaborn-pandas-mplfinance-prophet) for the flags each needs.
+These draw on Matplotlib axes: set the busday scale after they have drawn. For seaborn's objects interface (`so.Plot`), use the scale `busdayaxis.seaborn.Busday`. See [seaborn, pandas, mplfinance, Prophet](https://saemeon.github.io/busdayaxis/api/matplotlib/#seaborn-pandas-mplfinance-prophet) for the flags each needs.
 
 ### plotly
 

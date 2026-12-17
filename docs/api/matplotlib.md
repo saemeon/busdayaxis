@@ -63,15 +63,20 @@ Example: [seaborn](../generated/gallery/1_other_libraries/plot_seaborn.md).
 
 ### seaborn.objects
 
-Works if you set the scale after `.plot()`. `so.Plot` sets its own x scale on the axes, so it drops a busday scale set before. Draw on your own figure or axes with `.on(...)`, then set the scale on each axes. Problem shown: nights and a weekend in an intraday chart, drawn as straight lines.
+Use the scale `busdayaxis.seaborn.Busday` in `.scale(x=...)`, like `so.Temporal`. seaborn then sets the busday scale on every axes it draws, facets included. It takes the parameters of `set_xscale("busday", ...)`; with `data="auto"` it takes the data gaps from the values seaborn passes it. Problem shown: nights and a weekend in an intraday chart, drawn as straight lines.
 
 ```python
-so.Plot(df, x="time", y="price").add(so.Line()).on(fig).plot()
-for ax in fig.axes:  # one axes per facet
-    ax.set_xscale("busday", bushours=(9, 17))
+from busdayaxis.seaborn import Busday
+
+so.Plot(df, x="time", y="price").add(so.Line()).scale(x=Busday(bushours=(9, 17)))
 ```
 
-`so.Continuous(trans=(forward, inverse))` with `BusdayMap.to_busday` and `from_busday` does not work as such: the transform gets Matplotlib date numbers, not datetimes, and `BusdayMapLocator` needs a busday scale on the axis.
+Ticks and labels are those of the busday scale: `.tick()` and `.label()` have no effect. `Busday` overrides private methods of seaborn's scales; it is tested with seaborn 0.13.2. Without the adapter, set the scale on each axes after `.plot()`: `so.Plot` sets its own x scale and drops a busday scale set before.
+
+::: busdayaxis.seaborn
+    options:
+      show_source: false
+      heading_level: 4
 
 Example: [seaborn.objects](../generated/gallery/1_other_libraries/plot_seaborn_objects.md).
 
