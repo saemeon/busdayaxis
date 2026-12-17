@@ -24,6 +24,11 @@
   end)` labels it with busdayaxis's ticks, also for a numeric axis of
   `map.to_busday(dates)` (equal spacing, `scattergl`). plotly is not a
   dependency.
+- `busdayaxis.altair`: the same axis in Altair / Vega-Lite, which has no time
+  axis that leaves out time. Plot `map.to_busday(dates)` on a quantitative
+  axis; `x(map, field, start, end)` gives the `alt.X` with busdayaxis's ticks
+  and labels (`axis` and `scale` give the same as plain dicts). Pan and zoom
+  work; the ticks stay fixed on zoom. Altair is not a dependency.
 
 ## [0.3.1] — 2026-10-20
 

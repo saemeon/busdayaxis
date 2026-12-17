@@ -51,3 +51,12 @@ Owner 2026-12-17: "rangebreaks first, since this is kind of the way meant by plo
 - Rangebreaks are proportional: `spacing="equal"` is refused there, and goes the numeric route.
 - On a date axis a day tick (00:00) lies in cut-out time, where plotly hides ticks; `tickvals` puts it at `from_busday(position)`, the session open.
 - Facts from plotly's reference and set_convert.js: day of week counts from Sunday = 0, bounds `[a, b)`; hour bounds take floats and wrap midnight; bounds without pattern are dates.
+
+## [2026-12-17] decision | Altair adapter: quantitative axis of business time
+Demand: altair issue 1904 (a temporal axis cannot leave out time, so users take an ordinal axis and lose pan and zoom), altair 2065, streamlit 4269. Built on `dev` for its own pull request.
+- Route: a column of `to_busday(dates)` on a quantitative axis. `axis.values` are the tick positions of `BusdayMap.ticks`; `labelExpr` is `indexof(values, datum.value) < 0 ? '' : labels[indexof(...)]`, with values and labels written by `json.dumps` (exact floats, quotes escaped). Vega passes the given values back unchanged, so the lookup is exact. The offset text is the axis title (none: no title, else Vega-Lite shows the field name).
+- Names follow Vega-Lite: `axis` and `scale` return the property dicts; `x` returns the `alt.X` (altair imported inside), as the common case needs both and `type="quantitative"`. A `title` given to `x` replaces the axis title, since the axis title wins in Vega-Lite.
+- `scale` turns `zero` off (a quantitative scale starts at zero by default, far from business-day positions) and `nice` off.
+- Zoom (`.interactive()`): works; ticks are fixed, those outside the view disappear (Vega drops values outside the domain), no new ticks appear. Documented in `axis`. Checked in the browser pane on `tmp/busday_altair_inline.html`.
+- Tests render the spec with vl-convert (new in the `test` group), so the `labelExpr` is evaluated by Vega itself.
+- Finding: `to_busday` of a day tick (00:00) gives 4783.99999998, not 4784, so a tick exactly on a hand-set domain edge falls 2e-8 outside and Vega drops it. Domains from `scale` use the same `to_busday`, so they are not affected.

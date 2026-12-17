@@ -50,6 +50,16 @@
         - rangebreaks
         - tickvals
 
+## Altair
+
+::: busdayaxis.altair
+    options:
+      show_source: false
+      members:
+        - x
+        - axis
+        - scale
+
 ## Utilities
 
 ::: busdayaxis
