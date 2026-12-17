@@ -1,15 +1,15 @@
-"""Gaps in the data: a trading halt.
+"""Gaps in the data drawn as long lines.
 
-Hourly prices from 09:00 to 17:00 on weekdays, but no data on Thursday
-9 January (a halt). Altair draws a straight line across the missing time.
-Data mode (``BusdayMap(data=dates)``) cuts out the nights, the weekend and the
-halt, as far as the data shows them; each gap keeps one step. With
-``spacing="equal"`` every data point gets the same width.
+Problem: hourly prices with no data at night, at the weekend and on Thursday
+9 January (a trading halt). Altair draws long straight lines across the
+missing time (shaded). Below, the same data: the fix, data mode
+``BusdayMap(data=dates)``, which cuts out what the data leaves out; each gap
+keeps one step.
 """
 
 import numpy as np
 import pandas as pd
-from _compare import busday, save, temporal
+from _compare import busday, data_gaps, save, temporal
 
 import busdayaxis
 
@@ -20,25 +20,22 @@ dates = stamps[keep & (stamps.day != 9)]
 y = 100 * np.cumprod(1 + rng.normal(0, 0.003, len(dates)))
 
 from_data = busdayaxis.BusdayMap(data=dates)
-equal = busdayaxis.BusdayMap(data=dates, spacing="equal")
 print(
     save(
         [
-            temporal(dates, y, "Altair temporal axis", points=True),
-            busday(
+            temporal(
                 dates,
                 y,
-                "busdayaxis: BusdayMap(data=dates)",
-                from_data,
-                "zoom_data",
+                "Problem: Altair temporal axis, lines across missing time (shaded)",
+                data_gaps(dates),
                 points=True,
             ),
             busday(
                 dates,
                 y,
-                "busdayaxis: BusdayMap(data=dates, spacing='equal')",
-                equal,
-                "zoom_equal",
+                "Fix: busdayaxis, BusdayMap(data=dates)",
+                from_data,
+                "zoom",
                 points=True,
             ),
         ],

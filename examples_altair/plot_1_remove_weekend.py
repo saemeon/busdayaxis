@@ -1,13 +1,14 @@
-"""Remove weekends.
+"""Weekends as flat plateaus.
 
-Hourly prices that do not move on Saturday and Sunday. On Altair's temporal
-axis each weekend is a flat plateau (shaded). On a quantitative axis of
-``BusdayMap().to_busday(dates)``, labelled by ``busdayaxis.altair.x``, the
-weekends are gone. Drag to pan, scroll to zoom.
+Problem: on an hourly price chart, every weekend is a flat plateau that takes
+two days of width, although nothing happens. Above: Altair's temporal axis,
+weekends shaded. Below, the same data: the fix, a quantitative axis of
+``BusdayMap().to_busday(dates)``, labelled by ``busdayaxis.altair.x``. Drag to
+pan, scroll to zoom.
 """
 
 import pandas as pd
-from _compare import busday, prices, save, temporal
+from _compare import busday, off_time, prices, save, temporal
 
 import busdayaxis
 
@@ -18,8 +19,13 @@ y = prices(dates, busday_map, seed=1)
 print(
     save(
         [
-            temporal(dates, y, "Altair temporal axis", busday_map),
-            busday(dates, y, "busdayaxis: BusdayMap()", busday_map, "zoom"),
+            temporal(
+                dates,
+                y,
+                "Problem: Altair temporal axis, weekends are plateaus (shaded)",
+                off_time(dates, busday_map),
+            ),
+            busday(dates, y, "Fix: busdayaxis, BusdayMap()", busday_map, "zoom"),
         ],
         "plot_1_remove_weekend",
     )

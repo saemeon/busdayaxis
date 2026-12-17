@@ -8,11 +8,11 @@ Vega-Lite has no time axis that leaves out time. The route of `busdayaxis`:
 - `x(busday_map, field, start, end)` returns the `alt.X`: the tick positions of `BusdayMap.ticks` as `axis.values`, a `labelExpr` that gives each its label, and the offset text as axis title. `axis` and `scale` give the same as plain dicts, for your own `alt.X` or `alt.Y`.
 - Keep the dates in another column, for tooltips (`"date:T"`).
 
-Each example below compares Altair's temporal axis with busdayaxis. Drag a busdayaxis chart to pan, scroll to zoom. The scripts are in `examples_altair/`; run one to rewrite its chart.
+Each example below shows a problem people have with time axes in Altair: first Altair's temporal axis, with the empty time shaded, then the fix with busdayaxis on the same data. Drag a busdayaxis chart to pan, scroll to zoom. The scripts are in `examples_altair/`; run one to rewrite its chart.
 
-## Remove weekends
+## Weekends as flat plateaus
 
-Hourly prices that do not move on Saturday and Sunday. On Altair's temporal axis each weekend is a flat plateau (shaded). On the busday axis of `BusdayMap()` the weekends are gone.
+On an hourly price chart every weekend is a flat plateau two days wide, although nothing happens. `BusdayMap()` leaves the weekends out.
 
 <iframe src="../../assets/libraries/altair/plot_1_remove_weekend.html" width="100%" height="520" style="border: none"></iframe>
 
@@ -22,9 +22,9 @@ Hourly prices that do not move on Saturday and Sunday. On Altair's temporal axis
     --8<-- "examples_altair/plot_1_remove_weekend.py"
     ```
 
-## Business hours
+## Nights take most of the width
 
-15-minute prices that move only from 09:00 to 17:00. On Altair's temporal axis the nights and the weekend are plateaus that take most of the width. busdayaxis cuts them out, with its own ticks and labels.
+On an intraday chart the nights and the weekend take most of the width, and the trading hours are squeezed between plateaus. `BusdayMap(bushours=(9, 17))` leaves them out, with ticks and labels in business time.
 
 <iframe src="../../assets/libraries/altair/plot_2_business_hours.html" width="100%" height="520" style="border: none"></iframe>
 
@@ -34,23 +34,23 @@ Hourly prices that do not move on Saturday and Sunday. On Altair's temporal axis
     --8<-- "examples_altair/plot_2_business_hours.py"
     ```
 
-## Lunch break and holiday
+## Holidays next to the weekends
 
-Trading 09:00-12:00 and 13:30-17:00, with Monday 20 January a holiday. Every pause is a plateau on Altair's temporal axis; busdayaxis cuts them all out.
+Daily closes over the turn of the year still show the exchange holidays as plateaus, next to the weekends. `BusdayMap(holidays=...)` leaves them out; `busdayaxis.holidays_from_exchange` gives the dates of an exchange.
 
-<iframe src="../../assets/libraries/altair/plot_3_lunch_and_holiday.html" width="100%" height="520" style="border: none"></iframe>
+<iframe src="../../assets/libraries/altair/plot_3_holidays.html" width="100%" height="520" style="border: none"></iframe>
 
 ??? example "Code"
 
     ```python
-    --8<-- "examples_altair/plot_3_lunch_and_holiday.py"
+    --8<-- "examples_altair/plot_3_holidays.py"
     ```
 
 ## Gaps in the data
 
-No data on Thursday 9 January (a trading halt), and none at night or at the weekend. Altair draws straight lines across the missing time. Data mode (`BusdayMap(data=dates)`) cuts out what the data leaves out; each gap keeps one step. With `spacing="equal"` every data point gets the same width.
+No data at night, at the weekend and on Thursday 9 January (a trading halt). Altair draws long straight lines across the missing time. Data mode, `BusdayMap(data=dates)`, leaves out what the data leaves out; each gap keeps one step.
 
-<iframe src="../../assets/libraries/altair/plot_4_data_gaps.html" width="100%" height="760" style="border: none"></iframe>
+<iframe src="../../assets/libraries/altair/plot_4_data_gaps.html" width="100%" height="520" style="border: none"></iframe>
 
 ??? example "Code"
 
@@ -58,11 +58,11 @@ No data on Thursday 9 January (a trading halt), and none at night or at the week
     --8<-- "examples_altair/plot_4_data_gaps.py"
     ```
 
-## The ordinal workaround
+## Equal width per data point, with pan and zoom
 
-The usual way to leave out time in Altair is an ordinal axis of date strings (altair issue 1904). The gaps are gone, but every entry is a label, and pan and zoom do not work: scale bindings need a continuous scale. busdayaxis gives the same shape on a quantitative axis, with sparse labels, and pan and zoom.
+People want every data point to take the same width, as on a category axis. The usual workaround in Altair is an ordinal axis of date strings (middle): the gaps are gone, but every entry is a label, and pan and zoom no longer work, because scale bindings need a continuous scale. `BusdayMap(data=dates, spacing="equal")` on a quantitative axis gives equal width, sparse date labels, and pan and zoom (bottom).
 
-<iframe src="../../assets/libraries/altair/plot_5_ordinal_workaround.html" width="100%" height="600" style="border: none"></iframe>
+<iframe src="../../assets/libraries/altair/plot_5_ordinal_workaround.html" width="100%" height="830" style="border: none"></iframe>
 
 ??? example "Code"
 

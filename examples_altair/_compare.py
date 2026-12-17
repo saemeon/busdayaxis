@@ -35,38 +35,46 @@ def _y() -> alt.Y:
     return alt.Y("price:Q", scale=alt.Scale(zero=False), title=None)
 
 
+def off_time(
+    dates: pd.DatetimeIndex, busday_map: busdayaxis.BusdayMap
+) -> list[tuple[pd.Timestamp, pd.Timestamp]]:
+    """Return the runs of time *busday_map* leaves out: the flat plateaus."""
+    flat = np.diff(busday_map.to_busday(dates)) == 0
+    edges = np.diff(np.concatenate([[0], flat.astype(int), [0]]))
+    starts = dates[np.nonzero(edges == 1)[0]]
+    ends = dates[np.nonzero(edges == -1)[0]]
+    return list(zip(starts, ends, strict=True))
+
+
+def data_gaps(dates: pd.DatetimeIndex) -> list[tuple[pd.Timestamp, pd.Timestamp]]:
+    """Return the steps longer than 1.5 typical steps: the missing time."""
+    steps = np.diff(dates.asi8)
+    long = np.nonzero(steps > 1.5 * np.median(steps))[0]
+    return list(zip(dates[long], dates[long + 1], strict=True))
+
+
 def temporal(
     dates: pd.DatetimeIndex,
     y: np.ndarray,
     title: str,
-    busday_map: busdayaxis.BusdayMap | None = None,
+    shade: list[tuple[pd.Timestamp, pd.Timestamp]],
     *,
     points: bool = False,
 ) -> alt.LayerChart:
-    """Return the price line on Altair's temporal axis.
-
-    With *busday_map*, shade the time it leaves out (the flat plateaus).
-    """
+    """Return the price line on Altair's temporal axis, *shade* in grey."""
     df = pd.DataFrame({"date": dates, "price": y})
     line = (
         alt.Chart(df)
         .mark_line(color=COLOUR, strokeWidth=1.3, point=points)
         .encode(x=alt.X("date:T", title=None), y=_y(), tooltip=_tooltip())
     )
-    layers = [line]
-    if busday_map is not None:
-        flat = np.diff(busday_map.to_busday(dates)) == 0
-        # Runs of flat steps: from the first flat step to the next active one.
-        edges = np.diff(np.concatenate([[0], flat.astype(int), [0]]))
-        starts = dates[np.nonzero(edges == 1)[0]]
-        ends = dates[np.nonzero(edges == -1)[0]]
-        shade = (
-            alt.Chart(pd.DataFrame({"start": starts, "end": ends}))
-            .mark_rect(color="grey", opacity=0.15)
-            .encode(x="start:T", x2="end:T")
-        )
-        layers.insert(0, shade)
-    chart = alt.layer(*layers, title=title, width=WIDTH, height=HEIGHT)
+    starts, ends = zip(*shade, strict=True) if shade else ((), ())
+    rects = (
+        alt.Chart(pd.DataFrame({"start": starts, "end": ends}))
+        .mark_rect(color="grey", opacity=0.15)
+        .encode(x="start:T", x2="end:T")
+    )
+    chart = alt.layer(rects, line, title=title, width=WIDTH, height=HEIGHT)
     return chart
 
 
