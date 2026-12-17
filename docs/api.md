@@ -24,6 +24,32 @@
         - SecondLocator
         - WeekdayLocator
 
+## Ticks from the core
+
+::: busdayaxis
+    options:
+      show_source: false
+      members:
+        - BusdayMapLocator
+        - BusdayMapFormatter
+
+## Business-time map (any library)
+
+::: busdayaxis
+    options:
+      show_source: false
+      members:
+        - BusdayMap
+
+## plotly
+
+::: busdayaxis.plotly
+    options:
+      show_source: false
+      members:
+        - rangebreaks
+        - tickvals
+
 ## Utilities
 
 ::: busdayaxis

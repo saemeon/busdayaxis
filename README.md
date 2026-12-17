@@ -11,7 +11,9 @@
 
 # busdayaxis
 
-A Matplotlib scale that compresses non-business days and off-hours. Every visible unit on the axis corresponds to active time — no gaps for weekends, holidays, or overnight periods. No data preprocessing needed.
+Business-time axes for time-series plots. `busdayaxis` leaves out weekends, holidays, off-hours and, if you want, the gaps in your data, so that every unit on the axis is active time. You do not preprocess the data.
+
+At its core is a Matplotlib scale, `"busday"`. The business-time logic under it is plain numpy (`BusdayMap`), so other plotting libraries can use the same axis: plotly is supported now, through `busdayaxis.plotly`.
 
 ![Remove weekend gaps](https://raw.githubusercontent.com/saemeon/busdayaxis/main/docs/assets/remove_weekend.png)
 
@@ -24,6 +26,8 @@ pip install busdayaxis
 ```
 
 ## Quick Start
+
+### Matplotlib
 
 ```python
 import matplotlib.pyplot as plt
@@ -39,13 +43,32 @@ ax.set_xscale("busday", bushours=(9, 17))  # compress weekends (Mon–Fri defaul
 plt.show()
 ```
 
+### plotly
+
+```python
+import plotly.graph_objects as go
+import busdayaxis
+from busdayaxis import plotly as bplotly
+
+busday_map = busdayaxis.BusdayMap(bushours=(9, 17))
+fig = go.Figure(go.Scatter(x=dates, y=list(values)))
+fig.update_xaxes(
+    rangebreaks=bplotly.rangebreaks(busday_map, dates[0], dates[-1]),  # plotly's date axis, off-time cut out
+    **bplotly.tickvals(busday_map, dates[0], dates[-1]),  # the same ticks and labels as in Matplotlib
+)
+```
+
+plotly is not a dependency of `busdayaxis`; install it yourself.
+
 ## Why
 
-Time series that only evolve on business days — prices, signals, operational metrics — look distorted on a standard calendar axis. Weekends and holidays introduce flat gaps that compress active periods and visually skew slopes. `busdayaxis` removes these gaps entirely.
+Time series that only evolve on business days — prices, signals, operational metrics — look distorted on a standard calendar axis. Weekends and holidays introduce flat gaps that compress active periods and visually skew slopes. `busdayaxis` removes these gaps entirely. The axis should not depend on the plotting library, so the logic sits in one place and each library gets a thin adapter.
 
 ## What it provides
 
-- Compress weekends, holidays, and overnight gaps by adding an `axis scale`with  a single call:
+### Matplotlib
+
+- Compress weekends, holidays, and overnight gaps by adding an `axis scale` with a single call:
 
     ```python
     ax.set_xscale("busday", weekmask=..., holidays=..., busdaycal=..., bushours=...)
@@ -54,6 +77,8 @@ Time series that only evolve on business days — prices, signals, operational m
     - `weekmask`, `holidays`, `busdaycal`: standard [`numpy.is_busday`](https://numpy.org/doc/stable/reference/generated/numpy.is_busday.html) parameters to configure which days are considered business days
 
     - `bushours`: define uniform or weekday-specific business hours
+
+    - `data`: leave out the time without data as well (for example a trading halt). Pass the dates, or `data="auto"` to read them from the plotted artists. `spacing="equal"` gives every data point the same width.
 
     - Implemented as a proper [`matplotlib.scale`](https://matplotlib.org/stable/users/explain/axes/axes_scales.html) — autoscaling, shared axes, and all standard artists work without any changes to your plotting code
 
@@ -67,6 +92,17 @@ Time series that only evolve on business days — prices, signals, operational m
 
 - `holidays_from_exchange` to build the `holidays=` list automatically from any `exchange_calendars` or `pandas_market_calendars` calendar object
 
+- `BusdayMapLocator` and `BusdayMapFormatter` (opt-in): ticks and concise labels that count business time, the same as `busdayaxis` gives other libraries
+
+### plotly
+
+- `busdayaxis.plotly.rangebreaks`: plotly `rangebreaks` that cut the off-time out of plotly's own date axis
+- `busdayaxis.plotly.tickvals`: tick values and labels from `busdayaxis`, for a date axis or for a numeric axis of business time (equal spacing, `scattergl`)
+
+### Any plotting library
+
+- `BusdayMap`: the business-time mapping, numpy only. `to_busday(dates)` gives axis positions, `from_busday(positions)` gives the dates back, and `ticks(start, end)` gives tick positions and labels. An adapter for another library needs only these.
+
 ## Under the Hood
 
 - ``matplotlib`` internally handles dates as floating-point numbers representing **days since 1970-01-01**, or stated alternatively, as
@@ -78,6 +114,9 @@ Time series that only evolve on business days — prices, signals, operational m
     $$\text{busdayaxis-representation} = \frac{\text{business-hours since 1970-01-01}}{24 \text{ hours}}$$
 
     This conversion implies that datetime values that fall on non-business days or outside of business hours will be mapped to the same coordinate as the nearest preceding business hour. For example, if business hours are defined as 9:00 to 17:00, then "1970-01-05 08:00" (Mon 08:00) is mapped to the same coordinate as "1970-01-05 09:00" (Mon 09:00), because the earlier timestamp lies outside the defined business hours.
+
+
+- The same mapping, without Matplotlib, is `BusdayMap.to_busday`: other libraries plot these numbers, or cut out the same time with their own tools (plotly's `rangebreaks`).
 
 
 ### Example: "1970-01-05 10:00" (Mon 10:00)
