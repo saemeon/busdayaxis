@@ -1,8 +1,10 @@
-"""A lunch break and a holiday, with fixed ticks.
+"""A holiday next to the weekend, and a lunch break.
 
-Trading from 09:00 to 12:00 and 13:30 to 17:00; Monday 20 January is a
-holiday. On Bokeh's date axis the lunch breaks, nights, weekend and holiday
-are plateaus. busdayaxis leaves all of them out. Here the ticks are fixed
+The problem: a chart cleaned of weekends still shows exchange holidays, and
+an intraday chart shows the lunch break. Top: trading from 09:00 to 12:00
+and 13:30 to 17:00, with Monday 20 January a holiday, on Bokeh's date axis;
+the pauses are shaded. Bottom: busdayaxis leaves out the holiday together
+with the weekend, and the lunch breaks. Here the ticks are fixed
 (`fixed_ticker`, plain values): they do not change when you zoom.
 """
 

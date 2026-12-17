@@ -1,31 +1,35 @@
-"""Gaps in the data: a trading halt.
+"""Gaps in the data, and equal width per data point.
 
-Prices every 30 minutes in the morning and every hour in the afternoon,
-on weekdays, but no data on Thursday 9 January (a halt). Bokeh's date axis
-draws a straight line across the missing time. Data mode
-(``BusdayMap(data=dates)``) leaves out the nights, the weekend and the
-halt, as far as the data shows them; each gap keeps one step. With
+The problems: gaps in the data itself (nights, a weekend, a trading halt)
+are drawn as long straight lines; and people want every data point to get
+the same width, as on a category axis, but keep pan, zoom and date labels.
+Top: prices every 30 minutes in the morning and every hour in the
+afternoon, with no data on Thursday 9 January, on Bokeh's date axis; the
+gaps are shaded. Middle: data mode (``BusdayMap(data=dates)``) leaves out
+the gaps the data shows; each keeps one step. Bottom: with
 ``spacing="equal"`` every data point gets the same width, so the busier
-mornings get more room.
+mornings get more room; pan and zoom work, and the ticks follow.
 """
 
-import numpy as np
-import pandas as pd
-from _compare import add_line, busday_figure, date_figure, save
+from _compare import (
+    add_line,
+    busday_figure,
+    data_gaps,
+    date_figure,
+    halt_data,
+    save,
+    shade,
+)
 
 import busdayaxis
 from busdayaxis import bokeh as bbokeh
 
-rng = np.random.default_rng(4)
-stamps = pd.date_range("2025-01-06", "2025-01-14", freq="30min")
-morning = (stamps.hour >= 9) & (stamps.hour < 13)
-afternoon = (stamps.hour >= 13) & (stamps.hour < 17) & (stamps.minute == 0)
-dates = stamps[(stamps.weekday < 5) & (stamps.day != 9) & (morning | afternoon)]
-y = 100 * np.cumprod(1 + rng.normal(0, 0.003, len(dates)))
+dates, y = halt_data(seed=4)
 start, end = dates[0], dates[-1]
 
 top = date_figure("Bokeh date axis")
 add_line(top, dates, dates, y, markers=True)
+shade(top, data_gaps(dates))
 
 figures = [top]
 for spacing in ["time", "equal"]:

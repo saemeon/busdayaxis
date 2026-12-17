@@ -80,14 +80,45 @@ def off_time(
     return runs
 
 
+def shade(p: figure, runs: list[tuple[pd.Timestamp, pd.Timestamp]]) -> None:
+    """Shade each ``(start, end)`` run on a Bokeh date axis."""
+    for start, end in runs:
+        p.add_layout(
+            BoxAnnotation(left=start, right=end, fill_color="grey", fill_alpha=0.15)
+        )
+
+
 def shade_off_time(
     p: figure, dates: pd.DatetimeIndex, busday_map: busdayaxis.BusdayMap
 ) -> None:
     """Shade the time *busday_map* leaves out, on a Bokeh date axis."""
-    for start, end in off_time(dates, busday_map):
-        p.add_layout(
-            BoxAnnotation(left=start, right=end, fill_color="grey", fill_alpha=0.15)
-        )
+    shade(p, off_time(dates, busday_map))
+
+
+def halt_data(seed: int) -> tuple[pd.DatetimeIndex, np.ndarray]:
+    """Return prices with gaps in the data: nights, a weekend and a halt.
+
+    Every 30 minutes from 09:00 to 13:00, every hour from 13:00 to 17:00,
+    Monday 6 to Tuesday 14 January 2025, with no data on Thursday 9 January.
+    """
+    rng = np.random.default_rng(seed)
+    stamps = pd.date_range("2025-01-06", "2025-01-14", freq="30min")
+    morning = (stamps.hour >= 9) & (stamps.hour < 13)
+    afternoon = (stamps.hour >= 13) & (stamps.hour < 17) & (stamps.minute == 0)
+    keep = (stamps.weekday < 5) & (stamps.day != 9) & (morning | afternoon)
+    dates = stamps[keep]
+    y = 100 * np.cumprod(1 + rng.normal(0, 0.003, len(dates)))
+    return dates, y
+
+
+def data_gaps(dates: pd.DatetimeIndex) -> list[tuple[pd.Timestamp, pd.Timestamp]]:
+    """Return the gaps in *dates*: steps longer than 1.5 typical steps.
+
+    The typical step is the upper quartile of the steps, as in data mode.
+    """
+    steps = np.diff(dates.asi8)
+    typical = np.quantile(steps, 0.75, method="lower")
+    return [(dates[i], dates[i + 1]) for i in np.nonzero(steps > 1.5 * typical)[0]]
 
 
 def save(figures: list, name: str) -> Path:

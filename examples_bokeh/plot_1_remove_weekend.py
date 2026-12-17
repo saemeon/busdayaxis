@@ -1,9 +1,10 @@
 """Remove weekends.
 
-Hourly prices that do not move on Saturday and Sunday. On Bokeh's date axis
-each weekend is a flat plateau (shaded). busdayaxis plots the business time
-``BusdayMap().to_busday(dates)`` on a linear axis, with ticks that follow
-zoom (`zoom_ticker`).
+The problem: on a price chart, every weekend shows as a flat plateau (or a
+long straight line) that takes two sevenths of the width. Top: hourly prices
+on Bokeh's date axis, weekends shaded. Bottom: busdayaxis plots the business
+time ``BusdayMap().to_busday(dates)`` on a linear axis; the weekends are
+gone, and the ticks follow zoom (`zoom_ticker`).
 """
 
 import pandas as pd

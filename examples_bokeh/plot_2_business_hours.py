@@ -1,8 +1,9 @@
 """Business hours.
 
-15-minute prices that move only from 09:00 to 17:00, Monday to Friday. On
-Bokeh's date axis the nights and the weekend are plateaus that take most of
-the width. busdayaxis leaves them out; zoom in to see hourly ticks.
+The problem: on an intraday chart, the nights and the weekend take most of
+the width, and the trading hours are squeezed in between. Top: 15-minute
+prices, trading 09:00 to 17:00, on Bokeh's date axis, off-hours shaded.
+Bottom: busdayaxis leaves the off-hours out; zoom in to see hourly ticks.
 """
 
 import pandas as pd

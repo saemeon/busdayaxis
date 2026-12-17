@@ -1,37 +1,31 @@
-"""hvPlot.
+"""hvPlot: skip the missing data.
 
-The business-hours data of the second example, in hvPlot. On the date axis
-the nights and the weekend are plateaus (shaded with ``hv.VSpan``). For
-busdayaxis, plot a column of business time as x: the middle plot takes
-fixed ticks from the ``xticks`` option, the bottom plot sets ticks that
-follow zoom in a hook. ``hover_cols=["date"]`` shows the real date.
+The problem: hvPlot draws gaps in the data (nights, a weekend, a trading
+halt) as long lines, and has no option to skip them (people ask for a
+``skip_missing_data=True``). Top: the data of the data-gaps example in
+hvPlot, gaps shaded with ``hv.VSpan``. For busdayaxis, plot a column of
+business time from ``BusdayMap(data=dates, spacing="equal")`` as x: every
+data point gets the same width. The middle plot takes fixed ticks from the
+``xticks`` option; the bottom plot sets ticks that follow zoom in a hook.
+``hover_cols=["date"]`` shows the real date.
 """
 
 import holoviews as hv
 import hvplot.pandas  # noqa: F401  (registers DataFrame.hvplot)
 import pandas as pd
-from _compare import COLOUR, off_time, prices, save
+from _compare import COLOUR, data_gaps, halt_data, save
 
 import busdayaxis
 from busdayaxis import bokeh as bbokeh
 
-busday_map = busdayaxis.BusdayMap(bushours=(9, 17))
-dates = pd.date_range("2025-01-08 09:00", "2025-01-14 17:00", freq="15min")
-frame = pd.DataFrame(
-    {
-        "x": busday_map.to_busday(dates),
-        "date": dates,
-        "price": prices(dates, busday_map, 2),
-    }
-)
+dates, y = halt_data(seed=4)
+busday_map = busdayaxis.BusdayMap(data=dates, spacing="equal")
+frame = pd.DataFrame({"x": busday_map.to_busday(dates), "date": dates, "price": y})
 start, end = dates[0], dates[-1]
 style = {"height": 230, "responsive": True, "color": COLOUR, "line_width": 1.3}
 
 plain = frame.hvplot.line(x="date", y="price", title="hvPlot date axis", **style)
-shades = [
-    hv.VSpan(a, b).opts(color="grey", alpha=0.15)
-    for a, b in off_time(dates, busday_map)
-]
+shades = [hv.VSpan(a, b).opts(color="grey", alpha=0.15) for a, b in data_gaps(dates)]
 plain = hv.Overlay([plain, *shades])
 
 fixed = frame.hvplot.line(
