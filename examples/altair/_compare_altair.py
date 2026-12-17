@@ -94,7 +94,7 @@ def busday(
         alt.Chart(df, title=title, width=WIDTH, height=HEIGHT)
         .mark_line(color=COLOUR, strokeWidth=1.3, point=points)
         .encode(
-            x=baltair.x(busday_map, "pos", dates[0], dates[-1]),
+            x=baltair.x(busday_map, dates[0], dates[-1], field="pos"),
             y=_y(),
             tooltip=_tooltip(),
         )

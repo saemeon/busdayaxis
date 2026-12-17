@@ -137,3 +137,15 @@ def test_in_plot_widget():
     assert not image.isNull()
     _, labels = _view(axis, "2025-01-08 09:00", "2025-01-08 17:00", axis.width())
     assert "12:00" in labels or "13:00" in labels
+
+
+def test_freq_fixes_the_tick_frequency():
+    # Without freq, a one-day view gets hourly ticks. With "4h", the ticks
+    # are the clock hours 00, 04, ... : 00:00 at the open, 04:00 and 08:00
+    # are closed, 12:00 stays, and 16:00 is left out, one business hour
+    # before Thursday's tick at 17:00.
+    axis = BusdayAxisItem(BMAP, freq="4h")
+    values, labels = _view(axis, "2025-01-08 09:00", "2025-01-08 17:00", 800)
+    hours = ["2025-01-08 09:00", "2025-01-08 12:00", "2025-01-09 09:00"]
+    np.testing.assert_allclose(values, [_pos(h) for h in hours], atol=EPS, rtol=0)
+    assert labels == ["Jan-08", "12:00", "Jan-09"]

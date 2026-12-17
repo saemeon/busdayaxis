@@ -202,7 +202,7 @@ def test_breaks_never_overlap(kwargs):
 def test_breaks_errors():
     with pytest.raises(ValueError, match="spacing='equal'"):
         bhighcharts.breaks(busdayaxis.BusdayMap(spacing="equal"))
-    with pytest.raises(ValueError, match="pass start and end"):
+    with pytest.raises(ValueError, match="Pass the range"):
         bhighcharts.breaks(busdayaxis.BusdayMap(holidays=["2025-01-20"]))
 
 

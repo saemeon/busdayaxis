@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from busdayaxis._core import BusdayMap, _cut_out, _view, to_datetime64
+from busdayaxis._core import RANGE_ERROR, BusdayMap, _cut_out, _range, _view
 
 if TYPE_CHECKING:
     from numpy.typing import ArrayLike, NDArray
@@ -84,12 +84,13 @@ def rangebreaks(
     ----------
     busday_map : BusdayMap
         The schedule and, in data mode, the data gaps.
-    start, end : datetime-like or None, optional
-        Range to cover. Only weekly off-days, or only daily off-hours, give
-        plotly patterns, which cover any range. Other schedules (both,
-        per-day hours, holidays, data gaps) give one break
-        per collapsed interval and need a range. If None, the first and last
-        data point in data mode.
+    start, end : datetime-like, array of datetimes or None, optional
+        Range to cover, in either order. If *start* is an array of dates and
+        *end* is None, the first and last date. If both are None, the first
+        and last data point in data mode. Only weekly off-days, or only daily
+        off-hours, give plotly patterns, which cover any range. Other
+        schedules (both, per-day hours, holidays, data gaps) give one break
+        per collapsed interval and need a range.
 
     Returns
     -------
@@ -124,22 +125,21 @@ def rangebreaks(
         return patterns
     view = _view(busday_map, start, end)
     if view is None:
-        raise ValueError(
-            "This schedule needs explicit breaks: pass start and end (the range "
-            "of the data)."
-        )
+        raise ValueError("This schedule needs explicit breaks. " + RANGE_ERROR)
     cuts = _cut_out(busday_map, *view)
     return [{"bounds": _date_strings(c)} for c in cuts]
 
 
 def tickvals(
     busday_map: BusdayMap,
-    start: ArrayLike,
-    end: ArrayLike,
+    start: ArrayLike | None = None,
+    end: ArrayLike | None = None,
     *,
     numeric: bool = False,
     freq: str | None = None,
     fmt: str | None = None,
+    minticks: int = 5,
+    maxticks: int | None = None,
 ) -> dict:
     """Return plotly axis settings for the ticks of `BusdayMap.ticks`.
 
@@ -151,29 +151,35 @@ def tickvals(
     ----------
     busday_map : BusdayMap
         The schedule and, in data mode, the data gaps.
-    start, end : datetime-like
-        Range to label.
+    start, end : datetime-like, array of datetimes or None, optional
+        Range to label, in either order. If *start* is an array of dates and
+        *end* is None, the first and last date. If both are None, the first
+        and last data point in data mode.
     numeric : bool, optional
         If True, the tick values are axis positions, for x values from
         ``busday_map.to_busday(dates)``, and the result also sets the axis
         type and range. If False, the tick values are dates, for a date axis.
     freq, fmt : str or None, optional
         Tick frequency and label format, as for `BusdayMap.ticks`.
+    minticks, maxticks : int or None, optional
+        Fewest and most ticks for the automatic frequency, as for
+        `BusdayMap.ticks`.
 
     Returns
     -------
     dict
         Keyword arguments for ``fig.update_xaxes``.
     """
-    ticks = busday_map.ticks(start, end, freq=freq, fmt=fmt)
+    lo, hi = _range(busday_map, start, end)
+    ticks = busday_map.ticks(
+        lo, hi, freq=freq, fmt=fmt, minticks=minticks, maxticks=maxticks
+    )
     settings: dict = {"tickmode": "array", "ticktext": ticks.labels}
     if numeric:
         settings["tickvals"] = ticks.positions.tolist()
         settings["type"] = "linear"
-        lo, hi = busday_map.to_busday(
-            np.concatenate([to_datetime64(start).ravel(), to_datetime64(end).ravel()])
-        )
-        settings["range"] = [float(lo), float(hi)]
+        pos_lo, pos_hi = busday_map.to_busday(np.array([lo, hi]))
+        settings["range"] = [float(pos_lo), float(pos_hi)]
     else:
         # A day start (00:00) lies in cut-out time, where plotly hides ticks;
         # draw it where its position is, at the session open.

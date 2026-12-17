@@ -18,7 +18,7 @@ line = bq.Lines(
     x=busday_map.to_busday(dates), y=prices, scales={"x": x_scale, "y": y_scale}
 )
 x_axis = bq.Axis(scale=x_scale)
-bbqplot.link_zoom(x_axis, busday_map, dates[0], dates[-1])
+bbqplot.link_zoom(x_axis, busday_map, dates)
 y_axis = bq.Axis(scale=y_scale, side="left")
 bq.Figure(
     marks=[line],
@@ -27,7 +27,7 @@ bq.Figure(
 )
 ```
 
-Without a kernel, use `bq.Axis(scale=x_scale, **bbqplot.axis(busday_map, dates[0], dates[-1]))`.
+Without a kernel, use `bq.Axis(scale=x_scale, **bbqplot.axis(busday_map, dates))`.
 
 ## Examples
 

@@ -39,11 +39,14 @@ class BusdayAxisItem(pg.AxisItem):
         the x values.
     orientation : {"bottom", "top", "left", "right"}, optional
         Side of the plot.
+    freq : str or None, optional
+        Tick frequency, as for `BusdayMap.ticks`. If None, chosen for the
+        visible range and the axis length.
     fmt : str or None, optional
         strftime format for every tick label. If None, concise labels.
     label_spacing : float, optional
         Space per tick label, in pixels. The axis length divided by it is the
-        maximum number of ticks.
+        maximum number of ticks. Not used if *freq* is given.
     show_offset : bool, optional
         If True, the axis label shows the offset text: the year or date that
         the tick labels leave out. If False, the axis label is left as it is.
@@ -74,6 +77,7 @@ class BusdayAxisItem(pg.AxisItem):
         busday_map: BusdayMap,
         orientation: str = "bottom",
         *,
+        freq: str | None = None,
         fmt: str | None = None,
         label_spacing: float = 80.0,
         show_offset: bool = True,
@@ -83,6 +87,7 @@ class BusdayAxisItem(pg.AxisItem):
         if label_spacing <= 0:
             raise ValueError(f"label_spacing must be positive, got {label_spacing!r}")
         self.busday_map = busday_map
+        self.freq = freq
         self.fmt = fmt
         self.label_spacing = label_spacing
         self.show_offset = show_offset
@@ -119,7 +124,12 @@ class BusdayAxisItem(pg.AxisItem):
         start, end = self.busday_map.from_busday(np.array([lo, hi]))
         most = max(2, int(size // self.label_spacing))
         ticks = self.busday_map.ticks(
-            start, end, fmt=self.fmt, minticks=min(5, most), maxticks=most
+            start,
+            end,
+            freq=self.freq,
+            fmt=self.fmt,
+            minticks=min(5, most),
+            maxticks=most,
         )
         positions = ticks.positions.tolist()
         self._labels = dict(zip(positions, ticks.labels, strict=True))

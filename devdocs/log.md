@@ -216,3 +216,6 @@ The adapter reviews (`tmp/adapter_review_2026-12-17/SUMMARY.md`) found that the 
 
 ## [2026-12-17] done | busdaycal copyable; pandas period warning
 A `numpy.busdaycalendar` cannot be pickled, so a map, scale or `Busday` holding one could not be copied: every plotnine plot with `busdaycal=` failed, and such Matplotlib figures could not be pickled (v0.3.1 too). `split_busdaycal` keeps its weekmask and holidays instead. The scale now warns when pandas plotted the axis as periods (a regular index plotted without `x_compat=True`, with or without `freq`); the axis then showed 2009.
+
+## [2026-12-17] decision | One signature for the library modules
+The owner approved five rules for the unreleased library modules. (1) The range is `start=None, end=None`: two dates, or the plotted dates as `start` with no `end`, or nothing in data mode; `_core._range` does it once and raises one message, `RANGE_ERROR`. (2) `altair.x` takes `field` by keyword, after `start` and `end`. (3) `freq` and `fmt` wherever labels are made; pyqtgraph's `BusdayAxisItem` gained `freq`. (4) `minticks` and `maxticks` reach `BusdayMap.ticks` in every module that calls it. (5) The size limit of the zoom levels is `limit` in Bokeh and dygraphs (was `max_ticks` in dygraphs). `dygraphs.axis` keeps `dates` (the legend needs every point). Tests: `tests/test_range_rule.py`.

@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from busdayaxis._core import BusdayMap, to_datetime64
+from busdayaxis._core import BusdayMap, _range
 
 if TYPE_CHECKING:
     import altair as alt
@@ -38,11 +38,13 @@ def _label_expr(values: list[float], labels: list[str]) -> str:
 
 def axis(
     busday_map: BusdayMap,
-    start: ArrayLike,
-    end: ArrayLike,
+    start: ArrayLike | None = None,
+    end: ArrayLike | None = None,
     *,
     freq: str | None = None,
     fmt: str | None = None,
+    minticks: int = 5,
+    maxticks: int | None = None,
 ) -> dict:
     """Return Vega-Lite axis properties for the ticks of `BusdayMap.ticks`.
 
@@ -63,17 +65,25 @@ def axis(
     ----------
     busday_map : BusdayMap
         The schedule and, in data mode, the data gaps.
-    start, end : datetime-like
-        Range to label.
+    start, end : datetime-like, array of datetimes or None, optional
+        Range to label, in either order. If *start* is an array of dates and
+        *end* is None, the first and last date. If both are None, the first
+        and last data point in data mode.
     freq, fmt : str or None, optional
         Tick frequency and label format, as for `BusdayMap.ticks`.
+    minticks, maxticks : int or None, optional
+        Fewest and most ticks for the automatic frequency, as for
+        `BusdayMap.ticks`.
 
     Returns
     -------
     dict
         The Vega-Lite axis properties ``values``, ``labelExpr`` and ``title``.
     """
-    ticks = busday_map.ticks(start, end, freq=freq, fmt=fmt)
+    lo, hi = _range(busday_map, start, end)
+    ticks = busday_map.ticks(
+        lo, hi, freq=freq, fmt=fmt, minticks=minticks, maxticks=maxticks
+    )
     values = ticks.positions.tolist()
     properties = {
         "values": values,
@@ -83,7 +93,11 @@ def axis(
     return properties
 
 
-def scale(busday_map: BusdayMap, start: ArrayLike, end: ArrayLike) -> dict:
+def scale(
+    busday_map: BusdayMap,
+    start: ArrayLike | None = None,
+    end: ArrayLike | None = None,
+) -> dict:
     """Return Vega-Lite scale properties for the range *start* to *end*.
 
     The domain is the range in axis positions. ``zero`` is off: by default,
@@ -94,29 +108,31 @@ def scale(busday_map: BusdayMap, start: ArrayLike, end: ArrayLike) -> dict:
     ----------
     busday_map : BusdayMap
         The schedule and, in data mode, the data gaps.
-    start, end : datetime-like
-        Range to show.
+    start, end : datetime-like, array of datetimes or None, optional
+        Range to show, in either order. If *start* is an array of dates and
+        *end* is None, the first and last date. If both are None, the first
+        and last data point in data mode.
 
     Returns
     -------
     dict
         The Vega-Lite scale properties ``domain``, ``zero`` and ``nice``.
     """
-    lo, hi = busday_map.to_busday(
-        np.concatenate([to_datetime64(start).ravel(), to_datetime64(end).ravel()])
-    )
+    lo, hi = busday_map.to_busday(np.array(_range(busday_map, start, end)))
     properties = {"domain": [float(lo), float(hi)], "zero": False, "nice": False}
     return properties
 
 
 def x(
     busday_map: BusdayMap,
-    field: str,
-    start: ArrayLike,
-    end: ArrayLike,
+    start: ArrayLike | None = None,
+    end: ArrayLike | None = None,
     *,
+    field: str,
     freq: str | None = None,
     fmt: str | None = None,
+    minticks: int = 5,
+    maxticks: int | None = None,
     title: str | None = None,
 ) -> alt.X:
     """Return an ``alt.X`` channel for a busday axis.
@@ -130,12 +146,17 @@ def x(
     ----------
     busday_map : BusdayMap
         The schedule and, in data mode, the data gaps.
+    start, end : datetime-like, array of datetimes or None, optional
+        Range to show and label, in either order. If *start* is an array of dates and
+        *end* is None, the first and last date. If both are None, the first
+        and last data point in data mode.
     field : str
         Name of the column with the axis positions.
-    start, end : datetime-like
-        Range to show and label.
     freq, fmt : str or None, optional
         Tick frequency and label format, as for `BusdayMap.ticks`.
+    minticks, maxticks : int or None, optional
+        Fewest and most ticks for the automatic frequency, as for
+        `BusdayMap.ticks`.
     title : str or None, optional
         Axis title. If None, the offset text, as in `axis`.
 
@@ -154,7 +175,7 @@ def x(
     bmap = busdayaxis.BusdayMap(bushours=(9, 17))
     df["pos"] = bmap.to_busday(df["date"])
     alt.Chart(df).mark_line().encode(
-        x=baltair.x(bmap, "pos", df["date"].min(), df["date"].max()),
+        x=baltair.x(bmap, df["date"], field="pos"),
         y="price:Q",
         tooltip=["date:T", "price:Q"],
     ).interactive()
@@ -162,7 +183,10 @@ def x(
     """
     import altair as alt
 
-    axis_properties = axis(busday_map, start, end, freq=freq, fmt=fmt)
+    lo, hi = _range(busday_map, start, end)
+    axis_properties = axis(
+        busday_map, lo, hi, freq=freq, fmt=fmt, minticks=minticks, maxticks=maxticks
+    )
     if title is not None:
         # On the axis, not the channel: the axis title wins in Vega-Lite.
         axis_properties["title"] = title
@@ -170,6 +194,6 @@ def x(
         field,
         type="quantitative",
         axis=alt.Axis(**axis_properties),
-        scale=alt.Scale(**scale(busday_map, start, end)),
+        scale=alt.Scale(**scale(busday_map, lo, hi)),
     )
     return channel

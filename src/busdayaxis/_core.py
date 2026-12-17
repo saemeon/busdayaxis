@@ -1036,8 +1036,8 @@ class BusdayMap:
 
     def ticks(
         self,
-        start: ArrayLike,
-        end: ArrayLike,
+        start: ArrayLike | None = None,
+        end: ArrayLike | None = None,
         *,
         freq: str | None = None,
         fmt: str | None = None,
@@ -1053,8 +1053,10 @@ class BusdayMap:
 
         Parameters
         ----------
-        start, end : datetime-like
-            Limits of the view, in either order.
+        start, end : datetime-like, array of datetimes or None, optional
+            Range of the ticks, in either order. If *start* is an array of
+            dates and *end* is None, the first and last date. If both are
+            None, the first and last data point in data mode.
         freq : str or None, optional
             Tick frequency: an optional number and a unit, for example
             ``"2h"``, ``"30min"``, ``"D"`` (business days), ``"W"`` (the
@@ -1079,12 +1081,9 @@ class BusdayMap:
         Raises
         ------
         ValueError
-            If *freq* is not a valid tick frequency.
+            If *freq* is not a valid tick frequency, or no range is given.
         """
-        lo = cast("np.datetime64", to_datetime64(start)[()])
-        hi = cast("np.datetime64", to_datetime64(end)[()])
-        if hi < lo:
-            lo, hi = hi, lo
+        lo, hi = _range(self, start, end)
         per_week = int(np.count_nonzero(self._weekmask())) or 5
         if freq is not None:
             unit, interval = parse_freq(freq)
@@ -1235,9 +1234,26 @@ def _clear_day_starts(
 _ONE_DAY = np.timedelta64(1, "D")
 
 
+RANGE_ERROR = (
+    "Pass the range: start and end, or start as the plotted dates (end "
+    "omitted), or use data mode (BusdayMap(data=dates))."
+)
+
+
 def _view(
     busday_map: BusdayMap, start: ArrayLike | None, end: ArrayLike | None
 ) -> tuple[np.datetime64, np.datetime64] | None:
+    """Return the range (first, last) that *start* and *end* give, or None.
+
+    *start* and *end* are datetimes; or *start* is the array of plotted dates
+    and *end* is None; or both are None and the map is in data mode, whose
+    first and last data point give the range.
+    """
+    if start is not None and end is None:
+        dates = to_datetime64(start).ravel()
+        dates = dates[~np.isnat(dates)]
+        if np.ndim(start) > 0 and len(dates) > 0:
+            return dates.min(), dates.max()
     knots = busday_map._knots
     if start is None and knots is not None:
         start = knots.x[0]
@@ -1247,7 +1263,19 @@ def _view(
         return None
     lo = cast("np.datetime64", to_datetime64(start)[()])
     hi = cast("np.datetime64", to_datetime64(end)[()])
+    if np.isnat(lo) or np.isnat(hi):
+        raise ValueError(f"start and end must be dates, got {start!r} and {end!r}")
     return (lo, hi) if lo <= hi else (hi, lo)
+
+
+def _range(
+    busday_map: BusdayMap, start: ArrayLike | None, end: ArrayLike | None
+) -> tuple[np.datetime64, np.datetime64]:
+    """Return the range that *start* and *end* give; raise if there is none."""
+    view = _view(busday_map, start, end)
+    if view is None:
+        raise ValueError(RANGE_ERROR)
+    return view
 
 
 def _cut_out(

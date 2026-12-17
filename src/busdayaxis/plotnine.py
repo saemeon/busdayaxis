@@ -65,6 +65,9 @@ class busday_trans(trans):  # noqa: N801
         ``BusdayMap()``, which leaves out weekends.
     freq, fmt : str or None, optional
         Tick frequency and label format, as for `BusdayMap.ticks`.
+    minticks, maxticks : int or None, optional
+        Fewest and most ticks for the automatic frequency, as for
+        `BusdayMap.ticks`.
 
     Notes
     -----
@@ -80,6 +83,8 @@ class busday_trans(trans):  # noqa: N801
     freq: str | None = None
     fmt: str | None = None
     _: KW_ONLY
+    minticks: int = 5
+    maxticks: int | None = None
     # Not numbers: mizani then puts minor breaks halfway between the major
     # breaks in business time, not in calendar time.
     domain: tuple[Any, Any] = (dt.datetime.min, dt.datetime.max)
@@ -96,7 +101,14 @@ class busday_trans(trans):  # noqa: N801
     def breaks(self, limits: Sequence[Any]) -> NDArray[np.datetime64]:  # type: ignore[override]
         """Return the tick dates between *limits* (datetimes)."""
         lo, hi = _to_naive(list(limits))
-        self._ticks = self.busday_map.ticks(lo, hi, freq=self.freq, fmt=self.fmt)
+        self._ticks = self.busday_map.ticks(
+            lo,
+            hi,
+            freq=self.freq,
+            fmt=self.fmt,
+            minticks=self.minticks,
+            maxticks=self.maxticks,
+        )
         return self._ticks.dates
 
     def format(self, x: ArrayLike) -> list[str]:
@@ -132,6 +144,8 @@ def scale_x_busday(
     *,
     freq: str | None = None,
     fmt: str | None = None,
+    minticks: int = 5,
+    maxticks: int | None = None,
     **kwargs: Any,
 ) -> scale_x_continuous:
     """Return a plotnine x scale in business time.
@@ -146,6 +160,9 @@ def scale_x_busday(
         ``BusdayMap()``, which leaves out weekends.
     freq, fmt : str or None, optional
         Tick frequency and label format, as for `BusdayMap.ticks`.
+    minticks, maxticks : int or None, optional
+        Fewest and most ticks for the automatic frequency, as for
+        `BusdayMap.ticks`.
     **kwargs
         Passed to ``plotnine.scale_x_continuous``, for example ``name``,
         ``limits`` or ``expand``. Limits are datetimes.
@@ -169,5 +186,5 @@ def scale_x_busday(
     from plotnine import scale_x_continuous
 
     bmap = BusdayMap() if busday_map is None else busday_map
-    t = busday_trans(bmap, freq=freq, fmt=fmt)
+    t = busday_trans(bmap, freq=freq, fmt=fmt, minticks=minticks, maxticks=maxticks)
     return scale_x_continuous(trans=t, **kwargs)

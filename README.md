@@ -57,8 +57,8 @@ from busdayaxis import plotly as bplotly
 busday_map = busdayaxis.BusdayMap()
 fig = go.Figure(go.Scatter(x=dates, y=list(values)))
 fig.update_xaxes(
-    rangebreaks=bplotly.rangebreaks(busday_map, dates[0], dates[-1]),  # plotly's date axis, off-time cut out
-    **bplotly.tickvals(busday_map, dates[0], dates[-1]),  # business-day ticks and labels
+    rangebreaks=bplotly.rangebreaks(busday_map, dates),  # plotly's date axis, off-time cut out
+    **bplotly.tickvals(busday_map, dates),  # business-day ticks and labels
 )
 ```
 

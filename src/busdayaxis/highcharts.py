@@ -13,7 +13,14 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from busdayaxis._core import BusdayMap, _cut_out, _view, to_datetime64
+from busdayaxis._core import (
+    RANGE_ERROR,
+    BusdayMap,
+    _cut_out,
+    _range,
+    _view,
+    to_datetime64,
+)
 
 if TYPE_CHECKING:
     from numpy.typing import ArrayLike
@@ -151,10 +158,12 @@ def breaks(
     ----------
     busday_map : BusdayMap
         The schedule and, in data mode, the data gaps.
-    start, end : datetime-like or None, optional
-        Range to cover with the holiday and data-gap breaks. Needed if the
-        map has holidays; not needed for a weekly schedule alone. If None,
-        the first and last data point in data mode.
+    start, end : datetime-like, array of datetimes or None, optional
+        Range to cover with the holiday and data-gap breaks, in either order.
+        Needed if the map has holidays; not needed for a weekly schedule
+        alone. If *start* is an array of dates and *end* is None, the first
+        and last date. If both are None, the first and last data point in
+        data mode.
 
     Returns
     -------
@@ -193,9 +202,7 @@ def breaks(
         return pattern
     view = _view(busday_map, start, end)
     if view is None:
-        raise ValueError(
-            "Holidays need explicit breaks: pass start and end (the range of the data)."
-        )
+        raise ValueError("Holidays need explicit breaks. " + RANGE_ERROR)
     cuts = _cut_out(busday_map, *view)
     ms = cuts.astype("datetime64[ms]").astype(np.int64)
     ms_cuts = [(int(a), int(b)) for a, b in ms]
@@ -208,11 +215,13 @@ def breaks(
 
 def tick_positions(
     busday_map: BusdayMap,
-    start: ArrayLike,
-    end: ArrayLike,
+    start: ArrayLike | None = None,
+    end: ArrayLike | None = None,
     *,
     freq: str | None = None,
     fmt: str | None = None,
+    minticks: int = 5,
+    maxticks: int | None = None,
 ) -> dict:
     """Return Highcharts ``xAxis`` settings for the ticks of `BusdayMap.ticks`.
 
@@ -224,10 +233,15 @@ def tick_positions(
     ----------
     busday_map : BusdayMap
         The schedule and, in data mode, the data gaps.
-    start, end : datetime-like
-        Range to label.
+    start, end : datetime-like, array of datetimes or None, optional
+        Range to label, in either order. If *start* is an array of dates and
+        *end* is None, the first and last date. If both are None, the first
+        and last data point in data mode.
     freq, fmt : str or None, optional
         Tick frequency and label format, as for `BusdayMap.ticks`.
+    minticks, maxticks : int or None, optional
+        Fewest and most ticks for the automatic frequency, as for
+        `BusdayMap.ticks`.
 
     Returns
     -------
@@ -236,7 +250,10 @@ def tick_positions(
         as a lookup by tick position and, if there is an offset text, the
         axis ``title``.
     """
-    ticks = busday_map.ticks(start, end, freq=freq, fmt=fmt)
+    lo, hi = _range(busday_map, start, end)
+    ticks = busday_map.ticks(
+        lo, hi, freq=freq, fmt=fmt, minticks=minticks, maxticks=maxticks
+    )
     positions = to_ms(busday_map.from_busday(ticks.positions))
     settings: dict = {
         "tickPositions": positions,

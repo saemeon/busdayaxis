@@ -69,7 +69,7 @@ def axis(
     fmt: str | None = None,
     value_fmt: str = "%Y-%m-%d %H:%M",
     zoom: bool = True,
-    max_ticks: int = 1000,
+    limit: int = 1000,
 ) -> dict:
     """Return keyword arguments for ``Dygraph.axis("x", ...)``.
 
@@ -95,7 +95,7 @@ def axis(
         visible range: of the ticks precomputed at the frequencies in
         `ZOOM_FREQS`, the finest that fit the axis width. If False, the
         ticks of the full range only.
-    max_ticks : int, optional
+    limit : int, optional
         Maximum number of ticks of one tick frequency over the range. Finer
         frequencies are left out, which limits the size of the page.
 
@@ -139,10 +139,10 @@ def axis(
             unit, interval = parse_freq(f)
             # Skip a level with far too many ticks before computing it: a
             # minute level over years would take minutes and gigabytes.
-            if counts[unit] / interval > 2 * max_ticks:
+            if counts[unit] / interval > 2 * limit:
                 continue
             ticks = busday_map.ticks(lo, hi, freq=f, fmt=fmt)
-            if not 0 < len(ticks.labels) <= max_ticks:
+            if not 0 < len(ticks.labels) <= limit:
                 continue
             labels = ticks.labels
             if fmt is None and parse_freq(f)[0] > HOURLY:

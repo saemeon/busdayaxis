@@ -73,7 +73,7 @@ def test_fixed_ticker_sets_a_bokeh_axis():
 
 
 def test_levels_hold_every_frequency_within_the_limit():
-    levels = bbokeh._levels(BMAP, START, END, limit=20)
+    levels = bbokeh._levels(BMAP, *bbokeh._range(BMAP, START, END), limit=20)
     got = [(unit, interval, len(pos)) for unit, interval, pos, _ in levels]
     # No year or month starts in two days. Mon 6 Jan 2025 is business day
     # 14,350 after the anchor Mon 5 Jan 1970: a multiple of 2, 5 and 10, not

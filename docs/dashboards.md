@@ -90,7 +90,7 @@ df = pd.DataFrame(
     {"date": dates, "pos": busday_map.to_busday(dates), "price": prices}
 )
 chart = alt.Chart(df).mark_line().encode(
-    x=baltair.x(busday_map, "pos", start, end),
+    x=baltair.x(busday_map, start, end, field="pos"),
     y=alt.Y("price:Q", scale=alt.Scale(zero=False)),
     tooltip=["date:T", "price:Q"],
 )
@@ -191,7 +191,7 @@ def main():
         alt.Chart(df)
         .mark_line()
         .encode(
-            x=baltair.x(busday_map, "pos", start, end),
+            x=baltair.x(busday_map, start, end, field="pos"),
             y=alt.Y("price:Q", scale=alt.Scale(zero=False)),
         )
         .interactive()

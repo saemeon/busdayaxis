@@ -17,7 +17,7 @@ from busdayaxis import echarts as becharts
 busday_map = busdayaxis.BusdayMap(bushours=[(9.5, 12), (13.5, 17)])
 chart = Line().add_xaxis(dates).add_yaxis("price", prices)
 chart.set_global_opts(
-    xaxis_opts=becharts.axis(busday_map, dates[0], dates[-1], js_code=JsCode)
+    xaxis_opts=becharts.axis(busday_map, dates, js_code=JsCode)
 )
 ```
 

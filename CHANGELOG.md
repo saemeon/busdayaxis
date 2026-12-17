@@ -72,6 +72,10 @@
   overlapping. `tick_positions(map, start, end)` gives busdayaxis's ticks and
   labels; `to_ms(dates)` gives Highcharts timestamps. Highcharts is not a
   dependency.
+- All library modules and `BusdayMap.ticks` take the range the same way:
+  `start` and `end`; or the plotted dates as `start`, with no `end`; or
+  nothing, for a map in data mode. Where they make ticks, they take `freq`,
+  `fmt`, `minticks` and `maxticks`, as `BusdayMap.ticks` does.
 
 ### Changed
 

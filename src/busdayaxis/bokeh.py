@@ -9,7 +9,7 @@ gives ticks that follow pan and zoom; it imports Bokeh.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -18,7 +18,7 @@ from busdayaxis._core import (
     _MAXTICKS,
     _PER_DAY,
     BusdayMap,
-    to_datetime64,
+    _range,
 )
 
 if TYPE_CHECKING:
@@ -95,11 +95,13 @@ return this.level < 0 ? "" : labels[this.level][this.start + index];
 
 def fixed_ticker(
     busday_map: BusdayMap,
-    start: ArrayLike,
-    end: ArrayLike,
+    start: ArrayLike | None = None,
+    end: ArrayLike | None = None,
     *,
     freq: str | None = None,
     fmt: str | None = None,
+    minticks: int = 5,
+    maxticks: int | None = None,
 ) -> dict:
     """Return Bokeh axis settings for the ticks of `BusdayMap.ticks`.
 
@@ -114,10 +116,15 @@ def fixed_ticker(
     ----------
     busday_map : BusdayMap
         The schedule and, in data mode, the data gaps.
-    start, end : datetime-like
-        Range to label.
+    start, end : datetime-like, array of datetimes or None, optional
+        Range to label, in either order. If *start* is an array of dates and
+        *end* is None, the first and last date. If both are None, the first
+        and last data point in data mode.
     freq, fmt : str or None, optional
         Tick frequency and label format, as for `BusdayMap.ticks`.
+    minticks, maxticks : int or None, optional
+        Fewest and most ticks for the automatic frequency, as for
+        `BusdayMap.ticks`.
 
     Returns
     -------
@@ -133,10 +140,13 @@ def fixed_ticker(
 
     bmap = busdayaxis.BusdayMap(bushours=(9, 17))
     p.line(bmap.to_busday(dates), prices)
-    p.xaxis.update(**bbokeh.fixed_ticker(bmap, dates[0], dates[-1]))
+    p.xaxis.update(**bbokeh.fixed_ticker(bmap, dates))
     ```
     """
-    ticks = busday_map.ticks(start, end, freq=freq, fmt=fmt)
+    lo, hi = _range(busday_map, start, end)
+    ticks = busday_map.ticks(
+        lo, hi, freq=freq, fmt=fmt, minticks=minticks, maxticks=maxticks
+    )
     positions = ticks.positions.tolist()
     settings = {
         "ticker": positions,
@@ -148,11 +158,13 @@ def fixed_ticker(
 
 def xticks(
     busday_map: BusdayMap,
-    start: ArrayLike,
-    end: ArrayLike,
+    start: ArrayLike | None = None,
+    end: ArrayLike | None = None,
     *,
     freq: str | None = None,
     fmt: str | None = None,
+    minticks: int = 5,
+    maxticks: int | None = None,
 ) -> list[tuple[float, str]]:
     """Return ``(position, label)`` pairs for the HoloViews ``xticks`` option.
 
@@ -164,23 +176,31 @@ def xticks(
     ----------
     busday_map : BusdayMap
         The schedule and, in data mode, the data gaps.
-    start, end : datetime-like
-        Range to label.
+    start, end : datetime-like, array of datetimes or None, optional
+        Range to label, in either order. If *start* is an array of dates and
+        *end* is None, the first and last date. If both are None, the first
+        and last data point in data mode.
     freq, fmt : str or None, optional
         Tick frequency and label format, as for `BusdayMap.ticks`.
+    minticks, maxticks : int or None, optional
+        Fewest and most ticks for the automatic frequency, as for
+        `BusdayMap.ticks`.
 
     Returns
     -------
     list of tuple of (float, str)
         Tick position and label of each tick.
     """
-    ticks = busday_map.ticks(start, end, freq=freq, fmt=fmt)
+    lo, hi = _range(busday_map, start, end)
+    ticks = busday_map.ticks(
+        lo, hi, freq=freq, fmt=fmt, minticks=minticks, maxticks=maxticks
+    )
     pairs = list(zip(ticks.positions.tolist(), ticks.labels, strict=True))
     return pairs
 
 
 def _levels(
-    busday_map: BusdayMap, start: ArrayLike, end: ArrayLike, limit: int
+    busday_map: BusdayMap, lo: np.datetime64, hi: np.datetime64, limit: int
 ) -> list[tuple[int, int, list[float], list[str]]]:
     """Return ``(unit, interval, positions, labels)`` for each tick frequency.
 
@@ -188,10 +208,6 @@ def _levels(
     sorted by unit (years first), then interval. A frequency with no ticks,
     or with more than *limit*, is left out.
     """
-    lo = cast("np.datetime64", to_datetime64(start)[()])
-    hi = cast("np.datetime64", to_datetime64(end)[()])
-    if hi < lo:
-        lo, hi = hi, lo
     counts = busday_map._counts(lo, hi)
     levels = []
     for unit, freq in enumerate(_FREQ_UNIT):
@@ -210,8 +226,8 @@ def _levels(
 
 def zoom_ticker(
     busday_map: BusdayMap,
-    start: ArrayLike,
-    end: ArrayLike,
+    start: ArrayLike | None = None,
+    end: ArrayLike | None = None,
     *,
     minticks: int = 5,
     limit: int = 2000,
@@ -230,8 +246,11 @@ def zoom_ticker(
     ----------
     busday_map : BusdayMap
         The schedule and, in data mode, the data gaps.
-    start, end : datetime-like
-        Range that the ticks cover. Outside it, the axis has no ticks.
+    start, end : datetime-like, array of datetimes or None, optional
+        Range that the ticks cover, in either order. Outside it, the axis has
+        no ticks. If *start* is an array of dates and *end* is None, the first
+        and last date. If both are None, the first and last data point in
+        data mode.
     minticks : int, optional
         Minimum number of ticks for a frequency, as for `BusdayMap.ticks`.
     limit : int, optional
@@ -253,12 +272,13 @@ def zoom_ticker(
 
     ```python
     def busday_axis(plot, element):
-        plot.state.xaxis.update(**zoom_ticker(bmap, start, end))
+        plot.state.xaxis.update(**zoom_ticker(bmap, dates))
     ```
     """
     from bokeh.models import CustomJSTicker, CustomJSTickFormatter
 
-    levels = _levels(busday_map, start, end, limit)
+    lo, hi = _range(busday_map, start, end)
+    levels = _levels(busday_map, lo, hi, limit)
     units, intervals, positions, labels = (
         [list(col) for col in zip(*levels, strict=True)] if levels else [[]] * 4
     )
@@ -279,6 +299,6 @@ def zoom_ticker(
     settings = {
         "ticker": ticker,
         "formatter": formatter,
-        "axis_label": busday_map.ticks(start, end).offset,
+        "axis_label": busday_map.ticks(lo, hi).offset,
     }
     return settings

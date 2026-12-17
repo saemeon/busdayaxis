@@ -31,7 +31,7 @@ dygraphs has no axis that leaves time out; it can shade weekends, not remove the
 ## Limits
 
 - The axis label (the offset text) is the one for the full range. It does not change when you zoom.
-- The zoom levels are computed for the full range in Python and written into the page. Levels with more than `max_ticks` ticks are left out, so on long data the finest levels may be missing. The legend table has one date per data point.
+- The zoom levels are computed for the full range in Python and written into the page. Levels with more than `limit` ticks are left out, so on long data the finest levels may be missing. The legend table has one date per data point.
 - The legend shows the date of the nearest data point, from a table, not from an inverse map in JavaScript.
 - Synchronised charts (`Dygraph(group=...)`) share the x range; this works only if all charts use the same `BusdayMap`.
 

@@ -121,7 +121,7 @@ def test_ticks_outside_a_zoomed_domain_disappear():
 def test_x_is_a_quantitative_channel_with_axis_and_scale():
     pytest.importorskip("altair")
     bmap = _bmap()
-    spec = baltair.x(bmap, "pos", START, END, freq="D").to_dict()
+    spec = baltair.x(bmap, START, END, field="pos", freq="D").to_dict()
     assert spec["field"] == "pos"
     assert spec["type"] == "quantitative"
     assert spec["axis"] == baltair.axis(bmap, START, END, freq="D")
@@ -130,7 +130,7 @@ def test_x_is_a_quantitative_channel_with_axis_and_scale():
 
 def test_x_title_replaces_the_offset():
     pytest.importorskip("altair")
-    spec = baltair.x(_bmap(), "pos", START, END, title="Time").to_dict()
+    spec = baltair.x(_bmap(), START, END, field="pos", title="Time").to_dict()
     assert spec["axis"]["title"] == "Time"
 
 
@@ -142,7 +142,7 @@ def test_interactive_chart_keeps_the_axis():
     chart = (
         alt.Chart(df)
         .mark_line()
-        .encode(x=baltair.x(bmap, "pos", START, END, freq="D"), y="y:Q")
+        .encode(x=baltair.x(bmap, START, END, field="pos", freq="D"), y="y:Q")
         .interactive()
     )
     spec = chart.to_dict()

@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from busdayaxis._core import BusdayMap
+from busdayaxis._core import BusdayMap, _range
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -36,11 +36,13 @@ def _js_key(value: float) -> str:
 
 def axis(
     busday_map: BusdayMap,
-    start: ArrayLike,
-    end: ArrayLike,
+    start: ArrayLike | None = None,
+    end: ArrayLike | None = None,
     *,
     freq: str | None = None,
     fmt: str | None = None,
+    minticks: int = 5,
+    maxticks: int | None = None,
 ) -> dict[str, Any]:
     """Return ``bqplot.Axis`` settings for the ticks of `BusdayMap.ticks`.
 
@@ -52,10 +54,15 @@ def axis(
     ----------
     busday_map : BusdayMap
         The schedule and, in data mode, the data gaps.
-    start, end : datetime-like
-        Range to label.
+    start, end : datetime-like, array of datetimes or None, optional
+        Range to label, in either order. If *start* is an array of dates and
+        *end* is None, the first and last date. If both are None, the first
+        and last data point in data mode.
     freq, fmt : str or None, optional
         Tick frequency and label format, as for `BusdayMap.ticks`.
+    minticks, maxticks : int or None, optional
+        Fewest and most ticks for the automatic frequency, as for
+        `BusdayMap.ticks`.
 
     Returns
     -------
@@ -77,10 +84,13 @@ def axis(
     x_scale = bq.LinearScale()
     line = bq.Lines(x=bmap.to_busday(dates), y=prices,
                     scales={"x": x_scale, "y": bq.LinearScale()})
-    x_axis = bq.Axis(scale=x_scale, **bbqplot.axis(bmap, dates[0], dates[-1]))
+    x_axis = bq.Axis(scale=x_scale, **bbqplot.axis(bmap, dates))
     ```
     """
-    ticks = busday_map.ticks(start, end, freq=freq, fmt=fmt)
+    lo, hi = _range(busday_map, start, end)
+    ticks = busday_map.ticks(
+        lo, hi, freq=freq, fmt=fmt, minticks=minticks, maxticks=maxticks
+    )
     positions = ticks.positions.astype(float)
     settings = {
         "tick_values": positions,
@@ -96,11 +106,13 @@ def axis(
 def link_zoom(
     axis: Any,
     busday_map: BusdayMap,
-    start: ArrayLike,
-    end: ArrayLike,
+    start: ArrayLike | None = None,
+    end: ArrayLike | None = None,
     *,
     freq: str | None = None,
     fmt: str | None = None,
+    minticks: int = 5,
+    maxticks: int | None = None,
 ) -> Callable[[], None]:
     """Set the ticks of *axis* and recompute them when its scale's range changes.
 
@@ -117,11 +129,16 @@ def link_zoom(
         Axis of business-time positions, on a ``LinearScale``.
     busday_map : BusdayMap
         The schedule and, in data mode, the data gaps.
-    start, end : datetime-like
-        Full range: the range of the first ticks, and the value of a bound
-        that is None.
+    start, end : datetime-like, array of datetimes or None, optional
+        Full range, in either order: the range of the first ticks, and the
+        value of a bound that is None. If *start* is an array of dates and
+        *end* is None, the first and last date. If both are None, the first
+        and last data point in data mode.
     freq, fmt : str or None, optional
         Tick frequency and label format, as for `BusdayMap.ticks`.
+    minticks, maxticks : int or None, optional
+        Fewest and most ticks for the automatic frequency, as for
+        `BusdayMap.ticks`.
 
     Returns
     -------
@@ -132,20 +149,27 @@ def link_zoom(
     --------
     ```python
     x_axis = bq.Axis(scale=x_scale)
-    bbqplot.link_zoom(x_axis, bmap, dates[0], dates[-1])
+    bbqplot.link_zoom(x_axis, bmap, dates)
     fig = bq.Figure(marks=[line], axes=[x_axis, y_axis],
                     interaction=bq.interacts.PanZoom(scales={"x": [x_scale]}))
     ```
     """
     scale = axis.scale
-    # One at a time: a list of a string and a time-zone-aware date fails.
-    full = [float(busday_map.to_busday(start)), float(busday_map.to_busday(end))]
+    full = busday_map.to_busday(np.array(_range(busday_map, start, end))).tolist()
 
     def update(_change: object = None) -> None:
         lo = full[0] if scale.min is None else scale.min
         hi = full[1] if scale.max is None else scale.max
         view = busday_map.from_busday(np.array([lo, hi], dtype=float))
-        settings = _axis_settings(busday_map, view[0], view[1], freq=freq, fmt=fmt)
+        settings = _axis_settings(
+            busday_map,
+            view[0],
+            view[1],
+            freq=freq,
+            fmt=fmt,
+            minticks=minticks,
+            maxticks=maxticks,
+        )
         with axis.hold_sync():
             for name, value in settings.items():
                 setattr(axis, name, value)

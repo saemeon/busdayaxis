@@ -14,7 +14,7 @@ from urllib.parse import quote
 
 import numpy as np
 
-from busdayaxis._core import BusdayMap, _cut_out, _view
+from busdayaxis._core import BusdayMap, _cut_out, _range
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -66,8 +66,10 @@ def breaks(
     ----------
     busday_map : BusdayMap
         The schedule and, in data mode, the data gaps.
-    start, end : datetime-like or None, optional
-        Range to cover. If None, the first and last data point in data mode.
+    start, end : datetime-like, array of datetimes or None, optional
+        Range to cover, in either order. If *start* is an array of dates and
+        *end* is None, the first and last date. If both are None, the first
+        and last data point in data mode.
     epoch_ms : bool, optional
         If True, the break bounds are epoch milliseconds (UTC), for data
         given as numbers; set ``useUTC: true`` so that ECharts labels them in
@@ -103,10 +105,7 @@ def breaks(
             "Axis breaks keep time proportional and cannot give "
             "spacing='equal'; plot busday_map.to_busday(dates) on a value axis."
         )
-    view = _view(busday_map, start, end)
-    if view is None:
-        raise ValueError("Pass start and end (the range of the data).")
-    cuts = _cut_out(busday_map, *view)
+    cuts = _cut_out(busday_map, *_range(busday_map, start, end))
     starts = _values(cuts[:, 0], epoch_ms=epoch_ms)
     ends = _values(cuts[:, 1], epoch_ms=epoch_ms)
     return [{"start": s, "end": e, "gap": 0} for s, e in zip(starts, ends, strict=True)]
@@ -119,6 +118,8 @@ def axis(
     *,
     freq: str | None = None,
     fmt: str | None = None,
+    minticks: int = 5,
+    maxticks: int | None = None,
     epoch_ms: bool = False,
     js_code: Callable[[str], Any] | None = None,
 ) -> dict:
@@ -136,11 +137,15 @@ def axis(
     ----------
     busday_map : BusdayMap
         The schedule and, in data mode, the data gaps.
-    start, end : datetime-like or None, optional
-        Range to cover and label. If None, the first and last data point in
-        data mode.
+    start, end : datetime-like, array of datetimes or None, optional
+        Range to cover and label, in either order. If *start* is an array of
+        dates and *end* is None, the first and last date. If both are None,
+        the first and last data point in data mode.
     freq, fmt : str or None, optional
         Tick frequency and label format, as for `BusdayMap.ticks`.
+    minticks, maxticks : int or None, optional
+        Fewest and most ticks for the automatic frequency, as for
+        `BusdayMap.ticks`.
     epoch_ms : bool, optional
         If True, the break bounds and tick values are epoch milliseconds
         (UTC). If False, they are local date strings. See `breaks`.
@@ -172,15 +177,14 @@ def axis(
     bmap = busdayaxis.BusdayMap(bushours=(9, 17))
     chart = Line().add_xaxis(dates).add_yaxis("price", prices)
     chart.set_global_opts(
-        xaxis_opts=becharts.axis(bmap, dates[0], dates[-1], js_code=JsCode)
+        xaxis_opts=becharts.axis(bmap, dates, js_code=JsCode)
     )
     ```
     """
-    view = _view(busday_map, start, end)
-    if view is None:
-        raise ValueError("Pass start and end (the range of the data).")
-    lo, hi = view
-    ticks = busday_map.ticks(lo, hi, freq=freq, fmt=fmt)
+    lo, hi = _range(busday_map, start, end)
+    ticks = busday_map.ticks(
+        lo, hi, freq=freq, fmt=fmt, minticks=minticks, maxticks=maxticks
+    )
     # A day tick lies at 00:00, in cut-out time: put it where its position
     # is, at the session open.
     values = _values(busday_map.from_busday(ticks.positions), epoch_ms=epoch_ms)
