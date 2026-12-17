@@ -36,6 +36,11 @@
   mizani transform under it, for `scale_x_continuous(trans=...)`. Zoom
   (`coord_cartesian(xlim=...)`) and facets with free scales get their own
   ticks. plotnine is not a dependency.
+- `busdayaxis.altair`: the same axis in Altair / Vega-Lite, which has no time
+  axis that leaves out time. Plot `map.to_busday(dates)` on a quantitative
+  axis; `x(map, field, start, end)` gives the `alt.X` with busdayaxis's ticks
+  and labels (`axis` and `scale` give the same as plain dicts). Pan and zoom
+  work; the ticks stay fixed on zoom. Altair is not a dependency.
 
 ## [0.3.1] — 2026-10-20
 

@@ -29,6 +29,7 @@ Repository = "https://github.com/saemeon/busdayaxis"
 
 [dependency-groups]
 test = [
+    "altair>=5",
     "exchange-calendars>=4.5.6",
     "mplfinance>=0.12.10b0",
     "pandas",
@@ -39,6 +40,7 @@ test = [
     "pytest",
     "pytest-cov",
     "seaborn>=0.13.2",
+    "vl-convert-python>=1.9",
 ]
 doc = [
     "mkdocs",
@@ -52,6 +54,7 @@ doc = [
     "mplfinance>=0.12.10b0",
     "prophet>=1.6.0",
     "plotnine>=0.15.9",
+    "altair>=5",
 ]
 dev = [
     "ruff",

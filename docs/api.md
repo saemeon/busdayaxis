@@ -59,6 +59,16 @@
         - scale_x_busday
         - busday_trans
 
+## Altair
+
+::: busdayaxis.altair
+    options:
+      show_source: false
+      members:
+        - x
+        - axis
+        - scale
+
 ## Utilities
 
 ::: busdayaxis
