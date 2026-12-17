@@ -13,6 +13,10 @@ For the real date in the hover, add a column of dates to the data source and sho
 
 The [Bokeh and hvPlot examples](../generated/gallery/index.md#bokeh-and-hvplot) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
+## Alternatives
+
+Bokeh has no axis that leaves time out. Its documentation plots against the row number and writes the dates as fixed labels (`major_label_overrides`), so the labels do not change when you zoom. hvPlot has an open request for this ([hvplot issue 1458](https://github.com/holoviz/hvplot/issues/1458)). We found no other package for this (December 2026).
+
 ## Limits
 
 - `zoom_ticker` covers `start` to `end` only: outside, the axis has no ticks.

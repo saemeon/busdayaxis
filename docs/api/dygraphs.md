@@ -24,6 +24,10 @@ The ticks follow zoom. `axis` computes the ticks of the full range at several fr
 
 The [dygraphs examples](../generated/gallery/index.md#dygraphs) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
+## Alternatives
+
+dygraphs has no axis that leaves time out; it can shade weekends, not remove them. We found no other package for this (December 2026).
+
 ## Limits
 
 - The axis label (the offset text) is the one for the full range. It does not change when you zoom.

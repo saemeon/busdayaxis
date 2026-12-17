@@ -33,6 +33,10 @@ Without a kernel, use `bq.Axis(scale=x_scale, **bbqplot.axis_ticks(busday_map, d
 
 The [bqplot examples](../generated/gallery/index.md#bqplot) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
+## Alternatives
+
+bqplot has no time scale that leaves time out ([bqplot issue 801](https://github.com/bqplot/bqplot/issues/801), open since 2019). Its workaround is an `OrdinalScale`, which gives every data point the same width. We found no other package for this (December 2026).
+
 ## Limits
 
 - `link_zoom` is a Python callback. In a page saved as static HTML (`ipywidgets.embed`, the docs gallery) it does not run: the ticks stay as they were when the page was saved, and zooming in shows fewer of them.

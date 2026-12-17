@@ -36,6 +36,10 @@ Highcharts JS is commercial software. Highsoft's licence allows free use only fo
 
 The gallery has no live Highcharts examples, because a public documentation site that loads Highcharts is outside Highsoft's free licence. The snippet above makes a chart; run it locally with your own Highcharts.
 
+## Alternatives
+
+Highcharts Stock covers most cases itself: its ordinal axis leaves out time without data, and `xAxis.breaks` with `repeat` cuts out nights and weekends. `busdayaxis.highcharts` adds holidays, lunch breaks and data gaps as breaks, and the same `BusdayMap` as in the other libraries. If repeating breaks are all you need, Highcharts alone is enough.
+
 ## Limits
 
 - `spacing="equal"` is not possible: breaks keep time to scale. For equal spacing, use Highcharts Stock's ordinal axis.

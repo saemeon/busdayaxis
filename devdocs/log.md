@@ -189,3 +189,6 @@ The library examples of one scene use the same data: remove weekends, business h
 
 ## [2026-12-17] decision | Highcharts: keep the adapter, no live demos
 Highsoft's EULA (shop.highcharts.com/license-eula, checked 2026-12-17) allows free use only for personal and educational use; it counts non-profits as commercial use, and allows its CDN only for personal and educational use (1,000 requests a day). A public docs site that loads Highcharts is outside that. So `busdayaxis.highcharts` stays (MIT, writes option dicts, includes and loads nothing of Highcharts), the gallery examples `examples/highcharts/` are removed (in git history), and `highcharts-stock` (a proprietary licence on PyPI) is no longer in the dependency groups; its one test skips without it. The API page states the licence; the earlier text wrongly said non-profits were free.
+
+## [2026-12-17] decision | Alternatives section on each API page
+A search for existing solutions per library (local note `tmp/review_2026-12-17/prior_art.md`) found none that the adapters duplicate. plotly `rangebreaks`, Highcharts Stock's ordinal axis and repeating breaks, finplot (pyqtgraph, candlesticks) and mplfinance cover parts. Each API page now has an "Alternatives" section that names them, and says when they are enough.

@@ -27,6 +27,10 @@ chart.set_global_opts(
 
 The [ECharts examples](../generated/gallery/index.md#echarts) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
+## Alternatives
+
+ECharts 6 draws axis breaks itself, but each break is listed one by one (no repeating pattern), and breaks do not work on category axes. `busdayaxis.echarts` writes that list from a calendar or from the gaps in your data. A category axis of date strings is the other common route: every data point gets the same width.
+
 ## Limits
 
 - Needs ECharts 6 (pyecharts 2.1 or later). Breaks are not available on category axes.

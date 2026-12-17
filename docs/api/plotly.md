@@ -11,6 +11,10 @@ Two routes:
 
 The [plotly examples](../generated/gallery/index.md#plotly) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
+## Alternatives
+
+plotly's own `rangebreaks` cut weekends, hours and listed dates out of a date axis, and work well for these. busdayaxis does not replace them: `rangebreaks(busday_map, ...)` writes them for you from a calendar (holidays, lunch breaks, per-day hours) or from the gaps in your data, so one `BusdayMap` gives the same axis as in Matplotlib and the other libraries. If a fixed weekend and night break is all you need, plain `rangebreaks` are enough.
+
 ## Limits
 
 - plotly hides data points that fall inside a break, and leaves the line open there. Pass `connectgaps=True` to the trace to close it.

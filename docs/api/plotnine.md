@@ -22,6 +22,10 @@ Zoom (`coord_cartesian(xlim=...)`, with datetimes) and facets with free scales g
 
 The [plotnine examples](../generated/gallery/index.md#plotnine) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
+## Alternatives
+
+plotnine has no date scale that leaves time out. In R, the package bdscale does this for ggplot2. We found no other Python package for this (December 2026).
+
 ## Limits
 
 - The concise labels leave out what all ticks share (for example "2025-Jan"). A transform cannot show this offset text; put it in the axis name.

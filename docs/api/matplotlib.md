@@ -127,3 +127,11 @@ On daily data over several weeks, the default ticks of the busday scale can stop
 ax.xaxis.set_major_locator(busdayaxis.BusdayMapLocator())
 ax.xaxis.set_major_formatter(busdayaxis.BusdayMapFormatter())
 ```
+
+## Alternatives
+
+- Matplotlib's own recipe ([custom tick formatter for time series](https://matplotlib.org/stable/gallery/ticks/date_index_formatter.html)) plots against the row number and formats the ticks as dates. It removes every gap in the data, but other data with real dates cannot share the axis.
+- mplfinance with `show_nontrading=False` (its default) does the same for candlestick charts.
+- pandas leaves weekends out for a series with `freq="B"`, but not holidays or business hours.
+- brokenaxes and break_axes cut out a few ranges that you list by hand.
+- exchange_calendars and pandas_market_calendars give trading days and hours, but no axis; they can give busdayaxis its holidays ([Holidays from Exchange Calendar](../generated/gallery/plot_1b_holidays_from_exchange.md)).

@@ -12,6 +12,10 @@ Vega-Lite has no time axis that leaves out time. The route of `busdayaxis`:
 
 The [Altair examples](../generated/gallery/index.md#altair) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
+## Alternatives
+
+Vega-Lite has no time scale that leaves time out; its scales for dates are `time` and `utc`. The usual workaround is an ordinal axis of date strings: every data point gets the same width, and the labels are hard to control. We found no other package for this (December 2026).
+
 ## Limits
 
 - Ticks are fixed: they do not change when you zoom. Ticks outside the view disappear, and no new ticks appear, so zoomed in far, the axis can show one tick or none.
