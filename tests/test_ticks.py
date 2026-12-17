@@ -155,7 +155,7 @@ def test_minticks_asks_for_a_finer_frequency():
     np.testing.assert_allclose(np.diff(fine.positions), 20.0)
 
 
-# ── Matplotlib: BusdayMapLocator and BusdayMapFormatter ──────────────────────
+# ── Matplotlib: BusdayAutoLocator and BusdayConciseFormatter ──────────────────────
 
 
 def _draw(locator, formatter, **scale_kwargs):
@@ -178,7 +178,9 @@ def _draw(locator, formatter, **scale_kwargs):
 
 def test_matplotlib_pair_shows_the_core_ticks():
     labels, offset, view, scale = _draw(
-        busdayaxis.BusdayMapLocator(), busdayaxis.BusdayMapFormatter(), bushours=(9, 17)
+        busdayaxis.BusdayAutoLocator(),
+        busdayaxis.BusdayConciseFormatter(),
+        bushours=(9, 17),
     )
     want = scale.busday_map.ticks(*view)
     assert labels == want.labels
@@ -188,8 +190,8 @@ def test_matplotlib_pair_shows_the_core_ticks():
 
 def test_matplotlib_formatter_with_fmt():
     labels, offset, _, _ = _draw(
-        busdayaxis.BusdayMapLocator(freq="D"),
-        busdayaxis.BusdayMapFormatter("%a"),
+        busdayaxis.BusdayAutoLocator(freq="D"),
+        busdayaxis.BusdayConciseFormatter("%a"),
         bushours=(9, 17),
     )
     assert labels[:3] == ["Mon", "Tue", "Wed"]
@@ -201,7 +203,7 @@ def test_matplotlib_locator_needs_a_busday_axis():
 
     fig, ax = plt.subplots()
     ax.plot(pd.date_range("2025-01-06", periods=3), [1, 2, 3])
-    ax.xaxis.set_major_locator(busdayaxis.BusdayMapLocator())
+    ax.xaxis.set_major_locator(busdayaxis.BusdayAutoLocator())
     with pytest.raises(ValueError, match="busday"):
         fig.canvas.draw()
     plt.close(fig)

@@ -22,8 +22,8 @@
 - `BusdayMap.ticks(start, end, freq=None, fmt=None)`: tick dates, axis
   positions and labels for any plotting library. It works as Matplotlib's
   `AutoDateLocator` and `ConciseDateFormatter` do, but counts business days
-  and business hours, so ticks are evenly spaced. `BusdayMapLocator` and
-  `BusdayMapFormatter` use it on a Matplotlib busday axis (opt-in; the
+  and business hours, so ticks are evenly spaced. `BusdayAutoLocator` and
+  `BusdayConciseFormatter` use it on a Matplotlib busday axis (opt-in; the
   defaults are unchanged).
 - `busdayaxis.plotly`: the same axis in plotly. `rangebreaks(map, start, end)`
   cuts the collapsed time out of plotly's date axis; `tickvals(map, start,

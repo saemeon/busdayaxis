@@ -11,8 +11,10 @@ At its core is a Matplotlib scale, `"busday"`. The business-time logic under it 
 ## Installation
 
 ```bash
-pip install busdayaxis
+pip install "busdayaxis[matplotlib]"
 ```
+
+The core (`BusdayMap`) and the adapters for other plotting libraries need only numpy: `pip install busdayaxis`. The Matplotlib scale needs Matplotlib; with Matplotlib installed, `import busdayaxis` registers the scale.
 
 ## Quick Start
 
@@ -83,7 +85,7 @@ Time series that only evolve on business days — prices, signals, operational m
 
 - `holidays_from_exchange` to build the `holidays=` list automatically from any `exchange_calendars` or `pandas_market_calendars` calendar object
 
-- `BusdayMapLocator` and `BusdayMapFormatter` (opt-in): ticks and concise labels that count business time, the same as `busdayaxis` gives other libraries
+- `BusdayAutoLocator` and `BusdayConciseFormatter` (opt-in): ticks and concise labels that count business time, the same as `busdayaxis` gives other libraries
 
 ### seaborn, pandas, mplfinance, Prophet
 

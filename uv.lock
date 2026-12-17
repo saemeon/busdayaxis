@@ -215,9 +215,13 @@ wheels = [
 name = "busdayaxis"
 source = { editable = "." }
 dependencies = [
-    { name = "matplotlib" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+]
+
+[package.optional-dependencies]
+matplotlib = [
+    { name = "matplotlib" },
 ]
 
 [package.dev-dependencies]
@@ -231,6 +235,7 @@ dev = [
     { name = "exchange-calendars" },
     { name = "hvplot", version = "0.12.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "hvplot", version = "0.13.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "matplotlib" },
     { name = "mike" },
     { name = "mkdocs" },
     { name = "mkdocs-gallery" },
@@ -263,6 +268,7 @@ doc = [
     { name = "dygraphs" },
     { name = "hvplot", version = "0.12.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "hvplot", version = "0.13.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "matplotlib" },
     { name = "mike" },
     { name = "mkdocs" },
     { name = "mkdocs-gallery" },
@@ -288,6 +294,7 @@ test = [
     { name = "exchange-calendars" },
     { name = "hvplot", version = "0.12.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "hvplot", version = "0.13.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "matplotlib" },
     { name = "mplfinance" },
     { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "pandas", version = "3.0.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -306,9 +313,10 @@ test = [
 
 [package.metadata]
 requires-dist = [
-    { name = "matplotlib" },
+    { name = "matplotlib", marker = "extra == 'matplotlib'" },
     { name = "numpy" },
 ]
+provides-extras = ["matplotlib"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -318,6 +326,7 @@ dev = [
     { name = "dygraphs", specifier = ">=0.0.14" },
     { name = "exchange-calendars", specifier = ">=4.5.6" },
     { name = "hvplot", specifier = ">=0.12.2" },
+    { name = "matplotlib" },
     { name = "mike" },
     { name = "mkdocs" },
     { name = "mkdocs-gallery" },
@@ -346,6 +355,7 @@ doc = [
     { name = "bqplot", specifier = ">=0.13.1" },
     { name = "dygraphs", specifier = ">=0.0.14" },
     { name = "hvplot", specifier = ">=0.12.2" },
+    { name = "matplotlib" },
     { name = "mike" },
     { name = "mkdocs" },
     { name = "mkdocs-gallery" },
@@ -368,6 +378,7 @@ test = [
     { name = "dygraphs", specifier = ">=0.0.14" },
     { name = "exchange-calendars", specifier = ">=4.5.6" },
     { name = "hvplot", specifier = ">=0.12.2" },
+    { name = "matplotlib" },
     { name = "mplfinance", specifier = ">=0.12.10b0" },
     { name = "pandas" },
     { name = "pandas-market-calendars", specifier = ">=5.2.4" },

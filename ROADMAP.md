@@ -3,12 +3,10 @@ Matplotlib scale that compresses non-business days and off-hours, with business-
 
 ## In progress
 ## Todo
-- Before the next release: review the CHANGELOG entries that the adapter branches added (seaborn.objects, bqplot, pyqtgraph, ECharts, Highcharts, dashboards). Owner: reminder asked for 2026-12-17.
+- Before the next release: review the CHANGELOG entries that the adapter branches added (seaborn.objects, bqplot, pyqtgraph, ECharts, Highcharts, dashboards), and add the ones not there yet: Matplotlib is an extra (`busdayaxis[matplotlib]`), `busdayaxis.seaborn.Busday`, `bqplot.axis_ticks` renamed `axis`. Owner: reminder asked for 2026-12-17.
 ## Review
-- Neutral core, ticks and plotly adapter (PR 5, branch `dev`): data mode, `BusdayMap`, `BusdayMap.ticks` with `BusdayMapLocator`/`BusdayMapFormatter`, `busdayaxis.plotly`. Owner: review on GitHub; open the plotly examples in the docs gallery (`examples/plotly/`).
-  - Q: Names: `BusdayMap`, `BusdayMapLocator`, `BusdayMapFormatter`, `busdayaxis.plotly.rangebreaks`/`tickvals`. Keep?
-  - Q: Make `BusdayMapLocator` and `BusdayMapFormatter` the scale's defaults (answers "Auto tick spacing")? Changes every figure; needs the pixel check and a release note.
-  - Q: Matplotlib stays a hard dependency; move it to an extra now that the core and the plotly adapter need only numpy?
+- Neutral core, ticks and plotly adapter (PR 5, branch `dev`): data mode, `BusdayMap`, `BusdayMap.ticks` with `BusdayAutoLocator`/`BusdayConciseFormatter`, `busdayaxis.plotly`. Owner: review on GitHub; open the plotly examples in the docs gallery (`examples/2_plotly/`).
+  - Q: Make `BusdayAutoLocator` and `BusdayConciseFormatter` the scale's defaults (answers "Auto tick spacing")? Changes the ticks of every figure; needs the pixel check and a release note. Comparison: `tmp/ticks_default_vs_busdaymap.png`.
 ## Ideas
 - README wording: "nearest *preceding* business hour" contradicts its own Mon 08:00 → 09:00 example
 

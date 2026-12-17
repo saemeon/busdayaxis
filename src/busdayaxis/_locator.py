@@ -431,19 +431,19 @@ def _busday_map(axis: AxisLike) -> BusdayMap:
     busday_map = getattr(getattr(axis, "_scale", None), "_map", None)
     if busday_map is None:
         raise ValueError(
-            "BusdayMapLocator requires a 'busday' scale axis. "
+            "BusdayAutoLocator requires a 'busday' scale axis. "
             "Call ax.set_xscale('busday', ...) before drawing."
         )
     return busday_map
 
 
-class BusdayMapLocator(mticker.Locator):
+class BusdayAutoLocator(mticker.Locator):
     """Tick locator from the neutral core: `BusdayMap.ticks`.
 
     Works as Matplotlib's ``AutoDateLocator`` does, but measures the view in
     business time and places ticks on business time only, so that plotly and
     other libraries can get the same ticks from the same `BusdayMap`. Pair
-    it with `BusdayMapFormatter`.
+    it with `BusdayConciseFormatter`.
 
     Parameters
     ----------
@@ -459,8 +459,8 @@ class BusdayMapLocator(mticker.Locator):
     --------
     ```python
     ax.set_xscale("busday", bushours=(9, 17))
-    ax.xaxis.set_major_locator(busdayaxis.BusdayMapLocator())
-    ax.xaxis.set_major_formatter(busdayaxis.BusdayMapFormatter())
+    ax.xaxis.set_major_locator(busdayaxis.BusdayAutoLocator())
+    ax.xaxis.set_major_formatter(busdayaxis.BusdayConciseFormatter())
     ```
     """
 
@@ -493,7 +493,7 @@ class BusdayMapLocator(mticker.Locator):
         return datetime64_to_num(ticks.dates).tolist()
 
 
-class BusdayMapFormatter(mticker.Formatter):
+class BusdayConciseFormatter(mticker.Formatter):
     """Tick labels from the neutral core: concise, or one strftime format.
 
     Concise labels show only what changes over the ticks, with an offset text

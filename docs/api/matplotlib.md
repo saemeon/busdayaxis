@@ -32,8 +32,8 @@ The busday scale and its locators, for Matplotlib and for the libraries that dra
     options:
       show_source: false
       members:
-        - BusdayMapLocator
-        - BusdayMapFormatter
+        - BusdayAutoLocator
+        - BusdayConciseFormatter
 
 ## Utilities
 
@@ -129,8 +129,8 @@ Example: [Prophet](../generated/gallery/1_other_libraries/plot_prophet.md).
 On daily data over several weeks, the default ticks of the busday scale can stop part of the way along the axis. The examples use the opt-in ticks:
 
 ```python
-ax.xaxis.set_major_locator(busdayaxis.BusdayMapLocator())
-ax.xaxis.set_major_formatter(busdayaxis.BusdayMapFormatter())
+ax.xaxis.set_major_locator(busdayaxis.BusdayAutoLocator())
+ax.xaxis.set_major_formatter(busdayaxis.BusdayConciseFormatter())
 ```
 
 ## Alternatives

@@ -21,7 +21,10 @@ maintainers = [
     { name = "Simon Niederberger", email = "s.niederberger@hotmail.com" },
 ]
 requires-python = ">=3.10"
-dependencies = ["matplotlib", "numpy"]
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+matplotlib = ["matplotlib"]
 
 [project.urls]
 Homepage = "https://saemeon.github.io/busdayaxis/"
@@ -29,6 +32,7 @@ Repository = "https://github.com/saemeon/busdayaxis"
 
 [dependency-groups]
 test = [
+    "matplotlib",
     "altair>=5",
     "bokeh>=3.9.2",
     "dygraphs>=0.0.14",
@@ -50,6 +54,7 @@ test = [
     "pyecharts>=2.1",
 ]
 doc = [
+    "matplotlib",
     "mkdocs",
     "mkdocs-material",
     "mkdocs-gallery",
