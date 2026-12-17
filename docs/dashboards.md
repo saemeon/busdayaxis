@@ -233,5 +233,5 @@ ui.run(main)
 
 - `ui.altair` needs the `anywidget` package (`pip install anywidget`).
 - ECharts: `becharts.axis` returns the label formatter as JavaScript source in a string. NiceGUI runs it as JavaScript only under a key that starts with `":"`, so rename the key as above. With pyecharts, pass `js_code=JsCode` to `becharts.axis` and use `ui.echart.from_pyecharts(chart)`.
-- Highcharts: `ui.highchart` is a separate package (`nicegui[highcharts]`). For a plain chart, load the `broken-axis` module with `extras=["broken-axis"]`; without it, Highcharts ignores the breaks. Highcharts is free for non-commercial use only.
+- Highcharts: Highcharts is commercial software and needs a licence beyond personal and educational use (see [Highcharts](api/highcharts.md)). `ui.highchart` is a separate package (`nicegui[highcharts]`). For a plain chart, load the `broken-axis` module with `extras=["broken-axis"]`; without it, Highcharts ignores the breaks. Highcharts is free for non-commercial use only.
 - The ticks of ECharts and Highcharts do not change when you zoom.

@@ -30,11 +30,11 @@ options = {
 # highcharts-stock: Chart.from_options(HighchartsStockOptions.from_dict(options))
 ```
 
-Highcharts JS is commercial software. It is free for non-commercial use (personal projects, schools, non-profits); other use needs a licence from Highsoft. busdayaxis does not include or install Highcharts: the adapter writes option dicts only, and the examples load Highcharts from a CDN in your browser.
+Highcharts JS is commercial software. Highsoft's licence allows free use only for personal and educational use; other use, including by non-profit organisations, needs a licence from Highsoft ([licence terms](https://shop.highcharts.com/license-eula)). busdayaxis does not include, install or load Highcharts: the adapter writes option dicts only. You need your own Highcharts licence for the charts you make with them.
 
 ## Examples
 
-The [Highcharts examples](../generated/gallery/index.md#highcharts) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
+The gallery has no live Highcharts examples, because a public documentation site that loads Highcharts is outside Highsoft's free licence. The snippet above makes a chart; run it locally with your own Highcharts.
 
 ## Limits
 

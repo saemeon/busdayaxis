@@ -6,7 +6,7 @@ import path, and as the gallery's image scraper ``gallery_html``.
 The scraper takes the chart that ends a code block, as a notebook shows it:
 a plotly figure, a Bokeh layout, an Altair chart, a dygraphs chart, a
 Jupyter widget (bqplot), a pyecharts chart, or an ``HTMLPage`` (the dygraphs
-and Highcharts pages). It writes the chart to a standalone HTML file next to
+pages). It writes the chart to a standalone HTML file next to
 the gallery images and embeds the file in an iframe. A pyqtgraph widget (a Qt
 window, not HTML) becomes a PNG image instead; the build draws Qt offscreen.
 """
@@ -21,7 +21,10 @@ from typing import Any
 from mkdocs.plugins import event_priority
 
 #: Types whose repr the gallery must not print under the chart.
-REPR_TYPES = "plotly|bokeh|altair|dygraphs|bqplot|ipywidgets|pyecharts|HTMLPage|GraphicsLayoutWidget"
+REPR_TYPES = (
+    "plotly|bokeh|altair|dygraphs|bqplot|ipywidgets|pyecharts|HTMLPage"
+    "|GraphicsLayoutWidget"
+)
 
 # pyecharts' default host for the ECharts script had an expired certificate
 # (2026-12-17); jsDelivr serves the same ECharts 6 build.

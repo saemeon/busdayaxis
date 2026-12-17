@@ -48,7 +48,6 @@ test = [
     "pyqtgraph>=0.14.0",
     "pyside6>=6.12.1",
     "pyecharts>=2.1",
-    "highcharts-stock>=1.7.0",
 ]
 doc = [
     "mkdocs",

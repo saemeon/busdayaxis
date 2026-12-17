@@ -143,7 +143,7 @@ See [ECharts](https://saemeon.github.io/busdayaxis/api/echarts/) for the route a
 
 ### Highcharts
 
-See [Highcharts](https://saemeon.github.io/busdayaxis/api/highcharts/) for the route and examples.
+See [Highcharts](https://saemeon.github.io/busdayaxis/api/highcharts/) for the route.
 
 - `busdayaxis.highcharts.breaks`: Highcharts `xAxis.breaks` that cut the off-time out of a datetime axis: the weekly schedule as repeating breaks, holidays and data gaps as one break each
 - `busdayaxis.highcharts.tick_positions`: tick positions and labels from `busdayaxis`, at the session open where Highcharts would drop a tick inside a break
