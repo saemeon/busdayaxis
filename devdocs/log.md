@@ -33,3 +33,14 @@ Owner's choice 2026-12-17 (asked from snbplt, whose Gallery Portal export uses a
 ## [2026-12-17] decision | Neutral core BusdayMap
 Owner's choice 2026-12-17: option 2+3 (neutral core, then adapters for plotly and others), on branch `dev` (PR #5). `BusdayMap` in `_core.py` holds the schedule, the calendar and the data knots once; `to_busday`, `from_busday`, `filter_ticks`, `snap_to_data`, `gaps`. `_core.py` imports numpy only (AST test). `BusdayScale` keeps its API and builds a `BusdayMap`; `BusdayTransform` and `InvertedBusdayTransform` now take the map. The axis copies (`_bushours`, `_busday_kwargs`) stay for now.
 Check: the 29 gallery figures render pixel-identical before and after the move (renders of `git archive HEAD` against the working tree).
+
+## [2026-12-17] decision | Neutral ticks and labels follow matplotlib.dates
+Owner 2026-12-17: labels as "auto + override" (`freq=`, `fmt=`); keep the existing Matplotlib locators and default formatter for now; the neutral approach should work as `mdates` does. Read `AutoDateLocator.get_locator`, `ConciseDateFormatter.format_ticks` (matplotlib 3.10.8).
+Same as mdates: the frequency loop (first frequency with >= `minticks` units, then the first interval with `num <= interval * (maxticks - 1)`), the interval tables for years, months, hours, minutes and seconds, multiples since midnight, maxticks defaults, and ConciseDateFormatter's formats, zero formats, offset formats and level rule (tested against `ConciseDateFormatter` on calendar ticks).
+Different, for business time:
+- Days and hours count business days (`np.busday_count`) and business hours (span of `to_busday` x 24), not calendar time. This answers the roadmap bug "Auto tick spacing" for the new locator; the old `AutoDateLocator` wrapper is unchanged.
+- DAILY steps through business days, anchored on Monday 1970-01-05, intervals [1, 2, 5, 10, 20] instead of month days [1, 2, 4, 7, 14]: even spacing on the axis.
+- Year and month starts on an off-day move to the next business day (`busday_offset(roll="forward")`) instead of being dropped.
+- Intraday ticks get a day-start tick (00:00, drawn at the session open; in data mode moved to the first data point of the day), which carries the day label, as midnight does on a plain axis.
+- Labels: the first tick in a new month or day counts as its start (a business axis rarely has a tick on the 1st or at 00:00). The locator passes its level to the formatter, since rolled-forward year ticks would confuse the level detection.
+- No MICROSECONDLY level.

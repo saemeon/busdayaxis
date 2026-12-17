@@ -13,6 +13,12 @@
   `BusdayMap(...).to_busday(dates)` gives axis positions for any library;
   `from_busday`, `filter_ticks` and `gaps` give the rest. `BusdayScale` uses
   it, and `BusdayScale.busday_map` returns it.
+- `BusdayMap.ticks(start, end, freq=None, fmt=None)`: tick dates, axis
+  positions and labels for any plotting library. It works as Matplotlib's
+  `AutoDateLocator` and `ConciseDateFormatter` do, but counts business days
+  and business hours, so ticks are evenly spaced. `BusdayMapLocator` and
+  `BusdayMapFormatter` use it on a Matplotlib busday axis (opt-in; the
+  defaults are unchanged).
 
 ## [0.3.1] — 2026-10-20
 

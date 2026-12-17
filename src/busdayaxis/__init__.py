@@ -11,6 +11,8 @@ from ._core import BusdayMap
 from ._locator import (
     AutoDateLocator,
     BusdayLocator,
+    BusdayMapFormatter,
+    BusdayMapLocator,
     DayLocator,
     HourLocator,
     MicrosecondLocator,
@@ -30,6 +32,8 @@ __all__ = [
     "AutoDateLocator",
     "BusdayLocator",
     "BusdayMap",
+    "BusdayMapFormatter",
+    "BusdayMapLocator",
     "BusdayScale",
     "DayLocator",
     "HourLocator",

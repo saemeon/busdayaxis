@@ -38,6 +38,7 @@ def test_core_imports_no_plotting_library():
         "warnings",
         "collections",
         "typing",
+        "re",
         "numpy",
     }, names
 

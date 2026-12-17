@@ -9,9 +9,10 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 import matplotlib.dates as mdates
+import matplotlib.ticker as mticker
 import numpy as np
 
-from busdayaxis._core import business_mask
+from busdayaxis._core import BusdayMap, Ticks, business_mask, format_ticks
 from busdayaxis._dates import datetime64_to_num, num_to_datetime64
 
 if TYPE_CHECKING:
@@ -381,3 +382,110 @@ class MidBusdayLocator(mdates.DateLocator):
         busday_nums = datetime64_to_num(busdays)
 
         return np.asarray(busday_nums + mid_fracs, dtype=float).tolist()
+
+
+def _busday_map(axis: AxisLike) -> BusdayMap:
+    """Return the `BusdayMap` of the busday scale on *axis*."""
+    busday_map = getattr(getattr(axis, "_scale", None), "_map", None)
+    if busday_map is None:
+        raise ValueError(
+            "BusdayMapLocator requires a 'busday' scale axis. "
+            "Call ax.set_xscale('busday', ...) before drawing."
+        )
+    return busday_map
+
+
+class BusdayMapLocator(mticker.Locator):
+    """Tick locator from the neutral core: `BusdayMap.ticks`.
+
+    Works as Matplotlib's ``AutoDateLocator`` does, but measures the view in
+    business time and places ticks on business time only, so that plotly and
+    other libraries can get the same ticks from the same `BusdayMap`. Pair
+    it with `BusdayMapFormatter`.
+
+    Parameters
+    ----------
+    freq : str or None, optional
+        Tick frequency, for example ``"2h"``, ``"D"`` or ``"MS"``; see
+        `BusdayMap.ticks`. ``None``: chosen from the view.
+    minticks : int, optional
+        Fewest ticks for the automatic frequency.
+    maxticks : int or None, optional
+        Most ticks for the automatic interval.
+
+    Examples
+    --------
+    ```python
+    ax.set_xscale("busday", bushours=(9, 17))
+    ax.xaxis.set_major_locator(busdayaxis.BusdayMapLocator())
+    ax.xaxis.set_major_formatter(busdayaxis.BusdayMapFormatter())
+    ```
+    """
+
+    def __init__(
+        self, freq: str | None = None, minticks: int = 5, maxticks: int | None = None
+    ) -> None:
+        self._freq = freq
+        self._minticks = minticks
+        self._maxticks = maxticks
+        self.last_ticks: Ticks | None = None
+
+    def __call__(self) -> Sequence[float]:
+        if self.axis is None:
+            return []
+        vmin, vmax = self.axis.get_view_interval()
+        return self.tick_values(vmin, vmax)
+
+    def tick_values(self, vmin: float, vmax: float) -> Sequence[float]:
+        lo, hi = num_to_datetime64([vmin, vmax])
+        if np.isnat(lo) or np.isnat(hi):
+            return []
+        ticks = _busday_map(self.axis).ticks(
+            lo,
+            hi,
+            freq=self._freq,
+            minticks=self._minticks,
+            maxticks=self._maxticks,
+        )
+        self.last_ticks = ticks
+        return datetime64_to_num(ticks.dates).tolist()
+
+
+class BusdayMapFormatter(mticker.Formatter):
+    """Tick labels from the neutral core: concise, or one strftime format.
+
+    Concise labels show only what changes over the ticks, with an offset text
+    for the rest, as Matplotlib's ``ConciseDateFormatter`` does; on a busday
+    axis the first tick of a new day or month names it. Labels are the same
+    as those `BusdayMap.ticks` gives other libraries.
+
+    Parameters
+    ----------
+    fmt : str or None, optional
+        strftime format for every label. ``None``: concise labels.
+    """
+
+    def __init__(self, fmt: str | None = None) -> None:
+        self._fmt = fmt
+        self._offset = ""
+
+    def __call__(self, x: float, pos: int | None = None) -> str:
+        date = num_to_datetime64([x])
+        return format_ticks(date, self._fmt or "%Y-%m-%d %H:%M")[0][0]
+
+    def format_ticks(self, values: Sequence[float]) -> list[str]:
+        dates = num_to_datetime64(values)
+        get_locator = getattr(self.axis, "get_major_locator", None)
+        last = getattr(get_locator(), "last_ticks", None) if get_locator else None
+        # The locator's own labels know which ticks open a day or month.
+        if self._fmt is None and last is not None and np.array_equal(last.dates, dates):
+            self._offset = last.offset
+            return list(last.labels)
+        labels, self._offset = format_ticks(dates, self._fmt)
+        return labels
+
+    def get_offset(self) -> str:
+        return self._offset
+
+    def format_data_short(self, value: float) -> str:
+        return format_ticks(num_to_datetime64([value]), "%Y-%m-%d %H:%M:%S")[0][0]

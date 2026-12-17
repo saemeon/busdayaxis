@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
+import re
 import warnings
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -432,6 +433,142 @@ def _interp(
 
 
 #####################################################################
+# Ticks and labels (the neutral counterpart of AutoDateLocator and
+# ConciseDateFormatter; matplotlib.dates is the reference)
+#####################################################################
+
+# Frequencies from coarse to fine, with matplotlib's defaults: the intervals
+# tried and the most ticks allowed. DAILY steps through business days, so
+# its intervals are in business days (5 is a week of Mon-Fri).
+YEARLY, MONTHLY, DAILY, HOURLY, MINUTELY, SECONDLY = range(6)
+_INTERVALS = {
+    YEARLY: [1, 2, 4, 5, 10, 20, 40, 50, 100, 200, 400, 500, 1000],
+    MONTHLY: [1, 2, 3, 4, 6],
+    DAILY: [1, 2, 5, 10, 20],
+    HOURLY: [1, 2, 3, 4, 6, 12],
+    MINUTELY: [1, 5, 10, 15, 30],
+    SECONDLY: [1, 5, 10, 15, 30],
+}
+_MAXTICKS = {YEARLY: 11, MONTHLY: 12, DAILY: 11, HOURLY: 12, MINUTELY: 11, SECONDLY: 11}
+_UNIT = {HOURLY: "h", MINUTELY: "m", SECONDLY: "s"}
+_PER_DAY = {HOURLY: 24, MINUTELY: 1440, SECONDLY: 86400}
+_FREQ_ALIASES = {
+    "YS": (YEARLY, 1),
+    "Y": (YEARLY, 1),
+    "QS": (MONTHLY, 3),
+    "MS": (MONTHLY, 1),
+    "M": (MONTHLY, 1),
+    "W": (DAILY, 5),
+    "D": (DAILY, 1),
+    "h": (HOURLY, 1),
+    "min": (MINUTELY, 1),
+    "s": (SECONDLY, 1),
+}
+# Monday: the anchor of business-day multiples, so 5-day steps fall on Mondays.
+_ANCHOR = np.datetime64("1970-01-05", "D")
+
+# ConciseDateFormatter's defaults. Levels: years, months, days, hours,
+# minutes, seconds.
+FORMATS = ["%Y", "%b", "%d", "%H:%M", "%H:%M", "%S.%f"]
+ZERO_FORMATS = ["", "%Y", "%b", "%b-%d", "%H:%M", "%H:%M"]
+OFFSET_FORMATS = ["", "%Y", "%Y-%b", "%Y-%b-%d", "%Y-%b-%d", "%Y-%b-%d %H:%M"]
+
+
+@dataclass(frozen=True)
+class Ticks:
+    """Tick dates, their axis positions, labels and the offset text.
+
+    The offset text names what the labels leave out (for example the year
+    and month under day labels), as Matplotlib's ConciseDateFormatter does.
+    """
+
+    dates: NDArray[np.datetime64]
+    positions: NDArray[np.float64]
+    labels: list[str]
+    offset: str
+
+
+def parse_freq(freq: str) -> tuple[int, int]:
+    """Return ``(frequency, interval)`` for a tick frequency such as ``"2h"``.
+
+    Units: ``"s"``, ``"min"``, ``"h"``, ``"D"`` (business days), ``"W"``
+    (5 business days), ``"MS"`` (month start), ``"QS"``, ``"YS"``.
+    """
+    match = re.fullmatch(r"(\d*)\s*([A-Za-z]+)", freq.strip())
+    if match is None or match.group(2) not in _FREQ_ALIASES:
+        raise ValueError(
+            f"freq must be a number and one of {sorted(_FREQ_ALIASES)}, got {freq!r}"
+        )
+    unit, step = _FREQ_ALIASES[match.group(2)]
+    return unit, step * int(match.group(1) or 1)
+
+
+def format_ticks(
+    dates: ArrayLike,
+    fmt: str | None = None,
+    *,
+    level: int | None = None,
+    starts: NDArray[np.bool_] | None = None,
+) -> tuple[list[str], str]:
+    """Return labels for tick *dates* and the offset text.
+
+    With *fmt*, every label is ``date.strftime(fmt)`` and there is no
+    offset. Without, the labels are concise, as Matplotlib's
+    ``ConciseDateFormatter`` makes them: only the parts that change over
+    the ticks, and the start of a year, month or day labelled with the
+    larger unit. On a business axis a month or day often starts on its
+    first business tick, not on the 1st or at 00:00, so the first tick in
+    a new month or day counts as its start too.
+
+    *level* (0 years ... 5 seconds) is the unit the ticks step in; None
+    finds it from the dates, as ``ConciseDateFormatter`` does. *starts*
+    marks ticks that open a unit (a day start moved to the session open or
+    to the first data point); they get the label of the larger unit.
+    """
+    d = to_datetime64(dates).ravel()
+    if len(d) == 0:
+        return [], ""
+    py = d.astype("datetime64[us]").astype(object)
+    if fmt is not None:
+        return [t.strftime(fmt) for t in py], ""
+
+    parts = np.array([t.timetuple()[:6] for t in py])
+    show_offset = True
+    if level is None:
+        level = 5
+        for level in range(5, -1, -1):
+            if len(np.unique(parts[:, level])) > 1:
+                break
+            if level == 0:
+                level = 5
+    # A label shows the year (January, or year ticks): no offset.
+    if level < 2 and np.any(parts[:, level] == 1):
+        show_offset = False
+
+    zero = [0, 1, 1, 0, 0, 0]
+    labels = []
+    for i, (t, row) in enumerate(zip(py, parts, strict=True)):
+        if level < 5:
+            at_zero = row[level] == zero[level]
+            if 0 < level < 5 and i > 0:
+                at_zero |= bool(np.any(row[:level] != parts[i - 1][:level]))
+            if starts is not None:
+                at_zero |= bool(starts[i])
+        else:
+            at_zero = t.second == t.microsecond == 0
+        labels.append(t.strftime(ZERO_FORMATS[level] if at_zero else FORMATS[level]))
+    if level >= 5:
+        # Same number of decimals for each label; drop zeros all share.
+        trailing = min(
+            (len(x) - len(x.rstrip("0")) for x in labels if "." in x), default=0
+        )
+        if trailing:
+            labels = [x[:-trailing].rstrip(".") if "." in x else x for x in labels]
+    offset = py[-1].strftime(OFFSET_FORMATS[level]) if show_offset else ""
+    return labels, offset
+
+
+#####################################################################
 # BusdayMap
 #####################################################################
 
@@ -614,6 +751,14 @@ class BusdayMap:
             return d
         u = self._busday(d)
         in_gap, nxt = self._in_data_gap(u)
+        if day_level:
+            # A day tick earlier on the day of the first data point: the day
+            # starts there.
+            k = self._knots
+            first_day = k.x[0].astype("datetime64[D]")
+            early = (d < k.x[0]) & (d.astype("datetime64[D]") == first_day)
+            in_gap = in_gap | early
+            nxt = np.where(early, 0, nxt)
         if not np.any(in_gap):
             return d
         if not day_level:
@@ -637,6 +782,121 @@ class BusdayMap:
             d, self._bushours, self._busday_kwargs, keep_midnight=day_level
         )
         return self.snap_to_data(d[mask], day_level=day_level)
+
+    def _counts(self, lo: np.datetime64, hi: np.datetime64) -> list[float]:
+        """Return the view span in years, months, business days and hours.
+
+        Then minutes and seconds; hours and finer in business time.
+        """
+        months = (hi.astype("datetime64[M]") - lo.astype("datetime64[M]")).astype(int)
+        lo_d, hi_d = lo.astype("datetime64[D]"), hi.astype("datetime64[D]")
+        days = float(np.busday_count(lo_d, hi_d, **self._busday_kwargs))
+        hours = float(np.diff(self.to_busday(np.array([lo, hi])))[0]) * 24
+        return [months // 12, float(months), days, hours, hours * 60, hours * 3600]
+
+    def _candidates(
+        self, lo: np.datetime64, hi: np.datetime64, freq: int, interval: int
+    ) -> NDArray[np.datetime64]:
+        one = np.timedelta64(1, "D")
+        if freq in (YEARLY, MONTHLY):
+            unit = "Y" if freq == YEARLY else "M"
+            first = lo.astype(f"datetime64[{unit}]")
+            starts = np.arange(
+                first,
+                hi.astype(f"datetime64[{unit}]") + np.timedelta64(1, unit),
+                dtype=f"datetime64[{unit}]",
+            )
+            index = starts.astype(np.int64) + (1970 if unit == "Y" else 0)
+            starts = starts[index % interval == 0].astype("datetime64[D]")
+            # A year or month that starts on an off-day: its first business day.
+            starts = np.busday_offset(starts, 0, roll="forward", **self._busday_kwargs)
+            return starts.astype("datetime64[us]")
+        if freq == DAILY:
+            days = np.arange(
+                lo.astype("datetime64[D]"), hi.astype("datetime64[D]") + one
+            )
+            days = days[np.is_busday(days, **self._busday_kwargs)]
+            index = np.busday_count(_ANCHOR, days, **self._busday_kwargs)
+            return days[index % interval == 0].astype("datetime64[us]")
+        unit = _UNIT[freq]
+        start = lo.astype(f"datetime64[{unit}]")
+        # Multiples of the interval since midnight (hours 0, 6, 12, 18).
+        since = int((start - start.astype("datetime64[D]")).astype(np.int64))
+        span = int((hi.astype(f"datetime64[{unit}]") - start).astype(np.int64))
+        steps = np.arange(-(since % interval), span + interval, interval)
+        return (start + steps.astype(f"timedelta64[{unit}]")).astype("datetime64[us]")
+
+    def ticks(
+        self,
+        start: ArrayLike,
+        end: ArrayLike,
+        *,
+        freq: str | None = None,
+        fmt: str | None = None,
+        minticks: int = 5,
+        maxticks: int | None = None,
+    ) -> Ticks:
+        """Return ticks between *start* and *end*: dates, positions, labels.
+
+        The neutral counterpart of Matplotlib's ``AutoDateLocator`` and
+        ``ConciseDateFormatter``, measured in business time: days count
+        business days, hours count business hours. Ticks fall on business
+        time only (and, in data mode, outside data gaps).
+
+        Parameters
+        ----------
+        start, end : datetime-like
+            The view.
+        freq : str or None, optional
+            Tick frequency, for example ``"2h"``, ``"30min"``, ``"D"``
+            (business days), ``"W"`` (5 business days), ``"MS"`` (month
+            start), ``"QS"`` or ``"YS"``. ``None``: chosen from the span, as
+            ``AutoDateLocator`` does.
+        fmt : str or None, optional
+            strftime format for every label. ``None``: concise labels, as
+            ``ConciseDateFormatter`` makes them.
+        minticks : int, optional
+            Fewest ticks for the automatic frequency.
+        maxticks : int or None, optional
+            Most ticks for the automatic interval. ``None``: Matplotlib's
+            defaults per frequency (11 or 12).
+        """
+        lo = cast("np.datetime64", to_datetime64(start)[()])
+        hi = cast("np.datetime64", to_datetime64(end)[()])
+        if hi < lo:
+            lo, hi = hi, lo
+        if freq is not None:
+            unit, interval = parse_freq(freq)
+        else:
+            unit, interval = SECONDLY, 1
+            for unit, num in enumerate(self._counts(lo, hi)):
+                if num < minticks:
+                    continue
+                most = _MAXTICKS[unit] if maxticks is None else maxticks
+                for interval in _INTERVALS[unit]:
+                    if num <= interval * (most - 1):
+                        break
+                break
+        candidates = self._candidates(lo, hi, unit, interval)
+        dates = self.filter_ticks(candidates, day_level=unit <= DAILY)
+        days = np.array([], dtype="datetime64[us]")
+        if unit > DAILY:
+            # A tick at each business-day start (00:00, drawn at the session
+            # open) carries the day label, as midnight does on a plain axis.
+            days = self._candidates(lo, hi, DAILY, 1)
+            days = self.filter_ticks(days, day_level=True)
+            dates = _first_per_position(self, np.concatenate((days, dates)))
+        # The view by axis position: 00:00 sits on the session open.
+        pos = self.to_busday(dates)
+        pos_lo, pos_hi = self.to_busday(np.array([lo, hi]))
+        eps = 1e-9
+        dates = dates[(pos >= pos_lo - eps) & (pos <= pos_hi + eps)]
+        labels, offset = format_ticks(
+            dates, fmt, level=unit, starts=np.isin(dates, days)
+        )
+        return Ticks(
+            dates=dates, positions=self.to_busday(dates), labels=labels, offset=offset
+        )
 
     def gaps(self, start: ArrayLike, end: ArrayLike) -> NDArray[np.datetime64]:
         """Return where the axis collapses time between *start* and *end*.
@@ -688,3 +948,12 @@ class BusdayMap:
                 if lo <= close <= hi:
                     closes.append(close)
         return np.unique(np.array(closes, dtype="datetime64[us]"))
+
+
+def _first_per_position(
+    bmap: BusdayMap, dates: NDArray[np.datetime64]
+) -> NDArray[np.datetime64]:
+    """Keep one date per axis position: the first given; sorted by date."""
+    pos = bmap.to_busday(dates)
+    _, first = np.unique(np.round(pos, 12), return_index=True)
+    return np.sort(dates[first])

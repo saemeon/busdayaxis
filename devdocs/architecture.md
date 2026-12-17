@@ -1,8 +1,8 @@
 # Architecture
 
 - `src/busdayaxis/_dates.py`: vectorized date number ↔ naive `datetime64[us]` conversion.
-- `src/busdayaxis/_core.py`: the neutral core, numpy only (tested): `BusdayMap` (business time both ways, data knots, tick filter, gap positions), the `bushours`/`holidays` normalization and the weighted calendar. Adapters for plotting libraries sit on top.
+- `src/busdayaxis/_core.py`: the neutral core, numpy only (tested): `BusdayMap` (business time both ways, data knots, tick filter, gap positions, `ticks`) and `format_ticks` (concise labels), the `bushours`/`holidays` normalization and the weighted calendar. Adapters for plotting libraries sit on top.
 - `src/busdayaxis/_scale.py`: `BusdayScale`, the Matplotlib adapter: holds a `BusdayMap`; its transforms call it.
 - `src/busdayaxis/_data.py`: data mode, Matplotlib side: the artist snapshot for `data="auto"` and the gap-mark flag.
-- `src/busdayaxis/_locator.py`: `BusdayLocator` (filters a base locator's ticks), the wrapper locators, and `MidBusdayLocator`.
+- `src/busdayaxis/_locator.py`: `BusdayLocator` (filters a base locator's ticks), the wrapper locators, and `MidBusdayLocator`. Also the opt-in pair `BusdayMapLocator` and `BusdayMapFormatter`, thin wrappers around `BusdayMap.ticks` and `format_ticks`.
 - `src/busdayaxis/_utils.py`: `mark_gaps` and `holidays_from_exchange`.
