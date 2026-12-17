@@ -21,6 +21,7 @@ done when: each subtask is reproduced and fixed with a regression test, or close
 - [ ] Input handling: `"24:00"` rejected with a misleading message; non-dict `Mapping`s rejected (checked); `np.int64` hours and keys rejected; duplicate weekday keys (`{"Mon": .., 0: ..}`) silently keep the last one
 - [ ] `holidays_from_exchange` (unverified): assumes Mon–Fri (`pd.bdate_range`), so Sun–Thu exchanges get every Friday as a holiday
 - [ ] Settings overwritten (unverified): `set_xscale("busday")` replaces a formatter or non-busday locator set earlier (e.g. `ConciseDateFormatter`)
+- [ ] `BusdayLocator.set_tzinfo(tz)` (found 2026-12-17, unverified): the docstring says `tz=` has no effect, but `set_tzinfo` still passes a later time zone to the base locator
 - [ ] Closing tick (unverified): session ends are excluded by `frac < e`, so there is never a tick at the close
 
 #### Design cleanup
