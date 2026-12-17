@@ -45,6 +45,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "dygraphs" },
     { name = "exchange-calendars" },
     { name = "mike" },
     { name = "mkdocs" },
@@ -62,6 +63,7 @@ dev = [
     { name = "ty" },
 ]
 doc = [
+    { name = "dygraphs" },
     { name = "mike" },
     { name = "mkdocs" },
     { name = "mkdocs-gallery" },
@@ -71,6 +73,7 @@ doc = [
     { name = "plotly" },
 ]
 test = [
+    { name = "dygraphs" },
     { name = "exchange-calendars" },
     { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "pandas", version = "3.0.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -88,6 +91,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "dygraphs", specifier = ">=0.0.14" },
     { name = "exchange-calendars", specifier = ">=4.5.6" },
     { name = "mike" },
     { name = "mkdocs" },
@@ -104,6 +108,7 @@ dev = [
     { name = "ty" },
 ]
 doc = [
+    { name = "dygraphs", specifier = ">=0.0.14" },
     { name = "mike" },
     { name = "mkdocs" },
     { name = "mkdocs-gallery" },
@@ -113,6 +118,7 @@ doc = [
     { name = "plotly", specifier = ">=7.2.0" },
 ]
 test = [
+    { name = "dygraphs", specifier = ">=0.0.14" },
     { name = "exchange-calendars", specifier = ">=4.5.6" },
     { name = "pandas" },
     { name = "pandas-market-calendars", specifier = ">=5.2.4" },
@@ -525,6 +531,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/a9/95/a3dbbb5028f35eafb79008e7522a75244477d2838f38cbb722248dabc2a8/cycler-0.12.1.tar.gz", hash = "sha256:88bb128f02ba341da8ef447245a9e138fae777f6a23943da4540077d3601eb1c", size = 7615, upload-time = "2023-10-07T05:32:18.335Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e7/05/c19819d5e3d95294a6f5947fb9b9629efb316b96de511b418c53d245aae6/cycler-0.12.1-py3-none-any.whl", hash = "sha256:85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30", size = 8321, upload-time = "2023-10-07T05:32:16.783Z" },
+]
+
+[[package]]
+name = "dygraphs"
+version = "0.0.14"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e9/e9/115918142b49d395260234c354d801c803fc84e4a1d1d46261e415a35480/dygraphs-0.0.14.tar.gz", hash = "sha256:a5884e78a65575de7192614535bb7582d16b76c1c0e3e85761825fcdac3546e7", size = 439896, upload-time = "2026-05-07T16:43:06.52Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4d/69/331fa59f89652016df3d33fb0f4e35b1bd55b2b42b4ac34f5e47fbbf3dd3/dygraphs-0.0.14-py3-none-any.whl", hash = "sha256:84dfde6a65d9168c23b7141a7f4eb58a58751eb5dfeb19db2671fdccfe8aca54", size = 179625, upload-time = "2026-05-07T16:43:04.965Z" },
 ]
 
 [[package]]

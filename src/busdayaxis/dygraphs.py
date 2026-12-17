@@ -1,0 +1,136 @@
+# Copyright (c) Simon Niederberger.
+# Distributed under the terms of the MIT License.
+
+"""dygraphs adapter: a busday x axis from a `busdayaxis.BusdayMap`.
+
+Plot ``BusdayMap.to_busday(dates)`` as numeric x values and pass ``axis(...)``
+to ``Dygraph.axis("x", ...)``: a JavaScript ticker with the busdayaxis ticks,
+which follows zoom, and a legend that shows the real date. Needs no dygraphs
+import: the result is a dict of keyword arguments with JavaScript strings.
+"""
+
+from __future__ import annotations
+
+import json
+from typing import TYPE_CHECKING
+
+from busdayaxis._core import BusdayMap, to_datetime64
+
+if TYPE_CHECKING:
+    from numpy.typing import ArrayLike
+
+__all__ = ["axis"]
+
+# Tick frequencies to choose from when the view changes, coarse to fine.
+ZOOM_FREQS = ("YS", "QS", "MS", "W", "D", "4h", "2h", "h", "30min", "15min", "5min")
+
+# Walk the levels from coarse to fine; keep the finest one whose ticks in the
+# view fit the axis width (pixels / pixelsPerLabel), else the coarsest.
+_TICKER = """function(min, max, pixels, opts) {
+  var levels = %s;
+  var most = Math.max(1, Math.floor(pixels / opts('pixelsPerLabel')));
+  var best = null;
+  for (var i = 0; i < levels.length; i++) {
+    var v = levels[i][0], l = levels[i][1], ticks = [];
+    for (var j = 0; j < v.length; j++) {
+      if (v[j] >= min && v[j] <= max) ticks.push({v: v[j], label: l[j]});
+    }
+    if (best !== null && ticks.length > most) break;
+    best = ticks;
+  }
+  return best;
+}"""
+
+# The label of the data point at x: by row if dygraphs gives it, else the
+# nearest position (binary search; positions are sorted).
+_VALUE_FORMATTER = """function(x, opts, series, g, row) {
+  var v = %s, l = %s;
+  if (row !== undefined && v[row] === x) return l[row];
+  var lo = 0, hi = v.length - 1;
+  while (hi - lo > 1) {
+    var m = (lo + hi) >> 1;
+    if (v[m] <= x) lo = m; else hi = m;
+  }
+  return Math.abs(v[hi] - x) < Math.abs(v[lo] - x) ? l[hi] : l[lo];
+}"""
+
+
+def axis(
+    busday_map: BusdayMap,
+    dates: ArrayLike,
+    *,
+    freq: str | None = None,
+    fmt: str | None = None,
+    value_fmt: str = "%Y-%m-%d %H:%M",
+    zoom: bool = True,
+    max_ticks: int = 1000,
+) -> dict:
+    """Return keyword arguments for ``Dygraph.axis("x", ...)``.
+
+    ``chart.axis("x", **axis(busday_map, dates))``, for a chart whose x
+    values are ``busday_map.to_busday(dates)``. The result has a ``ticker``
+    with the ticks of `BusdayMap.ticks`, a ``value_formatter`` that shows
+    the real date in the legend, and, if the tick labels leave out a part
+    of the date, a ``label`` with the offset text.
+
+    Parameters
+    ----------
+    busday_map : BusdayMap
+        The schedule.
+    dates : array_like of datetime-like
+        The x values of the data, sorted. The ticks cover their range; the
+        legend shows them.
+    freq : str or None, optional
+        Tick frequency, as for `BusdayMap.ticks`. If given, the ticks do not
+        change with zoom.
+    fmt : str or None, optional
+        strftime format for every tick label. ``None``: concise labels.
+    value_fmt : str, optional
+        strftime format for the date in the legend.
+    zoom : bool, optional
+        If True and *freq* is None, the ticker chooses ticks for the visible
+        range: from ticks precomputed at the frequencies in `ZOOM_FREQS`,
+        the finest that fits the axis width. If False, the ticks of the full
+        range only.
+    max_ticks : int, optional
+        Most ticks per zoom level; a finer level is left out. Bounds the size
+        of the page for long data.
+
+    Examples
+    --------
+    ```python
+    from dygraphs import Dygraph
+
+    import busdayaxis
+    from busdayaxis import dygraphs as bdygraphs
+
+    bmap = busdayaxis.BusdayMap(bushours=(9, 17))
+    chart = Dygraph({"x": bmap.to_busday(dates).tolist(), "price": prices})
+    chart.axis("x", **bdygraphs.axis(bmap, dates))
+    ```
+    """
+    d = to_datetime64(dates).ravel()
+    if len(d) == 0:
+        raise ValueError("dates must not be empty")
+    lo, hi = d.min(), d.max()
+    view = busday_map.ticks(lo, hi, freq=freq, fmt=fmt)
+    levels = [[view.positions.tolist(), view.labels]]
+    if zoom and freq is None:
+        levels = []
+        for f in ZOOM_FREQS:
+            ticks = busday_map.ticks(lo, hi, freq=f, fmt=fmt)
+            if 0 < len(ticks.labels) <= max_ticks:
+                levels.append([ticks.positions.tolist(), ticks.labels])
+        if not levels:
+            levels = [[view.positions.tolist(), view.labels]]
+
+    positions = busday_map.to_busday(d).tolist()
+    labels = [t.strftime(value_fmt) for t in d.astype("datetime64[us]").astype(object)]
+    settings: dict = {
+        "ticker": _TICKER % json.dumps(levels),
+        "value_formatter": _VALUE_FORMATTER
+        % (json.dumps(positions), json.dumps(labels)),
+    }
+    if view.offset:
+        settings["label"] = view.offset
+    return settings
