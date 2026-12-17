@@ -1,21 +1,21 @@
-"""# pandas .plot
+"""# pandas .plot: nights in an intraday chart
 
-``Series.plot`` and ``DataFrame.plot`` draw on Matplotlib axes. If the index
-has a regular frequency (``index.freq`` is set, for example from
-``pd.date_range(..., freq="h")``), pandas plots periods instead of dates.
-Pass ``x_compat=True``: then pandas plots dates and the busday scale applies.
-An index without a frequency needs no flag.
+The problem: an hourly price that moves only from 09:00 to 17:00 on weekdays.
+On a date axis, nights and the weekend take most of the width and show as
+flat plateaus (top, shaded); the trading hours are squeezed.
 
-The price moves only from 09:00 to 17:00 on weekdays. On the plain axis (top)
-nights and the weekend are flat stretches (shaded); the busday scale (bottom)
-leaves them out.
-
-Core code:
+The fix: set the busday scale with the business hours (bottom). Each trading
+hour gets the same width.
 
 ```python
 series.plot(ax=ax, x_compat=True)
 ax.set_xscale("busday", bushours=(9, 17))
 ```
+
+If the index has a regular frequency (``index.freq`` is set, for example from
+``pd.date_range(..., freq="h")``), pandas plots periods instead of dates; pass
+``x_compat=True`` so it plots dates. An index without a frequency needs no
+flag.
 """
 
 # %%
@@ -49,10 +49,10 @@ series.plot(ax=ax1, x_compat=True)
 shade_off_time(ax1)
 ax1.xaxis.set_major_locator(mdates.DayLocator())
 ax1.xaxis.set_major_formatter(mdates.DateFormatter("%a %d"))
-ax1.set_title("series.plot(x_compat=True), plain date axis")
+ax1.set_title("Problem: nights and the weekend (shaded) as plateaus")
 
 series.plot(ax=ax2, x_compat=True)
 ax2.set_xscale("busday", bushours=(OPEN, CLOSE))
 busdayaxis.mark_gaps(ax2)
-ax2.set_title(f'then ax.set_xscale("busday", bushours=({OPEN}, {CLOSE}))')
+ax2.set_title(f'Fix: ax.set_xscale("busday", bushours=({OPEN}, {CLOSE}))')
 _ = fig.tight_layout()

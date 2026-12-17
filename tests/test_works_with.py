@@ -172,6 +172,43 @@ def test_mplfinance_external_axes_show_nontrading():
     assert lo < mdates.date2num(TARGETS[0]) and mdates.date2num(TARGETS[-1]) < hi
 
 
+def test_mplfinance_data_mode_leaves_out_gaps_in_the_data():
+    mpf = pytest.importorskip("mplfinance")
+    # Hourly candles, business hours only, with a halt (Fri 11:00 .. 14:00
+    # missing). With data="auto", every gap keeps one typical step, so all
+    # 14 candles are evenly spaced: Fri 09, 10, 14, 15, 16, Mon 09 .. 17.
+    times = FRI[[0, 1, 5, 6, 7]].append(MON)
+    close = 100 + np.arange(len(times), dtype=float)
+    frame = pd.DataFrame(
+        {"Open": close, "High": close + 1, "Low": close - 1, "Close": close + 0.5},
+        index=times,
+    )
+    fig = mpl.figure.Figure()
+    ax = fig.add_subplot()
+    # Data mode reads every vertex of the candle bodies; narrow candles keep
+    # those close to the candle times.
+    mpf.plot(
+        frame,
+        type="candle",
+        ax=ax,
+        show_nontrading=True,
+        update_width_config={"candle_width": 0.6 / 24},
+    )
+    ax.set_xscale("busday", data="auto")
+    fig.canvas.draw()
+    bodies = next(c for c in ax.collections if type(c).__name__ == "PolyCollection")
+    centres = np.array(
+        [
+            (p.vertices[:, 0].min() + p.vertices[:, 0].max()) / 2
+            for p in bodies.get_paths()
+        ]
+    )
+    screen_x = bodies.get_transform().transform(np.c_[centres, centres * 0])[:, 0]
+    steps = np.diff(screen_x)
+    assert len(steps) == 13
+    np.testing.assert_allclose(steps, steps[0], atol=1e-6)
+
+
 # ── Prophet ──────────────────────────────────────────────────────────────────
 
 

@@ -4,11 +4,11 @@ These libraries draw on Matplotlib axes, so the busday scale applies without an 
 
 ## seaborn
 
-Works.
+Works. Problem shown: weekends in a daily price chart, drawn as straight lines.
 
 ```python
-sns.lineplot(data=df, x="time", y="price", hue="stock", ax=ax)
-ax.set_xscale("busday", bushours=(9, 17))
+sns.lineplot(data=df, x="date", y="close", hue="stock", ax=ax)
+ax.set_xscale("busday")
 ```
 
 If you set the scale first, seaborn computes in axis coordinates and maps the values back. A point at a closed boundary then returns as the next opening time (Fri 17:00 as Mon 09:00). The point is drawn at the same position.
@@ -17,7 +17,7 @@ Example: [seaborn](../generated/gallery/other_libraries/plot_seaborn.md).
 
 ## pandas `.plot`
 
-Needs a flag when the index has a regular frequency (`index.freq` is set, for example from `pd.date_range(..., freq="h")`). Then pandas plots periods, not dates. Pass `x_compat=True`. An index without a frequency needs no flag.
+Needs a flag when the index has a regular frequency (`index.freq` is set, for example from `pd.date_range(..., freq="h")`). Then pandas plots periods, not dates. Pass `x_compat=True`. An index without a frequency needs no flag. Problem shown: nights and weekends in an intraday chart, drawn as plateaus.
 
 ```python
 series.plot(ax=ax, x_compat=True)
@@ -28,34 +28,42 @@ Example: [pandas](../generated/gallery/other_libraries/plot_pandas.md).
 
 ## mplfinance
 
-Needs a flag: `show_nontrading=True`. Without it, mplfinance plots row numbers, not dates. Pass your own axes (`ax=`, external axes) and set the scale after `mpf.plot`. If you set it before, Matplotlib gets the axis limits wrong, as for `Axes.vlines` (see the known limitations). mplfinance sizes the candles from calendar time; give their width in days.
+Needs a flag: `show_nontrading=True`. Without it, mplfinance plots row numbers, not dates. Pass your own axes (`ax=`, external axes) and set the scale after `mpf.plot`. If you set it before, Matplotlib gets the axis limits wrong, as for `Axes.vlines` (see the known limitations). Problem shown: gaps in the data itself (a trading halt, a day without data), left out with data mode.
 
 ```python
 mpf.plot(
     df,
     type="candle",
     ax=ax,
-    volume=ax_vol,
     show_nontrading=True,
-    update_width_config={"candle_width": 0.6 / 24, "volume_width": 0.6 / 24},
+    update_width_config={"candle_width": 0.6 / 24},  # in days
 )
-for a in (ax, ax_vol):
-    a.set_xscale("busday", bushours=(9, 17))
+ax.set_xscale("busday", data="auto")
 ```
+
+mplfinance sizes candles from calendar time; give them a narrow width. Data mode reads the corners of each candle, so wide candles hide the gaps.
 
 Example: [mplfinance](../generated/gallery/other_libraries/plot_mplfinance.md).
 
 ## Prophet
 
-Works. `model.plot` returns a Matplotlib figure. For the plotly figure of `plot_plotly`, use [`busdayaxis.plotly.rangebreaks`](plotly.md).
+Works. `model.plot` returns a Matplotlib figure, or draws on the axes you pass with `ax=`. For the plotly figure of `plot_plotly`, use [`busdayaxis.plotly.rangebreaks`](plotly.md). Problem shown: a forecast drawn across weekends.
 
 ```python
-fig = model.plot(forecast)
-fig.axes[0].set_xscale("busday", bushours=(9, 17))
+model.plot(forecast, ax=ax)
+ax.set_xscale("busday")
 
 fig = plot_plotly(model, forecast)
-busday_map = busdayaxis.BusdayMap(bushours=(9, 17))
-fig.update_xaxes(rangebreaks=bplotly.rangebreaks(busday_map, start, end))
+fig.update_xaxes(rangebreaks=bplotly.rangebreaks(busdayaxis.BusdayMap()))
 ```
 
 Example: [Prophet](../generated/gallery/other_libraries/plot_prophet.md).
+
+## Ticks over several weeks
+
+On daily data over several weeks, the default ticks of the busday scale can stop part of the way along the axis. The examples use the opt-in ticks:
+
+```python
+ax.xaxis.set_major_locator(busdayaxis.BusdayMapLocator())
+ax.xaxis.set_major_formatter(busdayaxis.BusdayMapFormatter())
+```
