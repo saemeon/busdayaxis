@@ -74,7 +74,7 @@ Example: [pandas](../generated/gallery/1_other_libraries/plot_pandas.md).
 
 ### mplfinance
 
-Needs a flag: `show_nontrading=True`. Without it, mplfinance plots row numbers, not dates. Pass your own axes (`ax=`, external axes) and set the scale after `mpf.plot`. If you set it before, Matplotlib gets the axis limits wrong, as for `Axes.vlines` (see the known limitations). Problem shown: gaps in the data itself (a trading halt, a day without data), left out with data mode.
+Needs a flag: `show_nontrading=True`. Without it, mplfinance plots row numbers, not dates. Pass your own axes (`ax=`, external axes) and set the scale after `mpf.plot`. If you set it before, Matplotlib gets the axis limits wrong, as for `Axes.vlines` (see [known limitations](../generated/gallery/plot_9d_known_limitations.md)). Problem shown: gaps in the data itself (a trading halt, a day without data), left out with data mode.
 
 ```python
 mpf.plot(
