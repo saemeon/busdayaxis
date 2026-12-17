@@ -17,7 +17,8 @@ plotly's own `rangebreaks` cut weekends, hours and listed dates out of a date ax
 
 ## Limits
 
-- plotly hides data points that fall inside a break, and leaves the line open there. Pass `connectgaps=True` to the trace to close it.
+- plotly hides data points that fall inside a break, and leaves the line open there. Pass `connectgaps=True` to the trace to close it. A point at the close stays visible: each break starts 1 ms after the close.
+- WebGL traces (`scattergl`) ignore rangebreaks. plotly express draws `px.line` and `px.scatter` with WebGL when the data has more than 1000 rows, and the chart is then empty. Pass `render_mode="svg"`, or use the numeric axis.
 - Ticks are fixed: they do not change when you zoom.
 - plotly.js before 4.3.1 hides the plot when rangebreaks overlap (plotly.js issue 7270). `rangebreaks` never writes overlapping breaks, so it needs `start` and `end` for any schedule other than "weekends only" or "nights only".
 

@@ -21,6 +21,12 @@ if TYPE_CHECKING:
 __all__ = ["rangebreaks", "tickvals"]
 
 
+# plotly hides [start, end) of a break, so a point stamped at the close would
+# be hidden: each break starts 1 ms after the close.
+_AFTER_CLOSE = np.timedelta64(1, "ms")
+_AFTER_CLOSE_H = 1 / 3_600_000
+
+
 def _date_strings(dates: NDArray[np.datetime64]) -> list[str]:
     """Return plotly date strings ("2025-01-06 09:00:00.000000")."""
     return [s.replace("T", " ") for s in np.datetime_as_string(dates, unit="us")]
@@ -53,7 +59,11 @@ def _pattern_breaks(busday_map: BusdayMap) -> list[dict] | None:
         ]
         if not (intervals[-1][1] == 24 and intervals[0][0] == 0):
             pairs.append((intervals[-1][1], intervals[0][0]))
-        return [{"pattern": "hour", "bounds": [e, s]} for e, s in pairs if e != s]
+        return [
+            {"pattern": "hour", "bounds": [e + _AFTER_CLOSE_H, s]}
+            for e, s in pairs
+            if e != s
+        ]
     if any(day != full_day for day in on):
         return None
     # Runs of off-days; plotly counts days from Sunday = 0, ours from Monday.
@@ -105,6 +115,14 @@ def rangebreaks(
         give (use ``tickvals(..., numeric=True)``), or if a range is needed
         and not given.
 
+    Notes
+    -----
+    Each break starts 1 ms after the close, so that a point stamped at the
+    close stays visible: plotly hides the start of a break, not its end.
+    WebGL traces (``scattergl``) ignore rangebreaks; plotly express uses
+    WebGL for ``px.line`` and ``px.scatter`` with more than 1000 rows unless
+    ``render_mode="svg"``.
+
     Examples
     --------
     ```python
@@ -127,6 +145,8 @@ def rangebreaks(
     if view is None:
         raise ValueError("This schedule needs explicit breaks. " + RANGE_ERROR)
     cuts = _cut_out(busday_map, *view)
+    cuts[:, 0] += _AFTER_CLOSE
+    cuts = cuts[cuts[:, 1] > cuts[:, 0]]
     return [{"bounds": _date_strings(c)} for c in cuts]
 
 

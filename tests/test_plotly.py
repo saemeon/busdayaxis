@@ -7,6 +7,9 @@ import pytest
 import busdayaxis
 from busdayaxis import plotly as bplotly
 
+# Breaks start 1 ms after the close (plotly hides [start, end)); in hours:
+MS_H = 1 / 3_600_000
+
 
 def _bounds(breaks):
     return [b["bounds"] for b in breaks]
@@ -28,13 +31,13 @@ def _bounds(breaks):
         # Every day 9-17: the night, wrapping midnight.
         (
             {"weekmask": "1111111", "bushours": (9, 17)},
-            [{"pattern": "hour", "bounds": [17.0, 9.0]}],
+            [{"pattern": "hour", "bounds": [17 + MS_H, 9.0]}],
         ),
         (
             {"weekmask": "1111111", "bushours": [(9, 12), (13.5, 17)]},
             [
-                {"pattern": "hour", "bounds": [12.0, 13.5]},
-                {"pattern": "hour", "bounds": [17.0, 9.0]},
+                {"pattern": "hour", "bounds": [12 + MS_H, 13.5]},
+                {"pattern": "hour", "bounds": [17 + MS_H, 9.0]},
             ],
         ),
     ],
@@ -53,9 +56,9 @@ def test_off_hours_and_weekend_give_disjoint_date_breaks():
     bmap = busdayaxis.BusdayMap(bushours=(9, 17))
     breaks = bplotly.rangebreaks(bmap, "2025-01-09 10:00", "2025-01-14 12:00")
     assert _bounds(breaks) == [
-        ["2025-01-09 17:00:00.000000", "2025-01-10 09:00:00.000000"],
-        ["2025-01-10 17:00:00.000000", "2025-01-13 09:00:00.000000"],
-        ["2025-01-13 17:00:00.000000", "2025-01-14 09:00:00.000000"],
+        ["2025-01-09 17:00:00.001000", "2025-01-10 09:00:00.000000"],
+        ["2025-01-10 17:00:00.001000", "2025-01-13 09:00:00.000000"],
+        ["2025-01-13 17:00:00.001000", "2025-01-14 09:00:00.000000"],
     ]
 
 
@@ -64,7 +67,7 @@ def test_holiday_joins_the_weekend():
     bmap = busdayaxis.BusdayMap(bushours=(9, 17), holidays=["2025-01-13"])
     breaks = bplotly.rangebreaks(bmap, "2025-01-10 10:00", "2025-01-14 12:00")
     assert _bounds(breaks) == [
-        ["2025-01-10 17:00:00.000000", "2025-01-14 09:00:00.000000"]
+        ["2025-01-10 17:00:00.001000", "2025-01-14 09:00:00.000000"]
     ]
 
 
@@ -72,7 +75,7 @@ def test_whole_day_holiday_without_hours():
     bmap = busdayaxis.BusdayMap(holidays=["2025-01-08"])
     breaks = bplotly.rangebreaks(bmap, "2025-01-06", "2025-01-10")
     assert _bounds(breaks) == [
-        ["2025-01-08 00:00:00.000000", "2025-01-09 00:00:00.000000"]
+        ["2025-01-08 00:00:00.001000", "2025-01-09 00:00:00.000000"]
     ]
 
 
@@ -88,7 +91,7 @@ def test_data_gap_keeps_one_typical_step():
     )
     breaks = bplotly.rangebreaks(busdayaxis.BusdayMap(data=stamps))
     assert _bounds(breaks) == [
-        ["2025-01-06 16:30:00.000000", "2025-01-08 08:30:00.000000"]
+        ["2025-01-06 16:30:00.001000", "2025-01-08 08:30:00.000000"]
     ]
 
 
@@ -101,8 +104,8 @@ def test_data_gap_keeps_one_typical_step():
     ],
 )
 def test_breaks_cut_out_exactly_the_collapsed_time(kwargs):
-    # A time is inside a break if and only if the map collapses it: its
-    # business time does not change just after it.
+    # A time is inside a break if and only if the map collapses it (its
+    # business time does not change just after it) and it is not the close.
     bmap = busdayaxis.BusdayMap(**kwargs)
     _assert_breaks_match_the_map(bmap)
 
@@ -128,8 +131,14 @@ def _assert_breaks_match_the_map(bmap):
     assert np.all(breaks[1:, 0] > breaks[:-1, 1])  # sorted and disjoint
     t = np.arange(lo, hi, np.timedelta64(10, "m")).astype("datetime64[us]")
     inside = np.any((t[:, None] >= breaks[:, 0]) & (t[:, None] < breaks[:, 1]), axis=1)
-    flat = bmap.to_busday(t + np.timedelta64(1, "m")) == bmap.to_busday(t)
-    np.testing.assert_array_equal(inside, flat)
+    pos = bmap.to_busday(t)
+    flat = np.isclose(
+        bmap.to_busday(t + np.timedelta64(1, "m")), pos, rtol=0, atol=1e-9
+    )
+    # The close itself (business time rose just before it) stays visible.
+    rose = pos - bmap.to_busday(t - np.timedelta64(1, "m")) > 1e-9
+    at_close = flat & rose
+    np.testing.assert_array_equal(inside, flat & ~at_close)
 
 
 def test_explicit_breaks_need_a_range():
@@ -204,3 +213,22 @@ def test_plotly_adapter_does_not_import_plotly():
 def test_rangebreaks_with_nothing_to_cut_is_empty():
     # Every day a business day, all day: no break, and no range needed.
     assert bplotly.rangebreaks(busdayaxis.BusdayMap(weekmask="1111111")) == []
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "args"),
+    [
+        ({"bushours": (9, 17)}, ("2025-01-06 12:00", "2025-01-09 12:00")),  # explicit
+        ({"bushours": (9, 17), "weekmask": "1111111"}, ()),  # hour pattern
+    ],
+)
+def test_point_at_the_close_is_not_in_a_break(kwargs, args):
+    # Bars are often stamped at the close. plotly hides [start, end) of a
+    # break, so a break that starts at 17:00 hides the 17:00 point.
+    breaks = bplotly.rangebreaks(busdayaxis.BusdayMap(**kwargs), *args)
+    for b in breaks:
+        start = b["bounds"][0]
+        if "pattern" in b:
+            assert start > 17  # hours
+        else:
+            assert np.datetime64(start) > np.datetime64(start[:10] + "T17:00")
