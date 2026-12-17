@@ -52,6 +52,9 @@ Owner 2026-12-17: "rangebreaks first, since this is kind of the way meant by plo
 - On a date axis a day tick (00:00) lies in cut-out time, where plotly hides ticks; `tickvals` puts it at `from_busday(position)`, the session open.
 - Facts from plotly's reference and set_convert.js: day of week counts from Sunday = 0, bounds `[a, b)`; hour bounds take floats and wrap midnight; bounds without pattern are dates.
 
+## [2026-12-17] decision | Intraday ticks give way to day-start ticks
+A day starts where the previous one closed, so a 16:00 tick lies one business hour before the next day's tick and their labels collide (seen in the plotly example). `BusdayMap.ticks` now drops an intraday tick at half a tick step or closer to a day-start tick (`_clear_day_starts`). The step is the median step between intraday ticks, so data mode with `spacing="equal"` works the same way.
+
 ## [2026-12-17] finding | Libraries on Matplotlib axes work with the scale as it is
 Checked with seaborn 0.13.2, pandas 3.0.1, mplfinance 0.12.10b0, Prophet 1.6.0, Matplotlib 3.10.8 (`tests/test_works_with.py`, examples in `examples/other_libraries/`, page `docs/libraries/matplotlib-based.md`). Each test draws Fri 10 and Mon 13 Jan 2025, 09:00 .. 17:00 hourly, with `bushours=(9, 17)`, and checks that screen x is affine in the hand-counted business hours (Fri 17:00 and Mon 09:00 at one position). No change to the core or the scale was needed.
 - seaborn: works, scale set before or after plotting. With the scale set first, seaborn computes in axis coordinates and maps back with the inverse transform, so a point at a collapsed boundary returns as the next session open (Fri 17:00 comes back as Mon 09:00, same screen position). Data values in the line change; the drawing does not.
