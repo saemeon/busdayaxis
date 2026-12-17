@@ -78,6 +78,8 @@ def _to_utc_naive(values):  # noqa: ANN001, ANN202
         return values.dt.tz_convert("UTC").dt.tz_localize(None)
     if hasattr(values, "tz_convert"):  # DatetimeIndex
         return values.tz_convert("UTC").tz_localize(None)
+    if not isinstance(values, (list, tuple, np.ndarray)):
+        return values  # a string or a datetime64 has no time zone to convert
     arr = np.asarray(values, dtype=object)
     return np.array([_to_utc_naive(v) for v in arr.ravel()], dtype=object).reshape(
         arr.shape

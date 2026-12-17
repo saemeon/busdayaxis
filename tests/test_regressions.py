@@ -243,3 +243,16 @@ def test_default_ticks_a_few_days_apart_still_skip_weekends():
     ticks = [mdates.num2date(t).strftime("%a %d") for t in ax.get_xticks()]
     plt.close(fig)
     assert ticks == ["Tue 07", "Thu 09", "Mon 13", "Wed 15", "Fri 17"]
+
+
+def test_to_datetime64_list_mixing_string_and_tz_aware_timestamp():
+    # A string next to a tz-aware Timestamp recursed without end.
+    from busdayaxis._core import to_datetime64
+
+    values = ["2025-01-02 10:00", pd.Timestamp("2025-01-03 10:00", tz="Europe/Zurich")]
+    with pytest.warns(UserWarning, match="UTC"):
+        out = to_datetime64(values)
+    expected = np.array(
+        ["2025-01-02T10:00", "2025-01-03T09:00"], dtype="datetime64[us]"
+    )
+    np.testing.assert_array_equal(out, expected)
