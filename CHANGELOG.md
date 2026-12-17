@@ -19,6 +19,11 @@
   and business hours, so ticks are evenly spaced. `BusdayMapLocator` and
   `BusdayMapFormatter` use it on a Matplotlib busday axis (opt-in; the
   defaults are unchanged).
+- `busdayaxis.plotly`: the same axis in plotly. `rangebreaks(map, start, end)`
+  cuts the collapsed time out of plotly's date axis; `tickvals(map, start,
+  end)` labels it with busdayaxis's ticks, also for a numeric axis of
+  `map.to_busday(dates)` (equal spacing, `scattergl`). plotly is not a
+  dependency.
 
 ## [0.3.1] — 2026-10-20
 

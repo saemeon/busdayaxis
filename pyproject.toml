@@ -32,6 +32,7 @@ test = [
     "exchange-calendars>=4.5.6",
     "pandas",
     "pandas-market-calendars>=5.2.4",
+    "plotly>=7.2.0",
     "pytest",
     "pytest-cov",
 ]
@@ -42,6 +43,7 @@ doc = [
     "mkdocstrings[python]",
     "mike",
     "pandas-market-calendars>=5.2.4",
+    "plotly>=7.2.0",
 ]
 dev = [
     "ruff",

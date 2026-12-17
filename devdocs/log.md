@@ -44,3 +44,10 @@ Different, for business time:
 - Intraday ticks get a day-start tick (00:00, drawn at the session open; in data mode moved to the first data point of the day), which carries the day label, as midnight does on a plain axis.
 - Labels: the first tick in a new month or day counts as its start (a business axis rarely has a tick on the 1st or at 00:00). The locator passes its level to the formatter, since rolled-forward year ticks would confuse the level detection.
 - No MICROSECONDLY level.
+
+## [2026-12-17] decision | plotly adapter: rangebreaks first, numeric axis too
+Owner 2026-12-17: "rangebreaks first, since this is kind of the way meant by plotly itself ... but yes numeric also." `busdayaxis.plotly` returns plain dicts and imports no plotly.
+- Patterns only when one kind of break covers the schedule (weekly off-days alone, or daily off-hours alone). Weekend and night patterns together overlap, and plotly.js before 4.3.1 then hides the plot (issue 7270, fixed by PR 8167 in 4.3.1; plotly 7.2.0 bundles plotly.js 4.1.1). Every other schedule gets explicit `bounds` of two dates per collapsed interval, merged so they never overlap; that needs a range (`start`, `end`; in data mode the data's).
+- Rangebreaks are proportional: `spacing="equal"` is refused there, and goes the numeric route.
+- On a date axis a day tick (00:00) lies in cut-out time, where plotly hides ticks; `tickvals` puts it at `from_busday(position)`, the session open.
+- Facts from plotly's reference and set_convert.js: day of week counts from Sunday = 0, bounds `[a, b)`; hour bounds take floats and wrap midnight; bounds without pattern are dates.
