@@ -66,3 +66,6 @@ Owner 2026-12-17: "rangebreaks first, since this is kind of the way meant by plo
 - The offset text of `BusdayMap.ticks` (for example "2025-Jan") has no place in a mizani transform; the example puts it in the axis name.
 - At the exact right view edge plotnine keeps a tick that Matplotlib leaves out (zoom 2025-01-09 09:00 to 01-10 17:00: plotnine ends with "Jan-13", Matplotlib with "16:00"). Otherwise the ticks match `BusdayMapLocator`/`BusdayMapFormatter`.
 - Only x: no `scale_y_busday`.
+
+## [2026-12-17] decision | Intraday ticks give way to day-start ticks
+A day starts where the previous one closed, so a 16:00 tick lies one business hour before the next day's tick and their labels collide (seen in the plotly example). `BusdayMap.ticks` now drops an intraday tick at half a tick step or closer to a day-start tick (`_clear_day_starts`). The step is the median step between intraday ticks, so data mode with `spacing="equal"` works the same way.
