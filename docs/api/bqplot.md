@@ -3,7 +3,7 @@
 `busdayaxis.bqplot` gives a busday x axis to [bqplot](https://github.com/bqplot/bqplot), the Jupyter widget plotting library. bqplot's `DateScale` has no breaks, so the route is a `LinearScale` of business-time positions. The module returns plain values for `bqplot.Axis` and does not import bqplot; install it yourself (`pip install bqplot`).
 
 - Plot `busday_map.to_busday(dates)` on a `LinearScale`.
-- `axis_ticks(busday_map, start, end)` gives `tick_values` (the tick positions), `tick_labels` (position to label) and `label` (the offset text: the year or date the tick labels leave out), for `bqplot.Axis(...)`. The ticks are fixed.
+- `axis(busday_map, start, end)` gives `tick_values` (the tick positions), `tick_labels` (position to label) and `label` (the offset text: the year or date the tick labels leave out), for `bqplot.Axis(...)`. The ticks are fixed.
 - `link_zoom(axis, busday_map, start, end)` sets these ticks and recomputes them whenever `axis.scale.min` or `axis.scale.max` changes, which bqplot's `PanZoom` does. This runs in Python, so it works only in a live kernel (Jupyter, Voilà).
 
 ```python
@@ -27,7 +27,7 @@ bq.Figure(
 )
 ```
 
-Without a kernel, use `bq.Axis(scale=x_scale, **bbqplot.axis_ticks(busday_map, dates[0], dates[-1]))`.
+Without a kernel, use `bq.Axis(scale=x_scale, **bbqplot.axis(busday_map, dates[0], dates[-1]))`.
 
 ## Examples
 
@@ -42,7 +42,7 @@ bqplot has no time scale that leaves time out ([bqplot issue 801](https://github
 - `link_zoom` is a Python callback. In a page saved as static HTML (`ipywidgets.embed`, the docs gallery) it does not run: the ticks stay as they were when the page was saved, and zooming in shows fewer of them.
 - In a live kernel each pan or zoom step makes a round trip to Python. With a slow kernel connection the ticks follow with a delay.
 - The tooltip and any `Axis.tick_format` show the business-time position, not the date. Pass the dates to a tooltip yourself, for example as a `names` field.
-- `tick_labels` maps tick positions to labels by the number as JavaScript writes it. `axis_ticks` writes the keys that way; a dictionary built by hand with keys such as `"14354.0"` matches no tick.
+- `tick_labels` maps tick positions to labels by the number as JavaScript writes it. `axis` writes the keys that way; a dictionary built by hand with keys such as `"14354.0"` matches no tick.
 
 ## API
 
@@ -50,5 +50,5 @@ bqplot has no time scale that leaves time out ([bqplot issue 801](https://github
     options:
       show_source: false
       members:
-        - axis_ticks
+        - axis
         - link_zoom

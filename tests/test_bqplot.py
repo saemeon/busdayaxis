@@ -1,4 +1,4 @@
-"""bqplot adapter: `busdayaxis.bqplot.axis_ticks` and `link_zoom`."""
+"""bqplot adapter: `busdayaxis.bqplot.axis` and `link_zoom`."""
 
 import numpy as np
 import pytest
@@ -15,7 +15,7 @@ HOURS = busdayaxis.BusdayMap(bushours=(9, 17))
 
 def test_day_ticks_are_consecutive_business_days():
     # Wed 8 .. Wed 15 Jan 2025: the weekend 11-12 is cut out.
-    settings = bbqplot.axis_ticks(DAYS, "2025-01-08", "2025-01-15", freq="D")
+    settings = bbqplot.axis(DAYS, "2025-01-08", "2025-01-15", freq="D")
     values = settings["tick_values"]
     np.testing.assert_allclose(np.diff(values), [1, 1, 1, 1, 1])
     assert list(settings["tick_labels"].values()) == [
@@ -31,7 +31,7 @@ def test_day_ticks_are_consecutive_business_days():
 
 def test_label_keys_are_written_as_javascript_writes_numbers():
     # Whole positions: JavaScript writes 14354, Python 14354.0.
-    settings = bbqplot.axis_ticks(DAYS, "2025-01-08", "2025-01-10", freq="D")
+    settings = bbqplot.axis(DAYS, "2025-01-08", "2025-01-10", freq="D")
     keys = list(settings["tick_labels"])
     assert keys == [str(int(v)) for v in settings["tick_values"]]
     assert all("." not in k for k in keys)
@@ -46,9 +46,7 @@ def test_js_key():
 
 def test_hour_ticks_sit_one_24th_apart():
     # Thursday 9 Jan, 09:00 .. 12:00, every hour: 09 (day start), 10, 11, 12.
-    settings = bbqplot.axis_ticks(
-        HOURS, "2025-01-09 09:00", "2025-01-09 12:00", freq="h"
-    )
+    settings = bbqplot.axis(HOURS, "2025-01-09 09:00", "2025-01-09 12:00", freq="h")
     np.testing.assert_allclose(np.diff(settings["tick_values"]), [1 / 24] * 3)
     assert list(settings["tick_labels"].values()) == [
         "Jan-09",

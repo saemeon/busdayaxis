@@ -114,7 +114,7 @@ See [Bokeh and hvPlot](api/bokeh.md) for the routes and an example.
 
 See [bqplot](api/bqplot.md) for the route and examples.
 
-- `busdayaxis.bqplot.axis_ticks`: `tick_values`, `tick_labels` and `label` for a `bqplot.Axis` on a `LinearScale` of x values from `BusdayMap.to_busday`
+- `busdayaxis.bqplot.axis`: `tick_values`, `tick_labels` and `label` for a `bqplot.Axis` on a `LinearScale` of x values from `BusdayMap.to_busday`
 - `busdayaxis.bqplot.link_zoom`: sets these ticks and recomputes them when the scale's range changes (pan and zoom); a Python callback, so in a live kernel only
 
 ### dygraphs

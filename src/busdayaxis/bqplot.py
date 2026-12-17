@@ -4,7 +4,7 @@
 """bqplot adapter: a busday axis from a `busdayaxis.BusdayMap`.
 
 Plot ``BusdayMap.to_busday(dates)`` on a ``bqplot.LinearScale`` and label the
-axis with the ticks of `BusdayMap.ticks`. ``axis_ticks`` gives fixed ticks as
+axis with the ticks of `BusdayMap.ticks`. ``axis`` gives fixed ticks as
 plain values; ``link_zoom`` recomputes them when the scale's range changes
 (pan and zoom), in a live kernel only. Imports no bqplot.
 """
@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
     from numpy.typing import ArrayLike
 
-__all__ = ["axis_ticks", "link_zoom"]
+__all__ = ["axis", "link_zoom"]
 
 
 def _js_key(value: float) -> str:
@@ -36,7 +36,7 @@ def _js_key(value: float) -> str:
     return repr(value)
 
 
-def axis_ticks(
+def axis(
     busday_map: BusdayMap,
     start: ArrayLike,
     end: ArrayLike,
@@ -47,7 +47,7 @@ def axis_ticks(
     """Return ``bqplot.Axis`` settings for the ticks of `BusdayMap.ticks`.
 
     For x values from ``busday_map.to_busday(dates)`` on a ``LinearScale``:
-    ``bqplot.Axis(scale=x_scale, **axis_ticks(...))``. The result has
+    ``bqplot.Axis(scale=x_scale, **axis(...))``. The result has
     ``tick_values`` (the tick positions), ``tick_labels`` (a dictionary from
     position to label) and ``label`` (the offset text: the year or date the
     labels leave out). The ticks are fixed: they do not change when the user
@@ -74,7 +74,7 @@ def axis_ticks(
     x_scale = bq.LinearScale()
     line = bq.Lines(x=bmap.to_busday(dates), y=prices,
                     scales={"x": x_scale, "y": bq.LinearScale()})
-    x_axis = bq.Axis(scale=x_scale, **bbqplot.axis_ticks(bmap, dates[0], dates[-1]))
+    x_axis = bq.Axis(scale=x_scale, **bbqplot.axis(bmap, dates[0], dates[-1]))
     ```
     """
     ticks = busday_map.ticks(start, end, freq=freq, fmt=fmt)
@@ -102,11 +102,11 @@ def link_zoom(
     """Set the ticks of *axis* and recompute them when its scale's range changes.
 
     Observes ``axis.scale.min`` and ``axis.scale.max``, which bqplot's
-    ``PanZoom`` interaction sets, and sets `axis_ticks` for the range in
-    view. A bound that is None (the scale fits the data) counts as *start*
-    or *end*. This runs in Python: it works in a live kernel (Jupyter,
-    Voilà), not in a page saved as static HTML, where the ticks stay as
-    they were when the page was saved.
+    ``PanZoom`` interaction sets, and sets the settings of the function
+    `axis` for the range in view. A bound that is None (the scale fits the
+    data) counts as *start* or *end*. This runs in Python: it works in a
+    live kernel (Jupyter, Voilà), not in a page saved as static HTML, where
+    the ticks stay as they were when the page was saved.
 
     Parameters
     ----------
@@ -142,7 +142,7 @@ def link_zoom(
         lo = full[0] if scale.min is None else scale.min
         hi = full[1] if scale.max is None else scale.max
         view = busday_map.from_busday(np.array([lo, hi], dtype=float))
-        settings = axis_ticks(busday_map, view[0], view[1], freq=freq, fmt=fmt)
+        settings = _axis_settings(busday_map, view[0], view[1], freq=freq, fmt=fmt)
         with axis.hold_sync():
             for name, value in settings.items():
                 setattr(axis, name, value)
@@ -154,3 +154,7 @@ def link_zoom(
         scale.unobserve(update, names=["min", "max"])
 
     return unlink
+
+
+# link_zoom's parameter *axis* shadows the function `axis`.
+_axis_settings = axis
