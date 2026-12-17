@@ -14,7 +14,13 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
-from busdayaxis._core import BusdayMap, to_datetime64
+from busdayaxis._core import (
+    HOURLY,
+    BusdayMap,
+    format_ticks,
+    parse_freq,
+    to_datetime64,
+)
 
 if TYPE_CHECKING:
     from numpy.typing import ArrayLike
@@ -119,8 +125,15 @@ def axis(
         levels = []
         for f in ZOOM_FREQS:
             ticks = busday_map.ticks(lo, hi, freq=f, fmt=fmt)
-            if 0 < len(ticks.labels) <= max_ticks:
-                levels.append([ticks.positions.tolist(), ticks.labels])
+            if not 0 < len(ticks.labels) <= max_ticks:
+                continue
+            labels = ticks.labels
+            if fmt is None and parse_freq(f)[0] > HOURLY:
+                # Minute levels span several days here, not one as in a view
+                # the core would label them for: label day starts with the
+                # day, not "00:00".
+                labels = format_ticks(ticks.dates, level=HOURLY)[0]
+            levels.append([ticks.positions.tolist(), labels])
         if not levels:
             levels = [[view.positions.tolist(), view.labels]]
 

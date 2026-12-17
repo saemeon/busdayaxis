@@ -82,6 +82,16 @@ def test_zoom_ticker_picks_the_finest_level_that_fits():
 
 
 @needs_node
+def test_zoom_ticker_labels_the_day_start_at_minute_levels():
+    js = bdygraphs.axis(BMAP, DATES)["ticker"]
+    # Thursday 09:00-10:15, at most 5 ticks: 15 minutes gives 6, 30 minutes
+    # 3. The day start (drawn at 09:00) shows the day, not "00:00".
+    lo, hi = _pos("2025-01-09 09:00", "2025-01-09 10:15")
+    ticks = _call(js, lo, hi, 300, None)
+    assert [t["label"] for t in ticks] == ["Jan-09", "09:30", "10:00"]
+
+
+@needs_node
 def test_zoom_ticker_falls_back_to_the_coarsest_level():
     js = bdygraphs.axis(BMAP, DATES)["ticker"]
     lo, hi = _pos("2025-01-08 09:00", "2025-01-14 17:00")
