@@ -1,4 +1,5 @@
-"""Libraries that draw on Matplotlib axes: seaborn, pandas, mplfinance, Prophet.
+"""Libraries that draw on Matplotlib axes: seaborn, seaborn.objects, pandas,
+mplfinance, Prophet.
 
 Each test draws on a busday axis with ``bushours=(9, 17)`` and checks where
 the hourly points of Fri 10 and Mon 13 Jan 2025 land on the screen. By hand:
@@ -94,6 +95,30 @@ def test_seaborn_scatterplot():
     points = ax.collections[0]
     offsets = points.get_offsets()
     _assert_business_hours(_screen_x(points.get_offset_transform(), offsets[:, 0]))
+
+
+# ── seaborn.objects ──────────────────────────────────────────────────────────
+
+
+def test_seaborn_objects_scale_after_plot():
+    so = pytest.importorskip("seaborn.objects")
+    fig = mpl.figure.Figure()
+    so.Plot(_hourly_business_frame(), x="t", y="y").add(so.Line()).on(fig).plot()
+    ax = fig.axes[0]
+    ax.set_xscale("busday", bushours=BUSHOURS)
+    fig.canvas.draw()
+    _assert_business_hours(_line_screen_x(ax.get_lines()[0]))
+
+
+def test_seaborn_objects_replaces_a_scale_set_before():
+    # Guards the advice to set the scale after .plot(): Plot.on(ax) sets
+    # its own x scale on the axes and drops a busday scale set before.
+    so = pytest.importorskip("seaborn.objects")
+    fig = mpl.figure.Figure()
+    ax = fig.add_subplot()
+    ax.set_xscale("busday", bushours=BUSHOURS)
+    so.Plot(_hourly_business_frame(), x="t", y="y").add(so.Line()).on(ax).plot()
+    assert ax.get_xscale() != "busday"
 
 
 # ── pandas .plot ─────────────────────────────────────────────────────────────
