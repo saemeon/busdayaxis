@@ -3,7 +3,9 @@ Matplotlib scale that compresses non-business days and off-hours, with business-
 
 ## In progress
 ## Todo
-- Before the next release: review the CHANGELOG entries that the adapter branches added (seaborn.objects, bqplot, pyqtgraph, ECharts, Highcharts, dashboards), and add the ones not there yet: Matplotlib is an extra (`busdayaxis[matplotlib]`), `busdayaxis.seaborn.Busday`, `bqplot.axis_ticks` renamed `axis`, the default ticks of the scale are now `BusdayAutoLocator` and `BusdayConciseFormatter` (every figure's ticks change). Owner: reminder asked for 2026-12-17.
+- Before the next release: add `busdayaxis.seaborn.Busday` to the CHANGELOG and set the version heading (the Matplotlib extra, the default ticks and the warnings are in since 2026-12-17). Owner: reminder asked for 2026-12-17.
+- Before the release: the topic "Release work (owner decisions 2026-12-17)" below.
+- After the release: the topic "After the release (owner decisions 2026-12-17)" below.
 ## Review
 - Neutral core, ticks and plotly adapter (PR 5, branch `dev`): data mode, `BusdayMap`, `BusdayMap.ticks` with `BusdayAutoLocator`/`BusdayConciseFormatter`, `busdayaxis.plotly`. Owner: review on GitHub; open the plotly examples in the docs gallery (`examples/2_plotly/`).
 ## Ideas
@@ -37,3 +39,22 @@ done when: the subtasks are done, `uv build` gives no warning and CI tests the l
 - [ ] Remove `[tool.setuptools.dynamic] version` from `pyproject.toml` (setuptools-scm warns)
 - [ ] CI tests only the locked matplotlib 3.10.8: bump `uv.lock`, or add a job with the latest versions
 - [ ] Make the `plot_0`/`plot_7` save paths independent of the working directory
+
+#### Release work (owner decisions 2026-12-17)
+done when: each subtask is done with tests, and `mkdocs build --strict` passes. Source: `tmp/adapter_review_2026-12-17/SUMMARY.md` (local).
+- [ ] Make `BusdayMap.knots`, `snap_to_data` and `filter_ticks` private; keep `to_busday`, `from_busday`, `ticks`, `gaps`, `with_data` and `highcharts.to_ms` public
+- [ ] Unify the busdayaxis parts of the adapter signatures: `start` may be the dates array (then `end` is optional); in data mode the extent comes from the map; `freq`/`fmt` and one name for the tick limit everywhere; library vocabulary (`rangebreaks`, `tick_positions`) stays. Design to the owner before building.
+- [ ] Fix the adapter bugs: plotly hides points at the session close, px over 1000 rows switches to WebGL; Altair method chaining drops `x()` settings, layered charts thin the ticks, reversed `start`/`end`; ECharts `axis()` crash on 6.0.0 (document 6.1 as minimum), `epoch_ms` numeric `start`/`end` in 1970; bqplot `link_zoom` outside 1678-2262 and on a `DateScale`; bqplot, plotly `tickvals` and dygraphs overwrite the axis title with the offset; pyqtgraph offset names the next day, the year is lost at the edges, offset label set during paint; plotnine `xlim()` replaces the scale silently, `date_breaks`/`date_labels` errors; seaborn `Busday((9, 17))` positional ignored
+- [ ] Examples (gallery) for use cases that already work: Gantt charts in working days (plotly `px.timeline`, issue 4297), heatmap by business hour, time on the y axis, trend line in business time (plotnine `geom_smooth`), histogram per business hour (seaborn)
+- [ ] Docs recipes: hover and selections as dates (plotly `customdata` + `hovertemplate`, Bokeh `CustomJSHover`, bqplot `Scatter.names`, pyqtgraph, Altair); marking where time was cut with `BusdayMap.gaps()` in each library, with an example
+- [ ] Prototype ticks that follow zoom in plotly: the core's tick rules in JS, fed with the schedule as JSON, on `plotly_relayout`. Learn the cost, then decide for the other browser libraries.
+
+#### After the release (owner decisions 2026-12-17)
+done when: decided again by the owner; nothing is built yet
+- [ ] Candlestick helpers (bar width, 12:00 centre) and candlestick examples per library
+- [ ] Live data: extend a data-mode map with new points and return new ticks (Bokeh streaming, Dash, Shiny, pyqtgraph)
+- [ ] plotly compact breaks for plotly.js 4.3.1+: two repeating breaks plus holidays, not one break per night
+- [ ] Business-calendar grouping: weekly or monthly candles by business week or month; Highcharts `dataGrouping` units and anchor that suit the schedule
+- [ ] One shared map for linked charts in data mode (union of dates)
+- [ ] plotnine `scale_y_busday`
+
