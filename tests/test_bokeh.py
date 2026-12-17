@@ -16,12 +16,11 @@ from busdayaxis import bokeh as bbokeh
 # is 8 of 24 hours, so one business hour is 1/24 of a position.
 BMAP = busdayaxis.BusdayMap(bushours=(9, 17))
 START, END = "2025-01-06 09:00", "2025-01-07 17:00"
-# Day ticks at the session open, then every 2 business hours.
-HOURS = [0, 1, 3, 5, 7, 8, 9, 11, 13, 15]
-LABELS = [
-    "Jan-06", "10:00", "12:00", "14:00", "16:00",
-    "Jan-07", "10:00", "12:00", "14:00", "16:00",
-]  # fmt: skip
+# Day ticks at the session open, then every 2 business hours. A tick at
+# half a step (1 h) or closer to a day tick is dropped: Mon and Tue 10:00,
+# Mon 16:00 (1 h before Tue's day tick). Tue 16:00 stays: no Wed day tick.
+HOURS = [0, 3, 5, 8, 11, 13, 15]
+LABELS = ["Jan-06", "12:00", "14:00", "Jan-07", "12:00", "14:00", "16:00"]
 
 
 def test_fixed_ticker_gives_positions_labels_and_offset():
@@ -35,8 +34,9 @@ def test_fixed_ticker_gives_positions_labels_and_offset():
 
 def test_fixed_ticker_freq_and_fmt():
     settings = bbokeh.fixed_ticker(BMAP, START, END, freq="4h", fmt="%a %H")
+    # Mon 16:00 is 1 business hour before Tue's day tick (<= 2 h): dropped.
     assert list(settings["major_label_overrides"].values()) == [
-        "Mon 00", "Mon 12", "Mon 16", "Tue 00", "Tue 12", "Tue 16",
+        "Mon 00", "Mon 12", "Tue 00", "Tue 12", "Tue 16",
     ]  # fmt: skip
     assert settings["axis_label"] == ""
 
@@ -79,6 +79,8 @@ def test_levels_hold_every_frequency_within_the_limit():
     # 14,350 after the anchor Mon 5 Jan 1970: a multiple of 2, 5 and 10, not
     # of 20. Hours: 09:00 (the day tick) .. 16:00 on both days; the end, Tue
     # 17:00, is on Tue, so Wed 00:00 at the same position is not a candidate.
+    # Ticks at half a step or closer to a day tick are dropped (2 h: 10:00
+    # and Mon 16:00; 4 h: Mon 16:00; 6 h and 12 h: 12:00, 3 h from 09:00).
     # 30 minutes: 32 ticks > 20, left out.
     assert got == [
         (2, 1, 2),
@@ -86,11 +88,11 @@ def test_levels_hold_every_frequency_within_the_limit():
         (2, 5, 1),
         (2, 10, 1),
         (3, 1, 16),
-        (3, 2, 10),
+        (3, 2, 7),
         (3, 3, 6),  # 00:00 (at 09:00), 12:00, 15:00 on both days
-        (3, 4, 6),  # 00:00, 12:00, 16:00
-        (3, 6, 4),  # 00:00, 12:00
-        (3, 12, 4),
+        (3, 4, 5),  # 00:00, 12:00, Tue 16:00
+        (3, 6, 2),  # 00:00
+        (3, 12, 2),
     ]
 
 

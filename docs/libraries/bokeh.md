@@ -4,43 +4,72 @@
 
 Two routes, both for `p.xaxis.update(**...)`:
 
-- **Fixed ticks.** `fixed_ticker(busday_map, start, end)` returns plain values: the tick positions (Bokeh makes a `FixedTicker`), their labels (`major_label_overrides`) and the offset text as the axis label. It does not import Bokeh.
 - **Ticks that follow pan and zoom.** `zoom_ticker(busday_map, start, end)` returns a `CustomJSTicker` and a `CustomJSTickFormatter`. Python computes the ticks and labels of every tick frequency over the range; in the browser, the ticker picks the frequency for the visible range, as `BusdayMap.ticks` does.
+- **Fixed ticks.** `fixed_ticker(busday_map, start, end)` returns plain values: the tick positions (Bokeh makes a `FixedTicker`), their labels (`major_label_overrides`) and the offset text as the axis label. It does not import Bokeh.
 
 For the real date in the hover, add a column of dates to the data source and show it with a datetime formatter.
 
-```python
-from bokeh.plotting import figure
-import busdayaxis
-from busdayaxis import bokeh as bbokeh
+Each example below compares Bokeh's plain date axis with busdayaxis. Pan and zoom the busdayaxis plots: their ticks follow, except in the lunch-break example. The scripts are in `examples_bokeh/`; run one to rewrite its chart.
 
-busday_map = busdayaxis.BusdayMap(bushours=(9, 17))
-p = figure()
-p.line(busday_map.to_busday(dates), values)  # business time on a linear axis
-p.xaxis.update(**bbokeh.zoom_ticker(busday_map, dates[0], dates[-1]))
-```
+## Remove weekends
 
-## hvPlot and HoloViews
+Hourly prices that do not move on Saturday and Sunday. On Bokeh's date axis each weekend is a flat plateau (shaded). busdayaxis plots `BusdayMap().to_busday(dates)` and leaves the weekends out.
 
-Plot a column of business time as x. For fixed ticks, pass `xticks=bbokeh.xticks(busday_map, start, end)`, the `(position, label)` pairs of the HoloViews `xticks` option, and the offset text `busday_map.ticks(start, end).offset` as `xlabel`. For ticks that follow zoom, set `zoom_ticker` on the Bokeh axis in a hook:
+<iframe src="../../assets/libraries/bokeh/plot_1_remove_weekend.html" width="100%" height="510" style="border: none"></iframe>
 
-```python
-def busday_axis(plot, element):
-    plot.state.xaxis.update(**bbokeh.zoom_ticker(busday_map, start, end))
+??? example "Code"
 
+    ```python
+    --8<-- "examples_bokeh/plot_1_remove_weekend.py"
+    ```
 
-frame.hvplot.line(x="x", y="price", hover_cols=["date"]).opts(hooks=[busday_axis])
-```
+## Business hours
 
-`hover_cols=["date"]` shows the real date; the hover also shows the position x.
+15-minute prices that move only from 09:00 to 17:00. On Bokeh's date axis the nights and the weekend are plateaus that take most of the width. busdayaxis leaves them out; zoom in to see hourly ticks.
 
-## Example
+<iframe src="../../assets/libraries/bokeh/plot_2_business_hours.html" width="100%" height="510" style="border: none"></iframe>
 
-<iframe src="../../assets/libraries/bokeh.html" width="100%" height="1300" style="border: none"></iframe>
+??? example "Code"
 
-```python
---8 < --"examples_bokeh/bokeh_busday.py"
-```
+    ```python
+    --8<-- "examples_bokeh/plot_2_business_hours.py"
+    ```
+
+## Lunch break and holiday
+
+Trading 09:00-12:00 and 13:30-17:00, with Monday 20 January a holiday. Every pause is a plateau on Bokeh's date axis; busdayaxis leaves them all out. The ticks here are fixed (`fixed_ticker`).
+
+<iframe src="../../assets/libraries/bokeh/plot_3_lunch_and_holiday.html" width="100%" height="510" style="border: none"></iframe>
+
+??? example "Code"
+
+    ```python
+    --8<-- "examples_bokeh/plot_3_lunch_and_holiday.py"
+    ```
+
+## Gaps in the data
+
+Prices every 30 minutes in the morning and every hour in the afternoon. No data on Thursday 9 January (a trading halt), and none at night or at the weekend. Bokeh's date axis draws straight lines across the missing time. Data mode (`BusdayMap(data=dates)`) leaves out what the data leaves out; each gap keeps one step. With `spacing="equal"` every data point gets the same width, so the busier mornings get more room.
+
+<iframe src="../../assets/libraries/bokeh/plot_4_data_gaps.html" width="100%" height="760" style="border: none"></iframe>
+
+??? example "Code"
+
+    ```python
+    --8<-- "examples_bokeh/plot_4_data_gaps.py"
+    ```
+
+## hvPlot
+
+The business-hours data in hvPlot. Plot a column of business time as x. For fixed ticks, pass `xticks=bbokeh.xticks(busday_map, start, end)` (the `(position, label)` pairs of the HoloViews `xticks` option) and the offset text as `xlabel`. For ticks that follow zoom, set `zoom_ticker` on the Bokeh axis in a hook. `hover_cols=["date"]` shows the real date; the hover also shows the position x.
+
+<iframe src="../../assets/libraries/bokeh/plot_5_hvplot.html" width="100%" height="760" style="border: none"></iframe>
+
+??? example "Code"
+
+    ```python
+    --8<-- "examples_bokeh/plot_5_hvplot.py"
+    ```
 
 ## Limits
 
