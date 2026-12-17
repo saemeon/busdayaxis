@@ -3,22 +3,31 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import contextlib
+from typing import TYPE_CHECKING, Any
 
 from busdayaxis._data import GAP_MARK_ATTR
 from busdayaxis._dates import datetime64_to_num, num_to_datetime64
 
 if TYPE_CHECKING:
+    import datetime as dt
+
+    import numpy as np
     from matplotlib.artist import Artist
     from matplotlib.axes import Axes
+
+    from busdayaxis._scale import BusdayScale
 
 
 # ── holidays_from_exchange ────────────────────────────────────────────────────
 
 
-def holidays_from_exchange(calendar, start, end) -> list[str]:
-    """Return non-trading weekdays as ISO date strings for use with
-    ``holidays=``.
+def holidays_from_exchange(
+    calendar: Any,
+    start: str | dt.date | np.datetime64,
+    end: str | dt.date | np.datetime64,
+) -> list[str]:
+    """Return non-trading weekdays as ISO date strings for ``holidays=``.
 
     Extracts trading days from an ``exchange_calendars`` or
     ``pandas_market_calendars`` calendar object and returns all weekdays in
@@ -92,10 +101,8 @@ def holidays_from_exchange(calendar, start, end) -> list[str]:
             continue
 
     if trading_index is None:
-        try:
+        with contextlib.suppress(AttributeError):
             trading_index = calendar.sessions_in_range(start_s, end_s)
-        except AttributeError:
-            pass
 
     if trading_index is None:
         raise ValueError(
@@ -117,7 +124,7 @@ def holidays_from_exchange(calendar, start, end) -> list[str]:
 def mark_gaps(
     ax: Axes,
     style: str = "vline",
-    **kwargs,
+    **kwargs: Any,
 ) -> list[Artist]:
     """Mark session-boundary gaps on a ``"busday"``-scale axis.
 
@@ -182,8 +189,7 @@ def mark_gaps(
     if style in ("vline", "both"):
         kw: dict = {"color": "gray", "linewidth": 0.8, "linestyle": "--"}
         kw.update({k: v for k, v in kwargs.items() if k != "size"})
-        for x in gap_positions:
-            artists.append(ax.axvline(x=x, **kw))
+        artists.extend(ax.axvline(x=x, **kw) for x in gap_positions)
 
     if style in ("broken", "both"):
         size = kwargs.get("size", 10)
@@ -198,7 +204,7 @@ def mark_gaps(
     return artists
 
 
-def _find_gap_positions(ax: Axes, scale) -> list[float]:
+def _find_gap_positions(ax: Axes, scale: BusdayScale) -> list[float]:
     """Return the sorted date-number positions of all gaps in the current view."""
     vmin, vmax = ax.get_xlim()  # matplotlib date numbers (data coords)
     lo, hi = num_to_datetime64([vmin, vmax])
@@ -206,7 +212,12 @@ def _find_gap_positions(ax: Axes, scale) -> list[float]:
     return sorted(round(float(x), 10) for x in datetime64_to_num(gaps))
 
 
-def _draw_broken_marks(ax: Axes, x: float, size: float = 10, **kwargs) -> list[Artist]:
+def _draw_broken_marks(
+    ax: Axes,
+    x: float,
+    size: float = 10,
+    **kwargs: Any,
+) -> list[Artist]:
     """Draw diagonal slash marks at busday data coordinate *x*."""
     from matplotlib.transforms import blended_transform_factory
 

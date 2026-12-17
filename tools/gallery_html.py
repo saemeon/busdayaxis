@@ -49,7 +49,7 @@ IMG = '<img src="../{src}" width="{width}" alt="pyqtgraph window">'
 
 
 @event_priority(100)
-def on_config(config: Any) -> None:  # noqa: ANN401
+def on_config(config: Any) -> None:
     """Make this module importable before the gallery plugin loads its scrapers."""
     folder = str(Path(__file__).parent)
     if folder not in sys.path:
@@ -105,7 +105,7 @@ def is_pyqtgraph(chart: object) -> bool:
     return package == "pyqtgraph" and hasattr(chart, "scene")
 
 
-def to_png(chart: Any, path: Path) -> int:  # noqa: ANN401
+def to_png(chart: Any, path: Path) -> int:
     """Write the pyqtgraph widget *chart* to *path*; return its width in pixels."""
     from pyqtgraph import exporters
     from pyqtgraph.Qt import QtWidgets
@@ -120,7 +120,7 @@ def to_png(chart: Any, path: Path) -> int:  # noqa: ANN401
     return width
 
 
-def gallery_html(block: tuple, script: Any, **kwargs: Any) -> str:  # noqa: ANN401
+def gallery_html(block: tuple, script: Any, **kwargs: Any) -> str:
     """Write the chart that ends *block* to an HTML file and return its iframe."""
     chart = script.run_vars.example_globals.get("___")
     # Keep the charts themselves, not their ids, which Python reuses.
@@ -151,6 +151,6 @@ def gallery_html(block: tuple, script: Any, **kwargs: Any) -> str:  # noqa: ANN4
     return IFRAME_FIXED.format(src=src, height=height)
 
 
-def _get_sg_image_scraper() -> Any:  # noqa: ANN401
+def _get_sg_image_scraper() -> Any:
     """Return the scraper; mkdocs-gallery calls this to load it by name."""
     return gallery_html

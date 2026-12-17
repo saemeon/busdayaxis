@@ -134,7 +134,7 @@ def scale_x_busday(
     *,
     freq: str | None = None,
     fmt: str | None = None,
-    **kwargs: Any,  # noqa: ANN401 (any plotnine scale argument)
+    **kwargs: Any,
 ) -> scale_x_continuous:
     """Return a plotnine x scale in business time.
 

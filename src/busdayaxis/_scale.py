@@ -7,7 +7,7 @@ import datetime as dt
 import functools
 import warnings
 from collections.abc import Callable, Mapping, Sequence
-from typing import TYPE_CHECKING, Protocol, cast
+from typing import TYPE_CHECKING, Any, Protocol, cast
 
 import matplotlib.axis as maxis
 import matplotlib.dates as mdates
@@ -54,7 +54,7 @@ def _accept_legacy_axis(init: Callable[..., None]) -> Callable[..., None]:
     """
 
     @functools.wraps(init)
-    def wrapper(self, *args, **kwargs) -> None:
+    def wrapper(self: Any, *args: Any, **kwargs: Any) -> None:
         if args and (args[0] is None or isinstance(args[0], maxis.Axis)):
             args = args[1:]
         init(self, *args, **kwargs)

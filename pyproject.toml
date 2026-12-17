@@ -111,15 +111,22 @@ line-length = 88
 target-version = "py310"
 exclude = ["src/busdayaxis/_version.py"]
 
+[tool.ruff.format]
+# Code blocks in Markdown hold snippet includes (--8<--) and aligned comments.
+exclude = ["*.md"]
+
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP", "D", "ANN", "B", "C4", "SIM", "RUF", "PERF", "D417"]
-ignore = ["E203", "D100", "D104", "D107"]
+# En dashes in ranges ("Mon–Fri", "09:00–17:00") are intended (RUF001-RUF003).
+# Any types *args and **kwargs passed through to the plotting library (ANN401).
+ignore = ["E203", "D100", "D104", "D107", "RUF001", "RUF002", "RUF003", "ANN401"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["ANN", "D"]
 # Gallery titles are Markdown headings, without a full stop; the gallery shows
 # the chart that ends a code block (B018).
-"examples/**" = ["D400", "B018"]
+# Example code stays short to read: no annotations, plain loops.
+"examples/**" = ["D400", "B018", "ANN", "PERF401"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"

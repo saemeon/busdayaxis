@@ -72,7 +72,7 @@ class BusdayAxisItem(pg.AxisItem):
         fmt: str | None = None,
         label_spacing: float = 80.0,
         show_offset: bool = True,
-        **kwargs: Any,  # noqa: ANN401
+        **kwargs: Any,
     ) -> None:
         super().__init__(orientation, **kwargs)
         if label_spacing <= 0:

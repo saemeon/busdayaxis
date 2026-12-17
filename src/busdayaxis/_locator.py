@@ -6,7 +6,7 @@ from __future__ import annotations
 import datetime as dt
 import warnings
 from collections.abc import Sequence
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import matplotlib.dates as mdates
 import matplotlib.ticker as mticker
@@ -29,8 +29,9 @@ _DEFAULT_BUSHOURS: dict[int, list[tuple[float, float]]] = {
 
 
 def _require_bushours(axis: AxisLike) -> dict[int, list[tuple[float, float]]]:
-    """Return the ``_bushours`` dict from *axis*, raising if it is a real axis
-    without a busday scale.
+    """Return the ``_bushours`` dict from *axis*.
+
+    Raise if *axis* is a real axis without a busday scale.
 
     Matplotlib's ``_DummyAxis`` (used internally before a locator is attached)
     does not have ``get_scale``, so it passes through silently with the default.
@@ -179,13 +180,13 @@ class BusdayLocator(mdates.DateLocator):
     def viewlim_to_dt(self) -> tuple[dt.datetime, dt.datetime]:
         return self.base_locator.viewlim_to_dt()
 
-    def _get_unit(self):
+    def _get_unit(self) -> float:
         return self.base_locator._get_unit()
 
-    def _get_interval(self):
+    def _get_interval(self) -> int:
         return self.base_locator._get_interval()
 
-    def nonsingular(self, vmin, vmax):
+    def nonsingular(self, vmin: float, vmax: float) -> tuple[float, float]:
         return self.base_locator.nonsingular(vmin, vmax)
 
     def tick_values(self, vmin: float, vmax: float) -> Sequence[float]:
@@ -194,7 +195,10 @@ class BusdayLocator(mdates.DateLocator):
 
 class AutoDateLocator(BusdayLocator):
     def __init__(
-        self, *args, keep_midnight_ticks: bool | None = None, **kwargs
+        self,
+        *args: Any,
+        keep_midnight_ticks: bool | None = None,
+        **kwargs: Any,
     ) -> None:
         """Business-day-aware wrapper around `matplotlib.dates.AutoDateLocator`.
 
@@ -231,7 +235,10 @@ class AutoDateLocator(BusdayLocator):
 
 class WeekdayLocator(BusdayLocator):
     def __init__(
-        self, *args, keep_midnight_ticks: bool | None = None, **kwargs
+        self,
+        *args: Any,
+        keep_midnight_ticks: bool | None = None,
+        **kwargs: Any,
     ) -> None:
         """Business-day-aware wrapper around `matplotlib.dates.WeekdayLocator`.
 
@@ -252,7 +259,10 @@ class WeekdayLocator(BusdayLocator):
 
 class DayLocator(BusdayLocator):
     def __init__(
-        self, *args, keep_midnight_ticks: bool | None = None, **kwargs
+        self,
+        *args: Any,
+        keep_midnight_ticks: bool | None = None,
+        **kwargs: Any,
     ) -> None:
         """Business-day-aware wrapper around `matplotlib.dates.DayLocator`.
 
@@ -272,7 +282,10 @@ class DayLocator(BusdayLocator):
 
 class HourLocator(BusdayLocator):
     def __init__(
-        self, *args, keep_midnight_ticks: bool | None = None, **kwargs
+        self,
+        *args: Any,
+        keep_midnight_ticks: bool | None = None,
+        **kwargs: Any,
     ) -> None:
         """Business-day-aware wrapper around `matplotlib.dates.HourLocator`.
 
@@ -292,7 +305,10 @@ class HourLocator(BusdayLocator):
 
 class MinuteLocator(BusdayLocator):
     def __init__(
-        self, *args, keep_midnight_ticks: bool | None = None, **kwargs
+        self,
+        *args: Any,
+        keep_midnight_ticks: bool | None = None,
+        **kwargs: Any,
     ) -> None:
         """Business-day-aware wrapper around `matplotlib.dates.MinuteLocator`.
 
@@ -313,7 +329,10 @@ class MinuteLocator(BusdayLocator):
 
 class SecondLocator(BusdayLocator):
     def __init__(
-        self, *args, keep_midnight_ticks: bool | None = None, **kwargs
+        self,
+        *args: Any,
+        keep_midnight_ticks: bool | None = None,
+        **kwargs: Any,
     ) -> None:
         """Business-day-aware wrapper around `matplotlib.dates.SecondLocator`.
 
@@ -334,7 +353,10 @@ class SecondLocator(BusdayLocator):
 
 class MicrosecondLocator(BusdayLocator):
     def __init__(
-        self, *args, keep_midnight_ticks: bool | None = None, **kwargs
+        self,
+        *args: Any,
+        keep_midnight_ticks: bool | None = None,
+        **kwargs: Any,
     ) -> None:
         """Business-day-aware wrapper around `matplotlib.dates.MicrosecondLocator`.
 

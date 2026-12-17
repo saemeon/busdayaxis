@@ -14,7 +14,7 @@ import re
 import warnings
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 
@@ -114,8 +114,10 @@ def _is_single_interval(v: object) -> bool:
 
 
 def _coerce_intervals(v: object, *, label: str = "hours") -> list[tuple[float, float]]:
-    """Normalize a single ``(start, end)`` tuple or list of such tuples into
-    a sorted, non-overlapping list of ``(start_float, end_float)`` pairs.
+    """Normalize hours into sorted, non-overlapping intervals.
+
+    Take a single ``(start, end)`` tuple or a list of such tuples, and return
+    a list of ``(start_float, end_float)`` pairs.
     """
     if _is_single_interval(v):
         v = cast(tuple[HourValue, HourValue], v)
@@ -190,9 +192,11 @@ def _normalize_bushours(
 
 
 def _normalize_holidays(holidays: object) -> NDArray[np.datetime64]:
-    """Convert any date-like sequence (ISO strings, ``datetime.date``,
-    ``pandas.Timestamp``, ``DatetimeIndex``, ``datetime64`` of any unit) into
-    the ``datetime64[D]`` array that :func:`numpy.is_busday` requires.
+    """Convert date-like holidays to a ``datetime64[D]`` array.
+
+    Take any date-like sequence (ISO strings, ``datetime.date``,
+    ``pandas.Timestamp``, ``DatetimeIndex``, ``datetime64`` of any unit) and
+    return the array that :func:`numpy.is_busday` requires.
     """
     return np.asarray(holidays, dtype="datetime64[us]").astype("datetime64[D]")
 
@@ -216,11 +220,9 @@ def _weekday_from_days(days_d64: NDArray[np.datetime64]) -> NDArray[np.int64]:
 
 def _build_weighted_calendar(
     weights: NDArray[np.float64],
-    **busday_kwargs,
+    **busday_kwargs: Any,
 ) -> tuple[NDArray[np.datetime64], NDArray[np.float64]]:
-    """Construct a lookup table mapping calendar days to cumulative
-    weighted business-day coordinates.
-    """
+    """Map calendar days to cumulative weighted business-day coordinates."""
     # Cover the full datetime64[ns] representable range (~1678–2262).
     # Dates outside this range cannot be expressed as datetime64[ns] anyway,
     # so there is no value in extending further in either direction.
@@ -251,7 +253,7 @@ def _datetime_to_busday_float(
     calendar_days: NDArray[np.datetime64],
     cumulative: NDArray[np.float64],
     weights: NDArray[np.float64],
-    **busday_kwargs,
+    **busday_kwargs: Any,
 ) -> NDArray[np.float64]:
     """Convert datetime-like values to business-day floats.
 

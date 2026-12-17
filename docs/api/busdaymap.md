@@ -7,4 +7,3 @@ The core of busdayaxis, without Matplotlib: it maps datetimes to business time a
       show_source: false
       members:
         - BusdayMap
-

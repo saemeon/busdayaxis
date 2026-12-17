@@ -229,7 +229,7 @@ def test_inverse_roundtrip_single_interval():
     ]
     fwd = _fwd((9, 17), dates)
     inv = _inv((9, 17), fwd).astype("datetime64[s]").astype(object)
-    for orig, recovered in zip(dates, inv):
+    for orig, recovered in zip(dates, inv, strict=True):
         assert recovered == orig
 
 
@@ -242,7 +242,7 @@ def test_inverse_roundtrip_multi_interval():
     ]
     fwd = _fwd([(9, 12), (13, 17)], dates)
     inv = _inv([(9, 12), (13, 17)], fwd).astype("datetime64[s]").astype(object)
-    for orig, recovered in zip(dates, inv):
+    for orig, recovered in zip(dates, inv, strict=True):
         assert recovered == orig
 
 

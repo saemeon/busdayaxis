@@ -91,7 +91,7 @@ def axis_ticks(
 
 
 def link_zoom(
-    axis: Any,  # noqa: ANN401
+    axis: Any,
     busday_map: BusdayMap,
     start: ArrayLike,
     end: ArrayLike,

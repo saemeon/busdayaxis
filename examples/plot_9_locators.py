@@ -49,7 +49,7 @@ locators = [
 fig, axes = plt.subplots(len(locators), 1, figsize=(10, 14), sharey=True)
 fig.suptitle("Locator showcase — same data, different tick locators", fontsize=14)
 
-for ax, (label, locator) in zip(axes, locators):
+for ax, (label, locator) in zip(axes, locators, strict=True):
     ax.plot(dates, prices.values, linewidth=1)
     ax.set_xscale("busday", bushours=(OPEN, CLOSE))
     ax.xaxis.set_major_locator(locator)

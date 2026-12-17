@@ -42,7 +42,7 @@ fig, axes = plt.subplots(3, 1, figsize=(10, 9), sharey=True)
 fig.suptitle("mark_gaps styles", fontsize=14)
 
 styles = ["vline", "broken", "both"]
-for ax, style in zip(axes, styles):
+for ax, style in zip(axes, styles, strict=True):
     ax.plot(dates, prices.values, linewidth=1.3)
     ax.set_xscale("busday", bushours=(9, 17))
     ax.xaxis.set_major_locator(busdayaxis.HourLocator(interval=4))

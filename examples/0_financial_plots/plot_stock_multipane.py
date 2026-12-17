@@ -24,7 +24,10 @@ high = np.maximum(open_.values, close.values) + rng.uniform(0.01, 0.15, len(bar_
 low = np.minimum(open_.values, close.values) - rng.uniform(0.01, 0.15, len(bar_idx))
 
 # Colors based on close vs open
-colors = ["green" if c >= o else "red" for c, o in zip(close.values, open_.values)]
+colors = [
+    "green" if c >= o else "red"
+    for c, o in zip(close.values, open_.values, strict=True)
+]
 body_bottom = np.minimum(open_.values, close.values)
 body_height = np.abs(close.values - open_.values)
 
