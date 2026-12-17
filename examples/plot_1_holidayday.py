@@ -9,7 +9,7 @@ ax.set_xscale("busday", holidays=["2025-01-06"])
 ```
 
 To build a ``holidays`` list from a real exchange calendar (``exchange_calendars``
-or ``pandas_market_calendars``), use [`busdayaxis.holidays_from_exchange`](https://saemeon.github.io/busdayaxis/api/#busdayaxis.holidays_from_exchange):
+or ``pandas_market_calendars``), use [`busdayaxis.holidays_from_exchange`](https://saemeon.github.io/busdayaxis/api/matplotlib/#busdayaxis.holidays_from_exchange):
 
 ```python
 import exchange_calendars as xcals

@@ -11,7 +11,8 @@ copyright: "Copyright &copy; 2026 Simon Niederberger"
 nav:
   - Overview: "index.md"
   - API:
-      - Matplotlib: "api/index.md"
+      - "api/index.md"
+      - Matplotlib: "api/matplotlib.md"
       - BusdayMap: "api/busdaymap.md"
       - Altair: "api/altair.md"
       - Bokeh and hvPlot: "api/bokeh.md"
