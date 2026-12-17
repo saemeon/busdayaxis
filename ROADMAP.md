@@ -4,7 +4,7 @@ Matplotlib scale that compresses non-business days and off-hours, with business-
 ## In progress
 ## Todo
 ## Review
-- Neutral core, ticks and plotly adapter (PR 5, branch `dev`): data mode, `BusdayMap`, `BusdayMap.ticks` with `BusdayMapLocator`/`BusdayMapFormatter`, `busdayaxis.plotly`. Owner: review on GitHub; open `examples_plotly/plotly_busday.py` (writes an HTML file).
+- Neutral core, ticks and plotly adapter (PR 5, branch `dev`): data mode, `BusdayMap`, `BusdayMap.ticks` with `BusdayMapLocator`/`BusdayMapFormatter`, `busdayaxis.plotly`. Owner: review on GitHub; open the plotly examples in the docs gallery (`examples/plotly/`).
   - Q: Names: `BusdayMap`, `BusdayMapLocator`, `BusdayMapFormatter`, `busdayaxis.plotly.rangebreaks`/`tickvals`. Keep?
   - Q: Make `BusdayMapLocator` and `BusdayMapFormatter` the scale's defaults (answers "Auto tick spacing")? Changes every figure; needs the pixel check and a release note.
   - Q: Matplotlib stays a hard dependency; move it to an extra now that the core and the plotly adapter need only numpy?

@@ -9,78 +9,78 @@ Two routes, both for `p.xaxis.update(**...)`:
 
 For the real date in the hover, add a column of dates to the data source and show it with a datetime formatter.
 
-Each example below shows a problem people have with time series in Bokeh or hvPlot: first as they see it, on the plain axis (the off-time shaded), then with busdayaxis on the same data. Pan and zoom the busdayaxis plots: their ticks follow, except in the lunch-break example. The scripts are in `examples_bokeh/`; run one to rewrite its chart.
+Each example below shows a problem people have with time series in Bokeh or hvPlot: first as they see it, on the plain axis (the off-time shaded), then with busdayaxis on the same data. Pan and zoom the busdayaxis plots: their ticks follow, except in the lunch-break example. The scripts are in `examples/bokeh/`, and the [examples gallery](../generated/gallery/index.md) shows them too.
 
 ## Remove weekends
 
 On a price chart, every weekend shows as a flat plateau that takes two sevenths of the width. Top: hourly prices on Bokeh's date axis. Bottom: busdayaxis plots `BusdayMap().to_busday(dates)` and leaves the weekends out.
 
-<iframe src="../../assets/libraries/bokeh/plot_1_remove_weekend.html" width="100%" height="510" style="border: none"></iframe>
+<iframe src="../../generated/gallery/bokeh/images/mkd_glr_plot_bokeh_1_remove_weekend_001.html" width="100%" height="510" style="border: none"></iframe>
 
 ??? example "Code"
 
     ```python
-    --8<-- "examples_bokeh/plot_1_remove_weekend.py"
+    --8<-- "examples/bokeh/plot_bokeh_1_remove_weekend.py"
     ```
 
 ## Business hours
 
 On an intraday chart, the nights and the weekend take most of the width. Top: 15-minute prices, trading 09:00 to 17:00, on Bokeh's date axis. Bottom: busdayaxis leaves the off-hours out; zoom in to see hourly ticks.
 
-<iframe src="../../assets/libraries/bokeh/plot_2_business_hours.html" width="100%" height="510" style="border: none"></iframe>
+<iframe src="../../generated/gallery/bokeh/images/mkd_glr_plot_bokeh_2_business_hours_001.html" width="100%" height="510" style="border: none"></iframe>
 
 ??? example "Code"
 
     ```python
-    --8<-- "examples_bokeh/plot_2_business_hours.py"
+    --8<-- "examples/bokeh/plot_bokeh_2_business_hours.py"
     ```
 
 ## Holiday and lunch break
 
 A chart cleaned of weekends still shows exchange holidays, and an intraday chart the lunch break. Top: trading 09:00-12:00 and 13:30-17:00, with Monday 20 January a holiday, on Bokeh's date axis. Bottom: busdayaxis leaves out the holiday with the weekend, and the lunch breaks. The ticks here are fixed (`fixed_ticker`).
 
-<iframe src="../../assets/libraries/bokeh/plot_3_lunch_and_holiday.html" width="100%" height="510" style="border: none"></iframe>
+<iframe src="../../generated/gallery/bokeh/images/mkd_glr_plot_bokeh_3_lunch_and_holiday_001.html" width="100%" height="510" style="border: none"></iframe>
 
 ??? example "Code"
 
     ```python
-    --8<-- "examples_bokeh/plot_3_lunch_and_holiday.py"
+    --8<-- "examples/bokeh/plot_bokeh_3_lunch_and_holiday.py"
     ```
 
 ## Gaps in the data
 
 Gaps in the data itself (nights, a weekend, a trading halt) are drawn as long straight lines. And people want every data point to get the same width, as on a category axis, but keep pan, zoom and date labels. Top: prices every 30 minutes in the morning and every hour in the afternoon, with no data on Thursday 9 January, on Bokeh's date axis. Middle: data mode (`BusdayMap(data=dates)`) leaves out the gaps the data shows; each keeps one step. Bottom: with `spacing="equal"` every data point gets the same width; pan and zoom work, and the ticks follow.
 
-<iframe src="../../assets/libraries/bokeh/plot_4_data_gaps.html" width="100%" height="760" style="border: none"></iframe>
+<iframe src="../../generated/gallery/bokeh/images/mkd_glr_plot_bokeh_4_data_gaps_001.html" width="100%" height="760" style="border: none"></iframe>
 
 ??? example "Code"
 
     ```python
-    --8<-- "examples_bokeh/plot_4_data_gaps.py"
+    --8<-- "examples/bokeh/plot_bokeh_4_data_gaps.py"
     ```
 
 ## hvPlot: skip the missing data
 
 hvPlot draws gaps in the data as long lines, and has no option to skip them. Top: the data of the previous example in hvPlot. Below: plot a column of business time from `BusdayMap(data=dates, spacing="equal")` as x, so every data point gets the same width. For fixed ticks, pass `xticks=bbokeh.xticks(busday_map, start, end)` (the `(position, label)` pairs of the HoloViews `xticks` option) and the offset text as `xlabel`. For ticks that follow zoom, set `zoom_ticker` on the Bokeh axis in a hook. `hover_cols=["date"]` shows the real date; the hover also shows the position x.
 
-<iframe src="../../assets/libraries/bokeh/plot_5_hvplot.html" width="100%" height="760" style="border: none"></iframe>
+<iframe src="../../generated/gallery/bokeh/images/mkd_glr_plot_bokeh_5_hvplot_001.html" width="100%" height="760" style="border: none"></iframe>
 
 ??? example "Code"
 
     ```python
-    --8<-- "examples_bokeh/plot_5_hvplot.py"
+    --8<-- "examples/bokeh/plot_bokeh_5_hvplot.py"
     ```
 
 ## Date labels on an axis without gaps
 
 The usual way to drop the gaps in Bokeh is to plot against the row number and write the dates into the labels. Bokeh then puts ticks at round row numbers, so the labels land on arbitrary times (Wed 13:45), and zoomed in, ticks between two rows show bare numbers. Top: that workaround. Bottom: busdayaxis on the same data, with ticks at day starts and round business hours that follow zoom.
 
-<iframe src="../../assets/libraries/bokeh/plot_6_tick_labels.html" width="100%" height="510" style="border: none"></iframe>
+<iframe src="../../generated/gallery/bokeh/images/mkd_glr_plot_bokeh_6_tick_labels_001.html" width="100%" height="510" style="border: none"></iframe>
 
 ??? example "Code"
 
     ```python
-    --8<-- "examples_bokeh/plot_6_tick_labels.py"
+    --8<-- "examples/bokeh/plot_bokeh_6_tick_labels.py"
     ```
 
 ## Limits

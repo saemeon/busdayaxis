@@ -1,0 +1,62 @@
+"""Make the gallery thumbnails of the interactive examples.
+
+mkdocs-gallery makes thumbnails from Matplotlib figures only. For the plotly,
+Bokeh, Altair and dygraphs examples this script takes a screenshot of each
+chart with headless Chrome and writes it to
+``docs/assets/thumbs/<example>.png``; each example names its
+PNG in a ``# mkdocs_gallery_thumbnail_path`` comment.
+
+Build the docs first (``mkdocs build``), as the charts come from
+``docs/generated/gallery``. Run again after an example changes. Needs Google
+Chrome and a network connection (the charts load their JavaScript from CDNs).
+
+Usage: ``python tools/snapshot_thumbnails.py [chrome]``
+"""
+
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+GALLERY = ROOT / "docs" / "generated" / "gallery"
+OUT = ROOT / "docs" / "assets" / "thumbs"
+LIBRARIES = ["altair", "bokeh", "dygraphs", "plotly"]
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+
+
+def snapshot(chrome: str, html: Path, png: Path) -> None:
+    """Write a screenshot of the top of *html* to *png*."""
+    png.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as profile:
+        subprocess.run(
+            [
+                chrome,
+                "--headless",
+                "--hide-scrollbars",
+                f"--user-data-dir={profile}",
+                "--window-size=800,560",
+                "--virtual-time-budget=10000",
+                f"--screenshot={png}",
+                html.as_uri(),
+            ],
+            check=True,
+            capture_output=True,
+        )
+
+
+def main() -> None:
+    """Take a screenshot of the first chart of every interactive example."""
+    chrome = sys.argv[1] if len(sys.argv) > 1 else CHROME
+    for library in LIBRARIES:
+        for script in sorted((ROOT / "examples" / library).glob("plot_*.py")):
+            html = GALLERY / library / "images" / f"mkd_glr_{script.stem}_001.html"
+            if not html.exists():
+                sys.exit(f"{html} is missing: build the docs first.")
+            png = OUT / f"{script.stem}.png"
+            snapshot(chrome, html, png)
+            print(png.relative_to(ROOT))
+
+
+if __name__ == "__main__":
+    main()

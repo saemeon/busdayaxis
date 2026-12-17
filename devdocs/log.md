@@ -116,3 +116,10 @@ dygraphs (the owner's Python wrapper, on PyPI as `dygraphs` 0.0.14; in the `test
 - `plotly.rangebreaks`: returns `[]` when nothing is cut out. `dygraphs.axis`: ignores NaT; skips a zoom level with more than twice `max_ticks` ticks before computing it (3 years of 5-minute data: peak 1.7 GB before, 0.12 GB after).
 - README plotly quick start: daily dates at midnight all fell inside the breaks of `bushours=(9, 17)`, so plotly drew nothing; it now cuts weekends only.
 
+## [2026-12-17] done | Interactive examples in the mkdocs gallery
+- `examples_plotly/`, `examples_bokeh/`, `examples_altair/`, `examples_dygraphs/` are now sub-galleries `examples/<library>/`, with files `plot_<library>_<n>_*.py` (mkdocs-gallery needs file names unique across the gallery) and helpers `_compare_<library>.py` (one name per library, or Python reuses the first `_compare` it imports; `ignore_pattern` skips names that start with `_`).
+- `tools/gallery_html.py` is a mkdocs hook (puts `tools/` on the import path) and the scraper `gallery_html`: the chart that ends a code block (plotly figure, Bokeh layout, Altair chart, Dygraph, or `HTMLPage` from `_compare_dygraphs`) goes to `images/mkd_glr_<example>_NNN.html` and into an iframe that grows to its content. `ignore_repr_types` keeps their repr off the page.
+- The library pages keep their text and embed the HTML the gallery writes; the committed copies in `docs/assets/libraries/` are gone.
+- Thumbnails: mkdocs-gallery makes them from Matplotlib figures only. `tools/snapshot_thumbnails.py` takes screenshots with headless Chrome into `docs/assets/thumbs/`; each example names its PNG in `# mkdocs_gallery_thumbnail_path`. Rerun after an example changes.
+- Sub-galleries stay in alphabetical order: in mkdocs-gallery 0.10.4 any `subsection_order` recurses without end (its inner `sortkey` calls itself).
+

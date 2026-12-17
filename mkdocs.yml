@@ -125,6 +125,13 @@ plugins:
       examples_dirs: examples
       gallery_dirs: docs/generated/gallery
       within_subsection_order: FileNameSortKey
+      # plotly, Bokeh, Altair and dygraphs charts go into iframes (tools/gallery_html.py).
+      image_scrapers: ["matplotlib", "gallery_html"]
+      ignore_repr_types: "plotly|bokeh|altair|dygraphs|HTMLPage"
+      # Helper modules of the examples start with an underscore.
+      ignore_pattern: '__init__\.py|/_'
+hooks:
+  - tools/gallery_html.py
 extra_javascript:
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
 extra_css:
