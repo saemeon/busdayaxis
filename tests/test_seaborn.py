@@ -138,3 +138,13 @@ def test_busday_with_busdaycal_can_be_copied():
     assert scale.busdaycal is None
     assert scale.weekmask == "1111100"
     assert list(scale.holidays) == [np.datetime64("2025-01-20")]
+
+
+def test_busday_refuses_positional_arguments():
+    # Regression: Busday((9, 17)) put the hours into so.Temporal's `values`
+    # and kept bushours=(0, 24), without an error.
+    from busdayaxis.seaborn import Busday
+
+    with pytest.raises(TypeError, match="keyword arguments only"):
+        Busday((9, 17))
+    assert "values" not in repr(Busday(bushours=(9, 17)))

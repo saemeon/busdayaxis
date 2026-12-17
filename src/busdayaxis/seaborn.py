@@ -57,6 +57,11 @@ class Busday(Temporal):
         values that seaborn passes to the scale (in each facet, the values
         it draws).
 
+    Raises
+    ------
+    TypeError
+        If an argument is given by position; all arguments are keywords.
+
     Examples
     --------
     ```python
@@ -72,6 +77,10 @@ class Busday(Temporal):
     ```
     """
 
+    # Fields of so.Temporal, for semantic scales: not used by a coordinate
+    # scale, and refused in __post_init__ (a positional argument lands here).
+    values: Any = field(default=None, repr=False)
+    norm: Any = field(default=None, repr=False)
     _: KW_ONLY
     bushours: (
         tuple[HourValue, HourValue]
@@ -91,6 +100,12 @@ class Busday(Temporal):
 
     def __post_init__(self) -> None:
         """Keep the weekmask and holidays of *busdaycal*, not the object."""
+        if self.values is not None or self.norm is not None:
+            raise TypeError(
+                "Busday takes keyword arguments only, for example "
+                f"Busday(bushours=(9, 17)); got {self.values!r} as a positional "
+                "argument."
+            )
         super().__post_init__()
         # seaborn may copy the scale; numpy.busdaycalendar cannot be copied.
         if self.busdaycal is not None:
