@@ -47,6 +47,7 @@ test = [
     "bqplot>=0.13.1",
     "pyqtgraph>=0.14.0",
     "pyside6>=6.12.1",
+    "pyecharts>=2.1",
 ]
 doc = [
     "mkdocs",
@@ -67,6 +68,7 @@ doc = [
     "bqplot>=0.13.1",
     "pyqtgraph>=0.14.0",
     "pyside6>=6.12.1",
+    "pyecharts>=2.1",
 ]
 dev = [
     "ruff",

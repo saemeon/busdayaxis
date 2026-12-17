@@ -1,0 +1,197 @@
+# Copyright (c) Simon Niederberger.
+# Distributed under the terms of the MIT License.
+
+"""ECharts adapter: axis breaks and ticks from a `busdayaxis.BusdayMap`.
+
+``breaks`` gives the ``xAxis.breaks`` of an ECharts 6 time axis: one break
+with ``gap: 0`` per interval the map collapses. ``axis`` adds the hidden break
+marks and the ticks of `BusdayMap.ticks`, which a time axis with many breaks
+needs. Needs no ECharts or pyecharts import: the results are option dicts.
+"""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+from urllib.parse import quote
+
+import numpy as np
+
+from busdayaxis._core import BusdayMap
+from busdayaxis.plotly import _cut_out, _view
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from numpy.typing import ArrayLike, NDArray
+
+__all__ = ["axis", "breaks"]
+
+# Look up the label of a tick value. ECharts passes the value as epoch
+# milliseconds; a date string is parsed in the browser's local time zone,
+# so its key is the local date and time, written as the strings are. The
+# labels are percent-encoded: the source then has no double quote or
+# backslash, which hosts such as pyecharts escape when they embed it.
+_FORMATTER_LOCAL = """function (value) {
+  var labels = {%s};
+  var d = new Date(value), p = function (n) { return (n < 10 ? '0' : '') + n; };
+  var key = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate())
+    + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  return labels.hasOwnProperty(key) ? decodeURIComponent(labels[key]) : '';
+}"""
+
+_FORMATTER_MS = """function (value) {
+  var labels = {%s};
+  return labels.hasOwnProperty(value) ? decodeURIComponent(labels[value]) : '';
+}"""
+
+
+def _values(dates: NDArray[np.datetime64], *, epoch_ms: bool) -> list:
+    """Return ECharts time values: epoch milliseconds or local date strings."""
+    if epoch_ms:
+        return dates.astype("datetime64[ms]").astype(np.int64).tolist()
+    return [s.replace("T", " ") for s in np.datetime_as_string(dates, unit="s")]
+
+
+def breaks(
+    busday_map: BusdayMap,
+    start: ArrayLike | None = None,
+    end: ArrayLike | None = None,
+    *,
+    epoch_ms: bool = False,
+) -> list[dict]:
+    """Return ECharts axis breaks that cut out the time *busday_map* collapses.
+
+    For the ``breaks`` option of an ECharts 6 ``time`` axis: one break per
+    collapsed interval (off-days, off-hours, holidays and, in data mode, the
+    cut-out part of each data gap), with ``gap: 0``. The breaks are sorted and
+    never overlap. Times stay proportional; a data gap keeps one typical step,
+    as with ``spacing="time"``.
+
+    Parameters
+    ----------
+    busday_map : BusdayMap
+        The schedule, and in data mode the data gaps.
+    start, end : datetime-like or None, optional
+        Range to cover. ``None``: in data mode, the first and last data
+        point.
+    epoch_ms : bool, optional
+        If True, break bounds are epoch milliseconds (UTC), for data given as
+        numbers; set ``useUTC: true`` so ECharts labels them in UTC. If False,
+        bounds are strings ``"YYYY-MM-DD HH:MM:SS"``, which ECharts reads in
+        the browser's local time zone, as it reads date strings in the data.
+
+    Raises
+    ------
+    ValueError
+        If *busday_map* uses ``spacing="equal"`` (breaks keep time
+        proportional), or *start* or *end* is missing and the map has no data.
+
+    Examples
+    --------
+    ```python
+    import busdayaxis
+    from busdayaxis import echarts as becharts
+
+    bmap = busdayaxis.BusdayMap(bushours=(9, 17), holidays=["2025-01-01"])
+    option["xAxis"] = {"type": "time", "breaks": becharts.breaks(bmap, lo, hi)}
+    ```
+    """
+    if busday_map._spacing == "equal":
+        raise ValueError(
+            "Axis breaks keep time proportional and cannot give "
+            "spacing='equal'; plot busday_map.to_busday(dates) on a value axis."
+        )
+    view = _view(busday_map, start, end)
+    if view is None:
+        raise ValueError("Pass start and end (the range of the data).")
+    cuts = _cut_out(busday_map, *view)
+    starts = _values(cuts[:, 0], epoch_ms=epoch_ms)
+    ends = _values(cuts[:, 1], epoch_ms=epoch_ms)
+    return [{"start": s, "end": e, "gap": 0} for s, e in zip(starts, ends, strict=True)]
+
+
+def axis(
+    busday_map: BusdayMap,
+    start: ArrayLike | None = None,
+    end: ArrayLike | None = None,
+    *,
+    freq: str | None = None,
+    fmt: str | None = None,
+    epoch_ms: bool = False,
+    js_code: Callable[[str], Any] | None = None,
+) -> dict:
+    """Return ECharts ``xAxis`` options: breaks, hidden break marks and ticks.
+
+    ECharts labels both edges of every break and, with many breaks, nothing
+    else. This axis hides the break marks and labels the ticks of
+    `BusdayMap.ticks` instead (``axisTick.customValues`` and
+    ``axisLabel.customValues``, with a JavaScript ``formatter`` that returns
+    the busdayaxis labels). The offset text (the year or date the labels
+    leave out) becomes the axis name. The ticks are fixed: they do not follow
+    dataZoom.
+
+    Parameters
+    ----------
+    busday_map : BusdayMap
+        The schedule, and in data mode the data gaps.
+    start, end : datetime-like or None, optional
+        Range to cover and label. ``None``: in data mode, the first and last
+        data point.
+    freq, fmt : str or None, optional
+        As for `BusdayMap.ticks`.
+    epoch_ms : bool, optional
+        As for `breaks`.
+    js_code : callable or None, optional
+        Wrapper for the JavaScript formatter, for example
+        ``pyecharts.commons.utils.JsCode``. ``None``: the formatter is a
+        plain string of JavaScript source.
+
+    Raises
+    ------
+    ValueError
+        As for `breaks`.
+
+    Examples
+    --------
+    ```python
+    from pyecharts import options as opts
+    from pyecharts.charts import Line
+    from pyecharts.commons.utils import JsCode
+
+    import busdayaxis
+    from busdayaxis import echarts as becharts
+
+    bmap = busdayaxis.BusdayMap(bushours=(9, 17))
+    chart = Line().add_xaxis(dates).add_yaxis("price", prices)
+    chart.set_global_opts(
+        xaxis_opts=becharts.axis(bmap, dates[0], dates[-1], js_code=JsCode)
+    )
+    ```
+    """
+    view = _view(busday_map, start, end)
+    if view is None:
+        raise ValueError("Pass start and end (the range of the data).")
+    lo, hi = view
+    ticks = busday_map.ticks(lo, hi, freq=freq, fmt=fmt)
+    # A day tick lies at 00:00, in cut-out time: put it where its position
+    # is, at the session open.
+    values = _values(busday_map.from_busday(ticks.positions), epoch_ms=epoch_ms)
+    template = _FORMATTER_MS if epoch_ms else _FORMATTER_LOCAL
+    labels = ", ".join(
+        f"'{v}': '{quote(label)}'"
+        for v, label in zip(values, ticks.labels, strict=True)
+    )
+    formatter = template % labels
+    settings: dict = {
+        "type": "time",
+        "breaks": breaks(busday_map, lo, hi, epoch_ms=epoch_ms),
+        "breakArea": {"show": False},
+        "axisTick": {"customValues": values},
+        "axisLabel": {
+            "customValues": values,
+            "formatter": formatter if js_code is None else js_code(formatter),
+        },
+    }
+    if ticks.offset:
+        settings.update(name=ticks.offset, nameLocation="middle", nameGap=30)
+    return settings

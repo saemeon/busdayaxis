@@ -18,6 +18,7 @@ nav:
       - Bokeh and hvPlot: "api/bokeh.md"
       - bqplot: "api/bqplot.md"
       - dygraphs: "api/dygraphs.md"
+      - ECharts: "api/echarts.md"
       - plotly: "api/plotly.md"
       - plotnine: "api/plotnine.md"
       - pyqtgraph: "api/pyqtgraph.md"
@@ -128,10 +129,10 @@ plugins:
       examples_dirs: examples
       gallery_dirs: docs/generated/gallery
       within_subsection_order: FileNameSortKey
-      # plotly, Bokeh, Altair, dygraphs and bqplot charts go into iframes, pyqtgraph
-      # windows into PNGs (tools/gallery_html.py).
+      # plotly, Bokeh, Altair, dygraphs, bqplot, ECharts and Highcharts charts go
+      # into iframes, pyqtgraph windows into PNGs (tools/gallery_html.py).
       image_scrapers: ["matplotlib", "gallery_html"]
-      ignore_repr_types: "plotly|bokeh|altair|dygraphs|bqplot|ipywidgets|HTMLPage|GraphicsLayoutWidget"
+      ignore_repr_types: "plotly|bokeh|altair|dygraphs|bqplot|ipywidgets|pyecharts|HTMLPage|GraphicsLayoutWidget"
       # Hide the "# mkdocs_gallery_thumbnail_path" lines in the shown code.
       remove_config_comments: true
       # Helper modules of the examples start with an underscore.

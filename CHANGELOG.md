@@ -61,6 +61,11 @@
   ticks come from busdayaxis for the visible range, so they follow pan and
   zoom, and `datetime_at(x)` turns a mouse position back into a datetime.
   pyqtgraph is not a dependency.
+- `busdayaxis.echarts`: the same axis in ECharts 6 (pyecharts 2.1 or any
+  host of an ECharts option). `breaks(map, start, end)` gives axis breaks
+  with `gap: 0` that cut the collapsed time out of a time axis; `axis(map,
+  start, end)` gives the whole `xAxis`, with the break marks hidden and
+  busdayaxis's ticks and labels. ECharts is not a dependency.
 
 ### Fixed
 
