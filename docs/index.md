@@ -87,17 +87,17 @@ Time series that only evolve on business days — prices, signals, operational m
 
 ### seaborn, pandas, mplfinance, Prophet
 
-These draw on Matplotlib axes: set the busday scale after they have drawn. See [seaborn, pandas, mplfinance, Prophet](libraries/matplotlib-based.md) for the flags each needs.
+These draw on Matplotlib axes: set the busday scale after they have drawn. See [seaborn, pandas, mplfinance, Prophet](api/index.md#seaborn-pandas-mplfinance-prophet) for the flags each needs.
 
 ### Altair
 
-See [Altair](libraries/altair.md) for the route and an example.
+See [Altair](api/altair.md) for the route and an example.
 
 - `busdayaxis.altair.x`: an `alt.X` for a quantitative axis of business-time positions, with the ticks and labels from `busdayaxis`; `axis` and `scale` give the same as plain dicts
 
 ### Bokeh and hvPlot
 
-See [Bokeh and hvPlot](libraries/bokeh.md) for the routes and an example.
+See [Bokeh and hvPlot](api/bokeh.md) for the routes and an example.
 
 - `busdayaxis.bokeh.fixed_ticker`: fixed ticks and labels from `busdayaxis` for a Bokeh axis of business time, as plain values
 - `busdayaxis.bokeh.zoom_ticker`: ticks and labels that follow pan and zoom (a `CustomJSTicker` fed by precomputed tick levels)
@@ -105,20 +105,20 @@ See [Bokeh and hvPlot](libraries/bokeh.md) for the routes and an example.
 
 ### dygraphs
 
-See [dygraphs](libraries/dygraphs.md) for the route and examples.
+See [dygraphs](api/dygraphs.md) for the route and examples.
 
 - `busdayaxis.dygraphs.axis`: keyword arguments for `Dygraph.axis("x", ...)`, for x values from `BusdayMap.to_busday`: a JavaScript ticker with the busdayaxis ticks, which follow zoom, and the real dates in the legend
 
 ### plotly
 
-See [plotly](libraries/plotly.md) for the routes and an example.
+See [plotly](api/plotly.md) for the routes and an example.
 
 - `busdayaxis.plotly.rangebreaks`: plotly `rangebreaks` that cut the off-time out of plotly's own date axis
 - `busdayaxis.plotly.tickvals`: tick values and labels from `busdayaxis`, for a date axis or for a numeric axis of business time (equal spacing, `scattergl`)
 
 ### plotnine
 
-See [plotnine](libraries/plotnine.md) for the scale and examples.
+See [plotnine](api/plotnine.md) for the scale and examples.
 
 - `busdayaxis.plotnine.scale_x_busday`: a continuous x scale in business time, with the ticks and labels of `BusdayMap.ticks`; zoom and facets with free scales get their own ticks
 - `busdayaxis.plotnine.busday_trans`: the mizani transform under it, for `scale_x_continuous(trans=...)`
@@ -185,7 +185,7 @@ There are two equivalent ways to apply the scale:
 
 ### String-based
 
-Pass the registered name `"busday"` to `set_xscale` along with keyword arguments taken by [`BusdayScale`](api.md#busdayaxis.BusdayScale). The `axis` parameter is excluded as it is automatically provided by the `ax.set_xscale()` call.
+Pass the registered name `"busday"` to `set_xscale` along with keyword arguments taken by [`BusdayScale`](api/index.md#busdayaxis.BusdayScale). The `axis` parameter is excluded as it is automatically provided by the `ax.set_xscale()` call.
 
 ```python
 import datetime

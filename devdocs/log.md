@@ -123,3 +123,6 @@ dygraphs (the owner's Python wrapper, on PyPI as `dygraphs` 0.0.14; in the `test
 - Thumbnails: mkdocs-gallery makes them from Matplotlib figures only. `tools/snapshot_thumbnails.py` takes screenshots with headless Chrome into `docs/assets/thumbs/`; each example names its PNG in `# mkdocs_gallery_thumbnail_path`. Rerun after an example changes.
 - Sub-galleries stay in alphabetical order: in mkdocs-gallery 0.10.4 any `subsection_order` recurses without end (its inner `sortkey` calls itself).
 
+
+## [2026-12-17] decision | Docs: one API page per library, charts only in the gallery
+The menu had API, Plotting libraries and Examples side by side, and each library's charts showed twice. Now: API → Matplotlib (`api/index.md`, so the released `/api/` links and anchors keep working; with the seaborn, pandas, mplfinance and Prophet notes), BusdayMap, and one page per library with its guide, an examples list (linked to the gallery), its limits and its API. `docs/libraries/` is gone; it was never in a release. Options compared: split only the API page (charts twice, library names three times in the menu), or library pages under Reference → Libraries (one level deeper).

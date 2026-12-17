@@ -98,17 +98,17 @@ Time series that only evolve on business days — prices, signals, operational m
 
 ### seaborn, pandas, mplfinance, Prophet
 
-These draw on Matplotlib axes: set the busday scale after they have drawn. See [seaborn, pandas, mplfinance, Prophet](https://saemeon.github.io/busdayaxis/libraries/matplotlib-based/) for the flags each needs.
+These draw on Matplotlib axes: set the busday scale after they have drawn. See [seaborn, pandas, mplfinance, Prophet](https://saemeon.github.io/busdayaxis/api/#seaborn-pandas-mplfinance-prophet) for the flags each needs.
 
 ### Altair
 
-See [Altair](https://saemeon.github.io/busdayaxis/libraries/altair/) for the route and an example.
+See [Altair](https://saemeon.github.io/busdayaxis/api/altair/) for the route and an example.
 
 - `busdayaxis.altair.x`: an `alt.X` for a quantitative axis of business-time positions, with the ticks and labels from `busdayaxis`; `axis` and `scale` give the same as plain dicts
 
 ### Bokeh and hvPlot
 
-See [Bokeh and hvPlot](https://saemeon.github.io/busdayaxis/libraries/bokeh/) for the routes and an example.
+See [Bokeh and hvPlot](https://saemeon.github.io/busdayaxis/api/bokeh/) for the routes and an example.
 
 - `busdayaxis.bokeh.fixed_ticker`: fixed ticks and labels from `busdayaxis` for a Bokeh axis of business time, as plain values
 - `busdayaxis.bokeh.zoom_ticker`: ticks and labels that follow pan and zoom (a `CustomJSTicker` fed by precomputed tick levels)
@@ -116,20 +116,20 @@ See [Bokeh and hvPlot](https://saemeon.github.io/busdayaxis/libraries/bokeh/) fo
 
 ### dygraphs
 
-See [dygraphs](https://saemeon.github.io/busdayaxis/libraries/dygraphs/) for the route and examples.
+See [dygraphs](https://saemeon.github.io/busdayaxis/api/dygraphs/) for the route and examples.
 
 - `busdayaxis.dygraphs.axis`: keyword arguments for `Dygraph.axis("x", ...)`, for x values from `BusdayMap.to_busday`: a JavaScript ticker with the busdayaxis ticks, which follow zoom, and the real dates in the legend
 
 ### plotly
 
-See [plotly](https://saemeon.github.io/busdayaxis/libraries/plotly/) for the routes and an example.
+See [plotly](https://saemeon.github.io/busdayaxis/api/plotly/) for the routes and an example.
 
 - `busdayaxis.plotly.rangebreaks`: plotly `rangebreaks` that cut the off-time out of plotly's own date axis
 - `busdayaxis.plotly.tickvals`: tick values and labels from `busdayaxis`, for a date axis or for a numeric axis of business time (equal spacing, `scattergl`)
 
 ### plotnine
 
-See [plotnine](https://saemeon.github.io/busdayaxis/libraries/plotnine/) for the scale and examples.
+See [plotnine](https://saemeon.github.io/busdayaxis/api/plotnine/) for the scale and examples.
 
 - `busdayaxis.plotnine.scale_x_busday`: a continuous x scale in business time, with the ticks and labels of `BusdayMap.ticks`; zoom and facets with free scales get their own ticks
 - `busdayaxis.plotnine.busday_trans`: the mizani transform under it, for `scale_x_continuous(trans=...)`

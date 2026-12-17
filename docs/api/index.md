@@ -1,8 +1,54 @@
-# seaborn, pandas, mplfinance, Prophet
+# Matplotlib
+
+The busday scale and its locators, for Matplotlib and for the libraries that draw on Matplotlib axes. For other plotting libraries, see [BusdayMap](busdaymap.md) and the library pages.
+
+## Scale
+::: busdayaxis
+    options:
+      show_source: false
+      members:
+        - register_scale
+        - BusdayScale
+
+## Locators
+
+::: busdayaxis
+    options:
+      show_source: false
+      members:
+        - AutoDateLocator
+        - BusdayLocator
+        - DayLocator
+        - HourLocator
+        - MicrosecondLocator
+        - MidBusdayLocator
+        - MinuteLocator
+        - SecondLocator
+        - WeekdayLocator
+
+## Ticks from the core
+
+::: busdayaxis
+    options:
+      show_source: false
+      members:
+        - BusdayMapLocator
+        - BusdayMapFormatter
+
+## Utilities
+
+::: busdayaxis
+    options:
+      show_source: false
+      members:
+        - mark_gaps
+        - holidays_from_exchange
+
+## seaborn, pandas, mplfinance, Prophet
 
 These libraries draw on Matplotlib axes, so the busday scale applies without an adapter. Set the scale on the axes after the library has drawn. The tests in `tests/test_works_with.py` check, for each library, that Fri 17:00 and Mon 09:00 share one position with `bushours=(9, 17)`.
 
-## seaborn
+### seaborn
 
 Works. Problem shown: weekends in a daily price chart, drawn as straight lines.
 
@@ -15,7 +61,7 @@ If you set the scale first, seaborn computes in axis coordinates and maps the va
 
 Example: [seaborn](../generated/gallery/other_libraries/plot_seaborn.md).
 
-## pandas `.plot`
+### pandas `.plot`
 
 Needs a flag when the index has a regular frequency (`index.freq` is set, for example from `pd.date_range(..., freq="h")`). Then pandas plots periods, not dates. Pass `x_compat=True`. An index without a frequency needs no flag. Problem shown: nights and weekends in an intraday chart, drawn as plateaus.
 
@@ -26,7 +72,7 @@ ax.set_xscale("busday", bushours=(9, 17))
 
 Example: [pandas](../generated/gallery/other_libraries/plot_pandas.md).
 
-## mplfinance
+### mplfinance
 
 Needs a flag: `show_nontrading=True`. Without it, mplfinance plots row numbers, not dates. Pass your own axes (`ax=`, external axes) and set the scale after `mpf.plot`. If you set it before, Matplotlib gets the axis limits wrong, as for `Axes.vlines` (see the known limitations). Problem shown: gaps in the data itself (a trading halt, a day without data), left out with data mode.
 
@@ -45,7 +91,7 @@ mplfinance sizes candles from calendar time; give them a narrow width. Data mode
 
 Example: [mplfinance](../generated/gallery/other_libraries/plot_mplfinance.md).
 
-## Prophet
+### Prophet
 
 Works. `model.plot` returns a Matplotlib figure, or draws on the axes you pass with `ax=`. For the plotly figure of `plot_plotly`, use [`busdayaxis.plotly.rangebreaks`](plotly.md). Problem shown: a forecast drawn across weekends.
 
@@ -59,7 +105,7 @@ fig.update_xaxes(rangebreaks=bplotly.rangebreaks(busdayaxis.BusdayMap()))
 
 Example: [Prophet](../generated/gallery/other_libraries/plot_prophet.md).
 
-## Ticks over several weeks
+### Ticks over several weeks
 
 On daily data over several weeks, the default ticks of the busday scale can stop part of the way along the axis. The examples use the opt-in ticks:
 
