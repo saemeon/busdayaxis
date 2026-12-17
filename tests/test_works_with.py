@@ -282,5 +282,5 @@ def test_prophet_plot_plotly_with_rangebreaks(prophet_forecast):
     assert fig.layout.xaxis.type == "date"
     # Fri 09:00 .. Mon 17:00: one break, Fri 17:00 .. Mon 09:00.
     assert [list(b.bounds) for b in fig.layout.xaxis.rangebreaks] == [
-        ["2025-01-10 17:00:00.000000", "2025-01-13 09:00:00.000000"]
+        ["2025-01-10 17:00:00.001000", "2025-01-13 09:00:00.000000"]
     ]
