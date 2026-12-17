@@ -300,3 +300,35 @@ def test_mark_gaps_combines_closes_and_data_gaps():
     # Middle of 9 h business time (Mon 16-17, Tue 9-17) = Tue 12:30.
     assert len(gaps) == 1
     assert abs(gaps[0] - dt.datetime(2025, 1, 7, 12, 30)) < dt.timedelta(seconds=1)
+
+
+def test_daily_data_with_missing_days_leaves_the_weekends_out():
+    # Business days of H1 2025 with every seventh one missing (Wed 5 and
+    # Fri 14 March among them). Fri 7 to Mon 10 March is one business day,
+    # as without data mode; the missing days used to raise the gap limit so
+    # that the weekends stayed in.
+    days = pd.bdate_range("2025-01-01", "2025-06-30")
+    days = days[np.arange(len(days)) % 7 != 3]
+    bmap = busdayaxis.BusdayMap(data=days)
+    fri, mon = bmap.to_busday(pd.to_datetime(["2025-03-07", "2025-03-10"]))
+    assert mon - fri == pytest.approx(1.0)
+    assert bmap._busday_kwargs["weekmask"] == "1111100"
+
+
+def test_trades_at_random_times_are_not_cut_into_pieces():
+    # Trades at random times (exponential waits, mean one minute) from 09:00
+    # to 17:00 on two days, no bushours: the data decides. Only the night is
+    # a gap; the axis keeps the whole time span of each day.
+    rng = np.random.default_rng(3)
+    days = []
+    for day in ["2025-01-08", "2025-01-09"]:
+        waits = rng.exponential(60, 600).cumsum()
+        waits = waits[waits < 8 * 3600]
+        days.append(pd.Timestamp(f"{day} 09:00") + pd.to_timedelta(waits, unit="s"))
+    stamps = days[0].append(days[1])
+    bmap = busdayaxis.BusdayMap(data=stamps)
+    assert bmap.knots.gap.sum() == 1
+    first = days[0]
+    pos = bmap.to_busday(first[[0, -1]])
+    span_days = (first[-1] - first[0]) / pd.Timedelta(days=1)
+    assert pos[1] - pos[0] == pytest.approx(span_days)

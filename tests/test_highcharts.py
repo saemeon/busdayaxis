@@ -138,12 +138,17 @@ def test_breaks_busdaycal_holidays():
 def test_breaks_data_gap():
     # Hourly data, none from 10:00 to 15:00. The gap keeps one typical step
     # (half an hour at each side): the break is 10:30 to 14:30. Data mode
-    # keeps all days and hours, so there is no weekly pattern.
+    # keeps all hours; the data has no weekend point, so the weekend (Sat
+    # 00:00 to Mon 00:00, every week) is a break as well.
     dates = pd.date_range("2025-01-06 00:00", "2025-01-06 10:00", freq="h").append(
         pd.date_range("2025-01-06 15:00", "2025-01-06 20:00", freq="h")
     )
     got = bhighcharts.breaks(busdayaxis.BusdayMap(data=dates))
-    assert got == [_brk(_ms("2025-01-06T10:30"), _ms("2025-01-06T14:30"))]
+    week = 7 * 86_400_000
+    assert got == [
+        _brk(_ms("1970-01-10T00:00"), _ms("1970-01-12T00:00"), repeat=week),
+        _brk(_ms("2025-01-06T10:30"), _ms("2025-01-06T14:30")),
+    ]
 
 
 def test_breaks_data_gap_over_night_does_not_overlap_the_pattern():

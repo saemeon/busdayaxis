@@ -424,6 +424,17 @@ class Knots:
     bv: NDArray[np.float64]
 
 
+def _data_weekmask(x: NDArray[np.datetime64]) -> str:
+    """Return the data-mode weekmask: Mon-Fri, plus Sat or Sun if *x* has them.
+
+    The calendar then leaves out a weekend without data for certain; the gap
+    rule alone misses weekends when daily data also has missing days.
+    """
+    days = x[~np.isnat(x)].astype("datetime64[D]")
+    weekday = _weekday_from_days(days)
+    return "11111" + "".join("1" if (weekday == d).any() else "0" for d in (5, 6))
+
+
 def to_days(maxgap: float | dt.timedelta | np.timedelta64) -> float:
     """Return *maxgap* in days."""
     if isinstance(maxgap, dt.timedelta | np.timedelta64):
@@ -456,7 +467,15 @@ def build_knots(
     # The upper quartile, not the median: in data with 30-minute mornings and
     # hourly afternoons, the hourly steps are not gaps.
     typical = float(np.quantile(step, 0.75, method="lower"))
-    limit = 1.5 * typical if maxgap is None else maxgap
+    if maxgap is None:
+        # Regular steps: a step over 1.5 typical steps is a gap. Irregular
+        # steps (trades at random times) spread out; then the limit is an
+        # upper fence in log space, q75 * (q75 / q25) ** 1.5, so that their
+        # longer steps are not cut out as gaps.
+        lower = float(np.quantile(step, 0.25, method="lower"))
+        limit = max(1.5 * typical, typical * (typical / lower) ** 1.5)
+    else:
+        limit = maxgap
     gap = step > limit
     # A gap keeps the width of one typical step, so the seam stays visible.
     # Half a step next to each data point stays to scale (a bar centred on
@@ -704,7 +723,7 @@ class BusdayMap:
                         "1" if self._bushours[i] else "0" for i in range(7)
                     )
                 elif data is not None:
-                    weekmask = "1111111"
+                    weekmask = _data_weekmask(to_datetime64(data).ravel())
                 else:
                     weekmask = "1111100"
             busday_kwargs["weekmask"] = weekmask
@@ -727,7 +746,8 @@ class BusdayMap:
         """Return a copy in data mode, with the gaps of *data*.
 
         The weekmask stays as it was set; pass the data to the constructor to
-        get the data-mode default of all seven days.
+        get the data-mode default (Monday to Friday, and Saturday or Sunday
+        if the data has points on it).
         """
         new = copy.copy(self)
         new._knots = new._build_knots(to_datetime64(data).ravel())
@@ -1001,8 +1021,15 @@ class BusdayMap:
         k = self._knots
         if k is None:
             return closes
-        in_gap, _ = self._in_data_gap(self._busday(closes))
+        u_closes = self._busday(closes)
+        in_gap, _ = self._in_data_gap(u_closes)
         idx = np.nonzero(k.gap)[0]
+        # A close at the end of a gap shares its business time with the next
+        # data point (Tue 17:00 = Wed 09:00): it is part of the gap too.
+        ends = k.u[idx + 1]
+        in_gap |= np.isclose(u_closes[:, None], ends[None, :], rtol=0, atol=1e-9).any(
+            axis=1
+        )
         middles = self._from_busday((k.u[idx] + k.u[idx + 1]) / 2)
         middles = middles[(middles >= lo) & (middles <= hi)]
         return np.unique(np.concatenate((closes[~in_gap], middles)))

@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 
 from busdayaxis import _data
 from busdayaxis._core import (  # noqa: F401  (re-exported for the tests)
+    TZ_WARNING,
     WEEKDAYS,
     WEEKDAYS_MAP,
     BusdayMap,
@@ -278,8 +279,8 @@ class BusdayScale(mscale.ScaleBase):
         The explicit settings apply first: *bushours*, *weekmask*,
         *holidays* and *busdaycal* collapse their off-times, then the data
         mode shrinks the gaps that remain. In data mode the *weekmask*
-        defaults to all seven days (unless *bushours* is a mapping), so only
-        the data decides which days stay.
+        defaults to Monday to Friday, plus Saturday or Sunday if the data has
+        points on it (unless *bushours* is a mapping).
 
         ```python
         ax.plot(dates, values)
@@ -299,7 +300,9 @@ class BusdayScale(mscale.ScaleBase):
         Smallest step that counts as a gap in data mode. A float is in days.
         Measured in business time, after the explicit settings collapsed
         their off-times. Default ``None``: 1.5 times the typical step (the
-        upper quartile of the steps).
+        upper quartile of the steps). If the steps are irregular (trades at
+        random times), the limit is higher, so that their longer steps are
+        not gaps.
 
     Notes
     -----
@@ -411,27 +414,22 @@ class BusdayScale(mscale.ScaleBase):
         self._data_auto = isinstance(data, str)
         if self._data_auto:
             data = None
-            # The data-mode default: all seven days, the data decides.
-            if (
-                weekmask is None
-                and busdaycal is None
-                and not isinstance(bushours, dict)
-            ):
-                weekmask = "1111111"
         elif data is not None and np.asarray(data).dtype.kind in "fiu":
             data = num_to_datetime64(np.asarray(data, dtype=float).ravel())
-        self._map = BusdayMap(
-            bushours,
-            weekmask,
-            holidays,
-            busdaycal,
-            data=cast("ArrayLike | None", data),
-            spacing=spacing,
-            maxgap=maxgap,
-        )
+        # Kept for data="auto": the map is built again once the data is known,
+        # so that the data-mode defaults (the weekmask) follow the data.
+        self._map_args = (bushours, weekmask, holidays, busdaycal)
+        self._spacing = spacing
+        self._maxgap = maxgap
+        self._map = self._new_map(cast("ArrayLike | None", data))
 
         # ScaleBase ignores *axis*; pass None so this works on all versions.
         super().__init__(None)
+
+    def _new_map(self, data: ArrayLike | None) -> BusdayMap:
+        return BusdayMap(
+            *self._map_args, data=data, spacing=self._spacing, maxgap=self._maxgap
+        )
 
     @property
     def busday_map(self) -> BusdayMap:
@@ -466,7 +464,13 @@ class BusdayScale(mscale.ScaleBase):
                     stacklevel=4,
                 )
             else:
-                self._map = self._map.with_data(num_to_datetime64(values))
+                self._map = self._new_map(num_to_datetime64(values))
+
+        # Matplotlib converts time-zone-aware dates to UTC numbers before the
+        # scale sees them, so the core's warning cannot fire; the axis units
+        # still hold the time zone.
+        if isinstance(axis.get_units(), dt.tzinfo):
+            warnings.warn(TZ_WARNING, UserWarning, stacklevel=4)
 
         axis_state = cast(_AxisBusdayState, axis)
         axis_state._busday_kwargs = self._busday_kwargs.copy()

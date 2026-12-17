@@ -1,6 +1,7 @@
 """Regression tests for bugs fixed in 0.2.2."""
 
 import datetime as dt
+import warnings
 
 import matplotlib
 import matplotlib.dates as mdates
@@ -288,3 +289,28 @@ def test_default_ticks_eight_weeks_fall_on_every_monday():
 def test_default_ticks_two_weeks_fall_on_every_business_day():
     ticks = _default_ticks(pd.bdate_range("2025-01-06", periods=10), "%a %d")
     assert ticks == [f"{d:%a %d}" for d in pd.bdate_range("2025-01-06", periods=10)]
+
+
+# ── Time-zone-aware data on a Matplotlib axis warns ───────────────────────────
+
+
+@pytest.mark.parametrize("tz", ["Europe/Zurich", "UTC"])
+def test_tz_aware_data_on_the_scale_warns(tz):
+    # Matplotlib stores tz-aware dates as UTC numbers, so business hours
+    # apply to UTC: Zurich 09:00 is 08:00 UTC and lands on the 09:00 open.
+    dates = pd.date_range("2025-03-03 09:00", periods=8, freq="h", tz=tz)
+    fig, ax = plt.subplots()
+    ax.plot(dates, range(8))
+    with pytest.warns(UserWarning, match="time-zone-aware"):
+        ax.set_xscale("busday", bushours=(9, 17))
+    plt.close(fig)
+
+
+def test_naive_data_on_the_scale_does_not_warn():
+    dates = pd.date_range("2025-03-03 09:00", periods=8, freq="h")
+    fig, ax = plt.subplots()
+    ax.plot(dates, range(8))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        ax.set_xscale("busday", bushours=(9, 17))
+    plt.close(fig)
