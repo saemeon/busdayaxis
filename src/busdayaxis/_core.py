@@ -828,7 +828,8 @@ class BusdayMap:
                 # Whole weeks: the first business day of every n-th calendar
                 # week, so a holiday does not shift the ticks to other weekdays.
                 week = (days - _ANCHOR).astype(np.int64) // 7
-                first = np.r_[True, week[1:] != week[:-1]]
+                before = np.busday_offset(days, -1, **self._busday_kwargs)
+                first = week != (before - _ANCHOR).astype(np.int64) // 7
                 keep = first & (week % (interval // per_week) == 0)
                 return days[keep].astype("datetime64[us]")
             index = np.busday_count(_ANCHOR, days, **self._busday_kwargs)

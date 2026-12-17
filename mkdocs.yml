@@ -13,11 +13,11 @@ nav:
   - API: "api.md"
   - Examples: "generated/gallery"
   - Plotting libraries:
+      - "seaborn, pandas, mplfinance, Prophet": "libraries/matplotlib-based.md"
       - Altair: "libraries/altair.md"
       - Bokeh and hvPlot: "libraries/bokeh.md"
       - dygraphs: "libraries/dygraphs.md"
       - plotly: "libraries/plotly.md"
-      - "seaborn, pandas, mplfinance, Prophet": "libraries/matplotlib-based.md"
       - plotnine: "libraries/plotnine.md"
 
 theme:

@@ -121,6 +121,8 @@ def test_pandas_plot_regular_frequency_needs_x_compat():
     _assert_business_hours(_line_screen_x(ax.get_lines()[0]))
 
 
+# pandas itself reads the `locs` attribute that Matplotlib 3.11 deprecates.
+@pytest.mark.filterwarnings("ignore:The locs attribute was deprecated")
 def test_pandas_plot_regular_frequency_without_x_compat_plots_periods():
     # Guards the advice to pass x_compat=True: without it, pandas puts
     # period ordinals (hours since 1970) on the axis, not Matplotlib dates.

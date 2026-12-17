@@ -212,3 +212,6 @@ def test_weekly_ticks_start_each_week_despite_holidays():
     bmap = busdayaxis.BusdayMap(holidays=["2025-01-20"])
     t = bmap.ticks("2025-01-06", "2025-02-07", freq="W", fmt="%a %d")
     assert t.labels == ["Mon 06", "Mon 13", "Tue 21", "Mon 27", "Mon 03"]
+    # A view that starts mid-week has no tick until the next week starts.
+    t = bmap.ticks("2025-01-08", "2025-02-07", freq="W", fmt="%a %d")
+    assert t.labels == ["Mon 13", "Tue 21", "Mon 27", "Mon 03"]
