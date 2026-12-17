@@ -85,7 +85,7 @@ Time series that only evolve on business days — prices, signals, operational m
 
 - `holidays_from_exchange` to build the `holidays=` list automatically from any `exchange_calendars` or `pandas_market_calendars` calendar object
 
-- `BusdayAutoLocator` and `BusdayConciseFormatter` (opt-in): ticks and concise labels that count business time, the same as `busdayaxis` gives other libraries
+- `BusdayAutoLocator` and `BusdayConciseFormatter` (the scale's default): ticks and concise labels that count business time, the same as `busdayaxis` gives other libraries
 
 ### seaborn, pandas, mplfinance, Prophet
 
@@ -274,7 +274,7 @@ The default `BusdayScale()` is equivalent to `ax.set_xscale("busday")`: both com
 
 ### Custom tick placement
 
-`busdayaxis` provides business-day-aware wrappers for every standard Matplotlib date locator. Each wrapper delegates tick placement to the underlying locator and then filters out any ticks that fall on non-business days or outside active business hours.
+The default ticks are `BusdayAutoLocator` and `BusdayConciseFormatter`. For other ticks, `busdayaxis` provides business-day-aware wrappers for every standard Matplotlib date locator. Each wrapper delegates tick placement to the underlying locator and then filters out any ticks that fall on non-business days or outside active business hours.
 
 | `busdayaxis` locator | Wraps                       |
 |----------------------|-----------------------------|

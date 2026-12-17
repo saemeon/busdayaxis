@@ -54,8 +54,6 @@ ax1.set_title("Problem: the forecast runs across the weekends (shaded)")
 
 model.plot(forecast, ax=ax2)
 ax2.set_xscale("busday")
-ax2.xaxis.set_major_locator(busdayaxis.BusdayAutoLocator())
-ax2.xaxis.set_major_formatter(busdayaxis.BusdayConciseFormatter())
 busdayaxis.mark_gaps(ax2)
 ax2.set_title('Fix: ax.set_xscale("busday")')
 _ = fig.tight_layout()

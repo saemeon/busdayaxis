@@ -3,10 +3,9 @@ Matplotlib scale that compresses non-business days and off-hours, with business-
 
 ## In progress
 ## Todo
-- Before the next release: review the CHANGELOG entries that the adapter branches added (seaborn.objects, bqplot, pyqtgraph, ECharts, Highcharts, dashboards), and add the ones not there yet: Matplotlib is an extra (`busdayaxis[matplotlib]`), `busdayaxis.seaborn.Busday`, `bqplot.axis_ticks` renamed `axis`. Owner: reminder asked for 2026-12-17.
+- Before the next release: review the CHANGELOG entries that the adapter branches added (seaborn.objects, bqplot, pyqtgraph, ECharts, Highcharts, dashboards), and add the ones not there yet: Matplotlib is an extra (`busdayaxis[matplotlib]`), `busdayaxis.seaborn.Busday`, `bqplot.axis_ticks` renamed `axis`, the default ticks of the scale are now `BusdayAutoLocator` and `BusdayConciseFormatter` (every figure's ticks change). Owner: reminder asked for 2026-12-17.
 ## Review
 - Neutral core, ticks and plotly adapter (PR 5, branch `dev`): data mode, `BusdayMap`, `BusdayMap.ticks` with `BusdayAutoLocator`/`BusdayConciseFormatter`, `busdayaxis.plotly`. Owner: review on GitHub; open the plotly examples in the docs gallery (`examples/2_plotly/`).
-  - Q: Make `BusdayAutoLocator` and `BusdayConciseFormatter` the scale's defaults (answers "Auto tick spacing")? Changes the ticks of every figure; needs the pixel check and a release note. Comparison: `tmp/ticks_default_vs_busdaymap.png`.
 ## Ideas
 - README wording: "nearest *preceding* business hour" contradicts its own Mon 08:00 → 09:00 example
 
@@ -14,7 +13,7 @@ Matplotlib scale that compresses non-business days and off-hours, with business-
 
 #### Bugs from the 2026-10 review
 done when: each subtask is reproduced and fixed with a regression test, or closed as not a bug in `devdocs/log.md`
-- [ ] Auto tick spacing (medium, unverified): the default `AutoDateLocator` picks its interval from the calendar span, not the business-time span; short sessions can get zero ticks or uneven spacing (2/4/2/6 business days)
+- [x] Auto tick spacing (fixed 2026-12-17: the default ticks are now `BusdayAutoLocator`, which measures business time; comparison `tmp/ticks_default_vs_busdaymap.png`): the default `AutoDateLocator` picks its interval from the calendar span, not the business-time span; short sessions can get zero ticks or uneven spacing (2/4/2/6 business days)
 - [ ] `MidBusdayLocator` ignores data gaps in data mode (found 2026-12-17)
 - [ ] `MidBusdayLocator` with a lunch break (unverified): wall-clock midpoint (13:00 for `[(9,12),(13,17)]`), not the midpoint of active time
 - [ ] `mark_gaps` (unverified): `lw=` raises with `style="broken"`/`"both"` (use `cbook.normalize_kwargs`); a seam where intervals touch (`[(9,12),(12,17)]`); marks don't update on zoom or pan; a second call duplicates the artists

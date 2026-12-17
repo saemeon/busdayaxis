@@ -38,7 +38,11 @@ from busdayaxis._core import (  # noqa: F401  (re-exported for the tests)
     _weekday_from_days,
 )
 from busdayaxis._dates import datetime64_to_num, num_to_datetime64
-from busdayaxis._locator import AutoDateLocator, BusdayLocator
+from busdayaxis._locator import (
+    BusdayAutoLocator,
+    BusdayConciseFormatter,
+    BusdayLocator,
+)
 
 
 def _accept_legacy_axis(init: Callable[..., None]) -> Callable[..., None]:
@@ -477,18 +481,25 @@ class BusdayScale(mscale.ScaleBase):
         if converter is None:
             axis.update_units(dt.datetime(1970, 1, 1))
 
-        if not isinstance(axis.get_major_locator(), BusdayLocator):
-            majloc = AutoDateLocator()
+        # Default ticks: BusdayMap.ticks, which measure the view in business
+        # time. A busday locator set before keeps its place.
+        current_locator = axis.get_major_locator()
+        if not isinstance(current_locator, BusdayLocator | BusdayAutoLocator):
+            majloc = BusdayAutoLocator()
             majloc.set_axis(axis)
             axis.set_major_locator(majloc)
+            current_locator = majloc
 
-        if not isinstance(axis.get_major_formatter(), mdates.DateFormatter):
-            current_locator = axis.get_major_locator()
+        formatter = axis.get_major_formatter()
+        if not isinstance(formatter, mdates.DateFormatter | BusdayConciseFormatter):
             if isinstance(current_locator, BusdayLocator):
-                current_locator = current_locator.base_locator
-            # Datetimes are naive wall-clock time: label them in UTC, not in
-            # rcParams["timezone"], so labels match the plotted values.
-            majfmt = mdates.AutoDateFormatter(current_locator, tz=dt.timezone.utc)
+                # Datetimes are naive wall-clock time: label them in UTC, not
+                # in rcParams["timezone"], so labels match the plotted values.
+                majfmt = mdates.AutoDateFormatter(
+                    current_locator.base_locator, tz=dt.timezone.utc
+                )
+            else:
+                majfmt = BusdayConciseFormatter()
             axis.set_major_formatter(majfmt)
 
     def limit_range_for_scale(

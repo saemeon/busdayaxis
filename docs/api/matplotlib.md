@@ -26,7 +26,7 @@ The busday scale and its locators, for Matplotlib and for the libraries that dra
         - SecondLocator
         - WeekdayLocator
 
-## Ticks from the core
+## Default ticks
 
 ::: busdayaxis
     options:
@@ -124,12 +124,12 @@ fig.update_xaxes(rangebreaks=bplotly.rangebreaks(busdayaxis.BusdayMap()))
 
 Example: [Prophet](../generated/gallery/1_other_libraries/plot_prophet.md).
 
-### Ticks over several weeks
+### Ticks
 
-On daily data over several weeks, the default ticks of the busday scale can stop part of the way along the axis. The examples use the opt-in ticks:
+The default ticks of the busday scale are `BusdayAutoLocator` and `BusdayConciseFormatter`: they count business time, and they are the ticks `busdayaxis` gives the other libraries. A date formatter that a library sets itself stays; mplfinance sets one. For the busday labels there, set the formatter after the scale:
 
 ```python
-ax.xaxis.set_major_locator(busdayaxis.BusdayAutoLocator())
+ax.set_xscale("busday")
 ax.xaxis.set_major_formatter(busdayaxis.BusdayConciseFormatter())
 ```
 

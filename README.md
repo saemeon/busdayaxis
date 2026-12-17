@@ -96,7 +96,7 @@ Time series that only evolve on business days — prices, signals, operational m
 
 - `holidays_from_exchange` to build the `holidays=` list automatically from any `exchange_calendars` or `pandas_market_calendars` calendar object
 
-- `BusdayAutoLocator` and `BusdayConciseFormatter` (opt-in): ticks and concise labels that count business time, the same as `busdayaxis` gives other libraries
+- `BusdayAutoLocator` and `BusdayConciseFormatter` (the scale's default): ticks and concise labels that count business time, the same as `busdayaxis` gives other libraries
 
 ### seaborn, pandas, mplfinance, Prophet
 

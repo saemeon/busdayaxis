@@ -56,7 +56,9 @@ def test_rcparams_timezone_does_not_shift_locators_or_gaps():
 
         labels = [t.get_text() for t in ax.get_xticklabels()]
         plt.close(fig)
-    assert "01-06 10" in labels  # labelled in wall-clock time, not New York
+    # Labelled in wall-clock time, not New York time (05:00).
+    assert "10:00" in labels
+    assert "05:00" not in labels
 
 
 # ── set_xscale before plotting keeps the busday locator ───────────────────────
@@ -69,7 +71,7 @@ def test_set_xscale_before_plot_keeps_busday_locator():
     ax.plot(dates, range(30))
     fig.canvas.draw()
 
-    assert isinstance(ax.xaxis.get_major_locator(), busdayaxis.BusdayLocator)
+    assert isinstance(ax.xaxis.get_major_locator(), busdayaxis.BusdayAutoLocator)
     assert _weekdays(ax.get_xticks()).isdisjoint({"Sat", "Sun"})
     plt.close(fig)
 
@@ -214,7 +216,7 @@ def test_microsecond_locator_ticks_are_distinct():
     plt.close(fig)
 
 
-def test_default_ticks_a_week_apart_move_off_weekends():
+def test_auto_date_locator_ticks_a_week_apart_move_off_weekends():
     # 40 business days from Mon 6 January 2025 (to Fri 28 February). The
     # default locator proposes days 1, 8, 15, 22 of each month; 1, 8, 15 and
     # 22 February are Saturdays and used to be dropped, leaving February
@@ -223,6 +225,7 @@ def test_default_ticks_a_week_apart_move_off_weekends():
     fig, ax = plt.subplots()
     ax.plot(dates, np.arange(40))
     ax.set_xscale("busday")
+    ax.xaxis.set_major_locator(busdayaxis.AutoDateLocator())
     fig.canvas.draw()
     ticks = [mdates.num2date(t).strftime("%Y-%m-%d") for t in ax.get_xticks()]
     plt.close(fig)
@@ -232,13 +235,14 @@ def test_default_ticks_a_week_apart_move_off_weekends():
     ]  # fmt: skip
 
 
-def test_default_ticks_a_few_days_apart_still_skip_weekends():
+def test_auto_date_locator_ticks_a_few_days_apart_still_skip_weekends():
     # Ten business days: ticks every second day. A tick on a weekend is
     # dropped, as before, not moved onto the next day's tick.
     dates = pd.bdate_range("2025-01-06", periods=10)
     fig, ax = plt.subplots()
     ax.plot(dates, np.arange(10))
     ax.set_xscale("busday")
+    ax.xaxis.set_major_locator(busdayaxis.AutoDateLocator())
     fig.canvas.draw()
     ticks = [mdates.num2date(t).strftime("%a %d") for t in ax.get_xticks()]
     plt.close(fig)
@@ -256,3 +260,31 @@ def test_to_datetime64_list_mixing_string_and_tz_aware_timestamp():
         ["2025-01-02T10:00", "2025-01-03T09:00"], dtype="datetime64[us]"
     )
     np.testing.assert_array_equal(out, expected)
+
+
+# ── Default ticks: BusdayMap.ticks, in business time ──────────────────────────
+
+
+def _default_ticks(dates, fmt):
+    fig, ax = plt.subplots()
+    ax.plot(dates, np.arange(len(dates)))
+    ax.set_xscale("busday")
+    fig.canvas.draw()
+    ticks = [mdates.num2date(t).strftime(fmt) for t in ax.get_xticks()]
+    plt.close(fig)
+    return ticks
+
+
+def test_default_ticks_eight_weeks_fall_on_every_monday():
+    # 40 business days from Mon 6 January 2025: a tick each Monday, so
+    # February has ticks and none falls on a weekend.
+    ticks = _default_ticks(pd.bdate_range("2025-01-06", periods=40), "%Y-%m-%d %a")
+    assert ticks == [
+        f"{d:%Y-%m-%d} Mon"
+        for d in pd.date_range("2025-01-06", "2025-03-03", freq="W-MON")
+    ]
+
+
+def test_default_ticks_two_weeks_fall_on_every_business_day():
+    ticks = _default_ticks(pd.bdate_range("2025-01-06", periods=10), "%a %d")
+    assert ticks == [f"{d:%a %d}" for d in pd.bdate_range("2025-01-06", periods=10)]
