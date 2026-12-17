@@ -129,3 +129,14 @@ The menu had API, Plotting libraries and Examples side by side, and each library
 
 ## [2026-12-17] done | Matplotlib groups first in the gallery
 The gallery sections that use the busday scale come first, each headed "Matplotlib: …": the folders are `0_financial_plots` and `1_other_libraries`, as mkdocs-gallery sorts sub-galleries by folder name (its `subsection_order` is broken in 0.10.4) and cannot nest them. Their page URLs changed. The known-limitations example (non-linear scales and `vlines`) is now `examples/plot_9d_known_limitations.py`, last in the Matplotlib section.
+
+## [2026-12-17] decision | bqplot adapter: Python ticks, a Python zoom observer
+bqplot issue 801 asks for a discontinuous `DateScale`. bqplot has no tick callback in JavaScript, so `busdayaxis.bqplot` plots `to_busday(dates)` on a `LinearScale` and sets `Axis.tick_values` and `Axis.tick_labels` from `BusdayMap.ticks`. `link_zoom` observes `scale.min`/`scale.max` (set by `PanZoom`) and recomputes the ticks in Python. It works in a live kernel only; the static gallery pages keep the ticks of the full range. Not done: a custom bqplot JavaScript scale or axis (a separate npm package to maintain).
+
+## [2026-12-17] finding | bqplot details
+- `Axis.tick_labels` is looked up in JavaScript by the tick value as a string: a float key must be written as JavaScript writes it (`14354`, not `14354.0`). `_js_key` does this; a test guards it.
+- bqplot 0.13 `Axis` has no `orientation`; use `side="left"`. Passing it gives only a traitlets `DeprecationWarning`.
+- One `Lines` mark with 2-D x and `fill="inside"` drew some boxes but not the weekend box in the gallery; one mark per box draws all.
+- mkdocs-gallery re-runs an example only when its own file changes, not when its `_compare_*.py` helper changes: delete `docs/generated/gallery/<lib>/*.md5` to force it.
+- `to_datetime64` recurses without end on a list that mixes a string and a time-zone-aware `Timestamp` (pre-existing); `link_zoom` converts *start* and *end* one at a time.
+
