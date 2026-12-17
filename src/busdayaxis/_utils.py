@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from busdayaxis._data import GAP_MARK_ATTR
 from busdayaxis._dates import datetime64_to_num, num_to_datetime64
 
 if TYPE_CHECKING:
@@ -125,7 +126,8 @@ def mark_gaps(
 
     Draws a visual indicator at every point where the axis collapses a gap
     (end of a session, overnight, weekend, holiday). Useful for signalling
-    to the reader that time has been removed.
+    to the reader that time has been removed. In data mode (``data=``), a
+    data gap is marked in the middle of its shrunk step.
 
     Parameters
     ----------
@@ -194,6 +196,8 @@ def mark_gaps(
         for x in gap_positions:
             artists.extend(_draw_broken_marks(ax, x, size=size, **kw))
 
+    for artist in artists:
+        setattr(artist, GAP_MARK_ATTR, True)
     return artists
 
 
@@ -241,7 +245,26 @@ def _find_gap_positions(ax: Axes, scale) -> list[float]:
             if vmin_mpl <= mpl_num <= vmax_mpl:
                 gap_positions.add(round(mpl_num, 10))
 
-    return sorted(gap_positions)
+    knots = scale._knots
+    if knots is None:
+        return sorted(gap_positions)
+
+    # Data mode: a close inside a data gap is part of that gap; mark the data
+    # gap once, in the middle of its shrunk step.
+    closes = np.array(sorted(gap_positions), dtype=float)
+    busday = scale._busday_transform()
+    u = np.asarray(busday.transform(closes), dtype=float) if len(closes) else closes
+    nxt = np.searchsorted(knots.u, u, side="right")
+    prev = np.clip(nxt - 1, 0, len(knots.gap) - 1)
+    in_gap = (nxt >= 1) & (nxt < len(knots.u)) & knots.gap[prev] & (u > knots.u[prev])
+    positions = set(closes[~in_gap].tolist())
+
+    # The middle of a data gap in business time lies in the cut-out part.
+    k = np.nonzero(knots.gap)[0]
+    middle = (knots.u[k] + knots.u[k + 1]) / 2
+    x = np.asarray(busday.inverted().transform(middle), dtype=float)
+    positions.update(round(float(p), 10) for p in x if vmin_mpl <= p <= vmax_mpl)
+    return sorted(positions)
 
 
 def _draw_broken_marks(ax: Axes, x: float, size: float = 10, **kwargs) -> list[Artist]:

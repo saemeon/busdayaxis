@@ -20,3 +20,12 @@ Toolkit item "Tooling baseline".
 - ruff: full library rules; `--fix` only (owner: the rest is fixed by later edits): 145 → 133 errors.
 - ty: 0 diagnostics.
 - Tests run in copies outside the repo, before (main) and after (branch): 247 passed → 247 passed.
+
+## [2026-12-17] decision | Data mode of the busday scale
+Owner's choice 2026-12-17 (asked from snbplt, whose Gallery Portal export uses a discontinuous time axis): design C with `data="auto"`. `BusdayScale(..., data=None | array-like | "auto", spacing="time" | "equal", maxgap=None)`, keyword-only.
+- Explicit settings apply first, then the data gaps are cut in business time. In data mode the weekmask defaults to all seven days.
+- Gap: a step > `maxgap`, default 1.5 × the typical step. Typical step = upper quartile of the steps (`method="lower"`), not the median: with 30-minute mornings and hourly afternoons, the median counts every hourly step as a gap.
+- A gap keeps one typical step of width; half of it on each side stays to scale, the middle is cut out, so a bar centred on a data point keeps its shape (with the old even shrink, a Friday bar lost two thirds of its right half).
+- `"auto"` is a snapshot when the scale is set (lines, collections, bars by centre; shared axes included; `mark_gaps` artists skipped). Refresh at draw time was not built (no clean Matplotlib hook).
+- Day-level ticks inside a gap move to the next data point (one tick per position); finer ticks inside a gap are dropped. `mark_gaps` marks each data gap once, and drops session closes inside a data gap.
+- Not covered: `MidBusdayLocator` ignores the data gaps. No row in `tests/test_invariants.py`: its reference is `np.busday_count` and knows no data gaps; `tests/test_data_mode.py` has hand-worked values instead.

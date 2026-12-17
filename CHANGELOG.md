@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Data mode: `ax.set_xscale("busday", data="auto")` leaves out the time
+  without data, taken from the plotted artists (or from `data=dates`).
+  `spacing="equal"` gives every entry the same width, as on a discontinuous
+  time axis; `maxgap` sets the smallest step that counts as a gap. Works
+  together with `bushours`, `weekmask`, `holidays` and `busdaycal`.
+
 ## [0.3.1] — 2026-10-20
 
 ### Fixed

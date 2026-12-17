@@ -178,7 +178,12 @@ class BusdayLocator(mdates.DateLocator):
         else:
             bushour_mask = within_hours
 
-        return ticks_arr[busday_mask & bushour_mask].tolist()
+        kept = ticks_arr[busday_mask & bushour_mask]
+        # Data mode of the scale: no ticks inside a data gap.
+        snap = getattr(getattr(self.axis, "_scale", None), "_snap_to_data", None)
+        if snap is not None:
+            kept = snap(kept, keep_day_ticks=keep_midnight_ticks)
+        return kept.tolist()
 
     def __call__(self) -> Sequence[float]:
         return self._filter_ticks(self.base_locator())

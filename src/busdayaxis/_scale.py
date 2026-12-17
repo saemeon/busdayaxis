@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import datetime as dt
 import functools
+import warnings
 from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING, Protocol, cast
 
@@ -18,6 +19,7 @@ if TYPE_CHECKING:
     from matplotlib.axis import Axis
     from numpy.typing import ArrayLike, NDArray
 
+from busdayaxis import _data
 from busdayaxis._dates import (
     US_PER_DAY,
     datetime64_to_num,
@@ -557,6 +559,48 @@ class BusdayScale(mscale.ScaleBase):
         ax.set_xscale("busday", busdaycal=cal)
         ```
 
+    data : array-like, "auto" or None, optional
+        Data mode: leave out the time where there is no data. Each step
+        between two neighbouring data points that is larger than *maxgap* is
+        a gap: the axis shrinks it to the width of one typical step (the
+        upper quartile of the steps), and ticks inside it are dropped or
+        moved to the next data point. Half a typical step next to each data
+        point stays to scale, so a bar centred on a point keeps its shape.
+        Default ``None`` (no data mode).
+
+        - Array-like of datetimes (or Matplotlib date numbers): the data.
+        - ``"auto"``: the x values of the artists on the Axes (and on Axes
+          that share this axis) when the scale is set: lines, scatter points,
+          filled areas, line collections and bars (by their centre). Set the
+          scale after you plot. Data plotted later does not change the axis;
+          set the scale again to update it.
+
+        The explicit settings apply first: *bushours*, *weekmask*,
+        *holidays* and *busdaycal* collapse their off-times, then the data
+        mode shrinks the gaps that remain. In data mode the *weekmask*
+        defaults to all seven days (unless *bushours* is a mapping), so only
+        the data decides which days stay.
+
+        ```python
+        ax.plot(dates, values)
+        ax.set_xscale("busday", data="auto")
+        ax.set_xscale("busday", data=dates, spacing="equal")
+        ```
+
+    spacing : {"time", "equal"}, optional
+        Width of a step between two data points in data mode.
+
+        - ``"time"``: proportional to business time; a gap gets the width
+          of one typical step. Default.
+        - ``"equal"``: every step has the same width, gaps included: one
+          entry after the other, as on a discontinuous time axis.
+
+    maxgap : float, datetime.timedelta or numpy.timedelta64, optional
+        Smallest step that counts as a gap in data mode. A float is in days.
+        Measured in business time, after the explicit settings collapsed
+        their off-times. Default ``None``: 1.5 times the typical step (the
+        upper quartile of the steps).
+
     Notes
     -----
     - **Clipping:** Timestamps outside ``bushours`` are clipped to the nearest
@@ -657,7 +701,22 @@ class BusdayScale(mscale.ScaleBase):
         weekmask: ArrayLike | None = None,
         holidays: ArrayLike | Sequence[str | dt.date | np.datetime64] | None = None,
         busdaycal: np.busdaycalendar | None = None,
+        *,
+        data: ArrayLike | str | None = None,
+        spacing: str = "time",
+        maxgap: float | dt.timedelta | np.timedelta64 | None = None,
     ) -> None:
+        if spacing not in _data.SPACINGS:
+            raise ValueError(f"spacing must be 'time' or 'equal', got {spacing!r}")
+        if isinstance(data, str) and data != "auto":
+            raise ValueError(f"data must be array-like, 'auto' or None, got {data!r}")
+        self._spacing = spacing
+        self._maxgap = None if maxgap is None else _data.to_days(maxgap)
+        if self._maxgap is not None and self._maxgap <= 0:
+            raise ValueError(f"maxgap must be positive, got {maxgap!r}")
+        self._data_auto = isinstance(data, str)
+        self._knots: _data.Knots | None = None
+
         self._bushours_dict = _normalize_bushours(bushours)
         self._weights = _total_durations(self._bushours_dict)
         busday_kwargs: dict = {}
@@ -671,6 +730,9 @@ class BusdayScale(mscale.ScaleBase):
                     weekmask = "".join(
                         "1" if self._bushours_dict[i] else "0" for i in range(7)
                     )
+                elif data is not None:
+                    # Data mode: the data decides which days stay.
+                    weekmask = "1111111"
                 else:
                     weekmask = "1111100"
             busday_kwargs["weekmask"] = weekmask
@@ -684,10 +746,13 @@ class BusdayScale(mscale.ScaleBase):
 
         self._busday_kwargs = busday_kwargs
 
+        if data is not None and not self._data_auto:
+            self._set_data(_data.to_date_numbers(data))
+
         # ScaleBase ignores *axis*; pass None so this works on all versions.
         super().__init__(None)
 
-    def get_transform(self) -> BusdayTransform:
+    def _busday_transform(self) -> BusdayTransform:
         return BusdayTransform(
             self._bushours_dict,
             self._calendar_days,
@@ -696,10 +761,59 @@ class BusdayScale(mscale.ScaleBase):
             **self._busday_kwargs,
         )
 
+    def _set_data(self, x: NDArray[np.float64]) -> None:
+        u = np.asarray(self._busday_transform().transform(x), dtype=float)
+        self._knots = _data.build_knots(
+            x, u, maxgap=self._maxgap, spacing=self._spacing
+        )
+        if self._knots is None:
+            warnings.warn(
+                "busday data mode: fewer than two distinct data points; "
+                "no gaps are left out."
+                + (" Set the scale after you plot." if self._data_auto else ""),
+                UserWarning,
+                stacklevel=4,
+            )
+
+    def _snap_to_data(
+        self, ticks: NDArray[np.float64], *, keep_day_ticks: bool
+    ) -> NDArray[np.float64]:
+        """Drop ticks inside a data gap, or move day ticks to the next point."""
+        k = self._knots
+        if k is None or len(ticks) == 0:
+            return ticks
+        u = np.asarray(self._busday_transform().transform(ticks), dtype=float)
+        nxt = np.searchsorted(k.u, u, side="right")
+        inside = (nxt >= 1) & (nxt < len(k.u))
+        prev = np.clip(nxt - 1, 0, len(k.gap) - 1)
+        in_gap = inside & k.gap[prev] & (u > k.u[prev])
+        if not np.any(in_gap):
+            return ticks
+        if not keep_day_ticks:
+            return ticks[~in_gap]
+        nxt = np.clip(nxt, 0, len(k.x) - 1)
+        moved = np.where(in_gap, k.x[nxt], ticks)
+        u = np.where(in_gap, k.u[nxt], u)
+        # One tick per axis position; a tick that was not moved wins.
+        order = np.lexsort((in_gap, u))
+        _, first = np.unique(u[order], return_index=True)
+        return np.sort(moved[order][first])
+
+    def get_transform(self) -> mtransforms.Transform:
+        busday = self._busday_transform()
+        if self._knots is None:
+            return busday
+        return busday + _data.DataGapTransform(self._knots)
+
     def set_default_locators_and_formatters(self, axis: Axis) -> None:
         class _AxisBusdayState(Protocol):
             _busday_kwargs: dict[str, object]
             _bushours: dict[int, list[tuple[float, float]]]
+
+        if self._data_auto:
+            # Matplotlib calls get_transform() only after this method, so the
+            # snapshot is in place for the axis transform.
+            self._set_data(_data.collect_values(axis))
 
         axis_state = cast(_AxisBusdayState, axis)
         axis_state._busday_kwargs = self._busday_kwargs.copy()
