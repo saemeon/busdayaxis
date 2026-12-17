@@ -12,38 +12,21 @@ import: the results are dicts for ``fig.update_xaxes(...)``.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 import numpy as np
 
-from busdayaxis._core import BusdayMap, to_datetime64
+from busdayaxis._core import BusdayMap, _cut_out, _view, to_datetime64
 
 if TYPE_CHECKING:
     from numpy.typing import ArrayLike, NDArray
 
 __all__ = ["rangebreaks", "tickvals"]
 
-_ONE_DAY = np.timedelta64(1, "D")
-
 
 def _date_strings(dates: NDArray[np.datetime64]) -> list[str]:
     """Return plotly date strings ("2025-01-06 09:00:00.000000")."""
     return [s.replace("T", " ") for s in np.datetime_as_string(dates, unit="us")]
-
-
-def _view(
-    busday_map: BusdayMap, start: ArrayLike | None, end: ArrayLike | None
-) -> tuple[np.datetime64, np.datetime64] | None:
-    knots = busday_map.knots
-    if start is None and knots is not None:
-        start = knots.x[0]
-    if end is None and knots is not None:
-        end = knots.x[-1]
-    if start is None or end is None:
-        return None
-    lo = cast("np.datetime64", to_datetime64(start)[()])
-    hi = cast("np.datetime64", to_datetime64(end)[()])
-    return (lo, hi) if lo <= hi else (hi, lo)
 
 
 def _pattern_breaks(busday_map: BusdayMap) -> list[dict] | None:
@@ -87,62 +70,6 @@ def _pattern_breaks(busday_map: BusdayMap) -> list[dict] | None:
                 {"pattern": "day of week", "bounds": [(i + 1) % 7, (j + 1) % 7]}
             )
     return breaks
-
-
-def _cut_out(
-    busday_map: BusdayMap, lo: np.datetime64, hi: np.datetime64
-) -> NDArray[np.datetime64]:
-    """Return the time the map collapses between *lo* and *hi*.
-
-    An ``(n, 2)`` array of disjoint, sorted ``[start, end]`` intervals:
-    off-days, off-hours and, in data mode, the cut-out part of each gap.
-    """
-    days = np.arange(
-        lo.astype("datetime64[D]") - _ONE_DAY,
-        hi.astype("datetime64[D]") + 2 * _ONE_DAY,
-        dtype="datetime64[D]",
-    )
-    on_day = np.is_busday(days, **busday_map._busday_kwargs)
-    weekday = (days.astype(np.int64) + 3) % 7
-    sessions = []
-    for day, is_on, wd in zip(days, on_day, weekday, strict=True):
-        if not is_on:
-            continue
-        start = day.astype("datetime64[us]")
-        for s, e in busday_map._bushours[int(wd)]:
-            sessions.append((start + _hours(s), start + _hours(e)))
-    # The complement of the sessions, within the padded days.
-    edges = [days[0].astype("datetime64[us]")]
-    cuts = []
-    for s, e in sessions:
-        if s > edges[-1]:
-            cuts.append((edges[-1], s))
-        edges.append(max(edges[-1], e))
-    end_all = days[-1].astype("datetime64[us]") + _ONE_DAY
-    if end_all > edges[-1]:
-        cuts.append((edges[-1], end_all))
-
-    knots = busday_map.knots
-    if knots is not None:
-        k = np.nonzero(knots.gap)[0]
-        edge = (knots.v[k + 1] - knots.v[k]) / 2
-        a = busday_map._from_busday(knots.u[k] + edge)
-        b = busday_map._from_busday(knots.u[k + 1] - edge)
-        cuts.extend(zip(a, b, strict=True))
-
-    merged: list[list[np.datetime64]] = []
-    for s, e in sorted(cuts):
-        if merged and s <= merged[-1][1]:
-            merged[-1][1] = max(merged[-1][1], e)
-        else:
-            merged.append([s, e])
-    out = np.array(merged, dtype="datetime64[us]").reshape(-1, 2)
-    out = out[(out[:, 1] > lo) & (out[:, 0] < hi)]
-    return out[out[:, 1] > out[:, 0]]
-
-
-def _hours(h: float) -> np.timedelta64:
-    return np.timedelta64(round(h * 3_600_000_000), "us")
 
 
 def rangebreaks(

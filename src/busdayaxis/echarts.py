@@ -16,8 +16,7 @@ from urllib.parse import quote
 
 import numpy as np
 
-from busdayaxis._core import BusdayMap
-from busdayaxis.plotly import _cut_out, _view
+from busdayaxis._core import BusdayMap, _cut_out, _view
 
 if TYPE_CHECKING:
     from collections.abc import Callable

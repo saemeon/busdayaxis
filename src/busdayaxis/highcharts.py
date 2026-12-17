@@ -16,8 +16,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from busdayaxis._core import BusdayMap, to_datetime64
-from busdayaxis.plotly import _cut_out, _view
+from busdayaxis._core import BusdayMap, _cut_out, _view, to_datetime64
 
 if TYPE_CHECKING:
     from numpy.typing import ArrayLike

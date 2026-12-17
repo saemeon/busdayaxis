@@ -192,3 +192,6 @@ Highsoft's EULA (shop.highcharts.com/license-eula, checked 2026-12-17) allows fr
 
 ## [2026-12-17] decision | Alternatives section on each API page
 A search for existing solutions per library (local note `tmp/review_2026-12-17/prior_art.md`) found none that the adapters duplicate. plotly `rangebreaks`, Highcharts Stock's ordinal axis and repeating breaks, finplot (pyqtgraph, candlesticks) and mplfinance cover parts. Each API page now has an "Alternatives" section that names them, and says when they are enough.
+
+## [2026-12-17] decision | Adapters never import each other
+An adapter builds on the core only. `_view` and `_cut_out` (the collapsed time between two dates), which the ECharts and Highcharts adapters imported from `busdayaxis.plotly`, moved to `_core.py`. `tests/test_layers.py` checks that no adapter imports another. A case where sharing between adapters makes sense needs the owner's approval first.
