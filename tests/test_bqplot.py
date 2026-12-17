@@ -95,3 +95,31 @@ def test_unlink_stops_following():
     unlink()
     axis.scale.min = float(DAYS.to_busday("2025-01-13"))
     assert axis.tick_labels == before
+
+
+def test_link_zoom_beyond_the_calendar_keeps_ticks():
+    # Regression: a view past 1678-2262 (about 28 wheel steps out on a
+    # 36-year daily chart) raised a NaT error and froze the ticks.
+    axis = _axis()
+    bbqplot.link_zoom(axis, DAYS, "1990-01-01", "2025-12-31")
+    axis.scale.min = -1e6
+    axis.scale.max = 1e6
+    years = [int(label) for label in axis.tick_labels.values()]
+    assert years
+    assert min(years) >= 1678 and max(years) <= 2262
+
+
+def test_link_zoom_ignores_a_nan_bound():
+    axis = _axis()
+    bbqplot.link_zoom(axis, DAYS, "2025-01-08", "2025-01-15", freq="D")
+    before = dict(axis.tick_labels)
+    axis.scale.min = float("nan")
+    assert axis.tick_labels == before
+
+
+def test_link_zoom_on_a_date_scale_raises_a_clear_error():
+    # Regression: the error was "float() argument must be ... not
+    # 'datetime.datetime'", from inside the observer.
+    axis = bq.Axis(scale=bq.DateScale())
+    with pytest.raises(TypeError, match="LinearScale"):
+        bbqplot.link_zoom(axis, DAYS, "2025-01-08", "2025-01-15")

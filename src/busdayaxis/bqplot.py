@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from busdayaxis._core import BusdayMap, _range
+from busdayaxis._core import _FIRST_DAY, _LAST_DAY, BusdayMap, _range
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -119,7 +119,8 @@ def link_zoom(
     Observes ``axis.scale.min`` and ``axis.scale.max``, which bqplot's
     ``PanZoom`` interaction sets, and sets the settings of the function
     `axis` for the range in view. A bound that is None (the scale fits the
-    data) counts as *start* or *end*. This runs in Python: it works in a
+    data) counts as *start* or *end*. A view beyond the years 1678 to 2261
+    is cut to them. This runs in Python: it works in a
     live kernel (Jupyter, Voilà). In a page saved as static HTML, the ticks
     stay as they were when the page was saved.
 
@@ -145,6 +146,12 @@ def link_zoom(
     callable
         Function that stops following the scale.
 
+    Raises
+    ------
+    TypeError
+        If the scale of *axis* is not a ``LinearScale`` (for example the
+        ``DateScale`` of ``bqplot.pyplot.plot(dates, y)``).
+
     Examples
     --------
     ```python
@@ -155,11 +162,22 @@ def link_zoom(
     ```
     """
     scale = axis.scale
+    if type(scale).__name__ != "LinearScale":
+        raise TypeError(
+            "link_zoom needs an axis on a bqplot LinearScale of "
+            f"busday_map.to_busday(dates), not a {type(scale).__name__}. "
+            "bqplot.pyplot.plot(dates, y) makes a DateScale: plot "
+            "busday_map.to_busday(dates) instead."
+        )
     full = busday_map.to_busday(np.array(_range(busday_map, start, end))).tolist()
+    limits = busday_map.to_busday(np.array([_FIRST_DAY, _LAST_DAY]))
 
     def update(_change: object = None) -> None:
         lo = full[0] if scale.min is None else scale.min
         hi = full[1] if scale.max is None else scale.max
+        if not (np.isfinite(lo) and np.isfinite(hi)):
+            return
+        lo, hi = np.clip(sorted((lo, hi)), *limits)
         view = busday_map.from_busday(np.array([lo, hi], dtype=float))
         settings = _axis_settings(
             busday_map,

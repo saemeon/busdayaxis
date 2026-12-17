@@ -15,13 +15,9 @@ from typing import Any
 import numpy as np
 import pyqtgraph as pg
 
-from busdayaxis._core import BusdayMap, format_ticks
+from busdayaxis._core import _FIRST_DAY, _LAST_DAY, BusdayMap, format_ticks
 
 __all__ = ["BusdayAxisItem"]
-
-# The calendar of BusdayMap covers 1678 to 2261; a view beyond is clipped.
-_FIRST_DAY = np.datetime64("1678-01-02", "us")
-_LAST_DAY = np.datetime64("2261-12-31", "us")
 
 
 class BusdayAxisItem(pg.AxisItem):

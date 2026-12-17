@@ -1234,6 +1234,10 @@ def _clear_day_starts(
 # ── Collapsed time, for adapters that cut it out of a date axis ──────────────
 
 _ONE_DAY = np.timedelta64(1, "D")
+# The calendar of BusdayMap covers 1678 to 2261 (datetime64[ns] in pandas);
+# adapters clip a view beyond it.
+_FIRST_DAY = np.datetime64("1678-01-02", "us")
+_LAST_DAY = np.datetime64("2261-12-31", "us")
 
 
 RANGE_ERROR = (
