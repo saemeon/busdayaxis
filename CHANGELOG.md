@@ -4,6 +4,12 @@
 
 ### Added
 
+- Docs page, tests and gallery examples ("Other libraries on Matplotlib") for
+  libraries that draw on Matplotlib axes: seaborn, pandas `.plot`, mplfinance
+  and Prophet (also
+  `prophet.plot.plot_plotly` with `busdayaxis.plotly.rangebreaks`). pandas
+  needs `x_compat=True` for an index with a regular frequency; mplfinance
+  needs `show_nontrading=True`. No code change was needed.
 - Data mode: `ax.set_xscale("busday", data="auto")` leaves out the time
   without data, taken from the plotted artists (or from `data=dates`).
   `spacing="equal"` gives every entry the same width, as on a discontinuous

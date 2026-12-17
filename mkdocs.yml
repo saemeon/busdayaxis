@@ -14,6 +14,7 @@ nav:
   - Examples: "generated/gallery"
   - Plotting libraries:
       - plotly: "libraries/plotly.md"
+      - "seaborn, pandas, mplfinance, Prophet": "libraries/matplotlib-based.md"
 
 theme:
   name: material
