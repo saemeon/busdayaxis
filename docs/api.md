@@ -50,6 +50,16 @@
         - rangebreaks
         - tickvals
 
+## Bokeh
+
+::: busdayaxis.bokeh
+    options:
+      show_source: false
+      members:
+        - fixed_ticker
+        - zoom_ticker
+        - xticks
+
 ## Utilities
 
 ::: busdayaxis

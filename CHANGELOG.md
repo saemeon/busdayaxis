@@ -24,6 +24,11 @@
   end)` labels it with busdayaxis's ticks, also for a numeric axis of
   `map.to_busday(dates)` (equal spacing, `scattergl`). plotly is not a
   dependency.
+- `busdayaxis.bokeh`: the same axis in Bokeh, hvPlot and HoloViews. Plot
+  `map.to_busday(dates)` on a linear axis; `fixed_ticker(map, start, end)`
+  labels it with busdayaxis's ticks, `zoom_ticker(map, start, end)` with
+  ticks that follow pan and zoom, and `xticks(map, start, end)` gives the
+  `xticks` option of HoloViews and hvPlot. Bokeh is not a dependency.
 
 ## [0.3.1] — 2026-10-20
 

@@ -2,7 +2,7 @@
 
 Business-time axes for time-series plots. `busdayaxis` leaves out weekends, holidays, off-hours and, if you want, the gaps in your data, so that every unit on the axis is active time. You do not preprocess the data.
 
-At its core is a Matplotlib scale, `"busday"`. The business-time logic under it is plain numpy (`BusdayMap`), so other plotting libraries can use the same axis: plotly is supported now, through `busdayaxis.plotly`.
+At its core is a Matplotlib scale, `"busday"`. The business-time logic under it is plain numpy (`BusdayMap`), so other plotting libraries can use the same axis: plotly is supported now, through `busdayaxis.plotly`, and Bokeh (with hvPlot and HoloViews), through `busdayaxis.bokeh`.
 
 ![Remove weekend gaps](https://raw.githubusercontent.com/saemeon/busdayaxis/main/docs/assets/remove_weekend.png)
 
@@ -49,6 +49,22 @@ fig.update_xaxes(
 
 plotly is not a dependency of `busdayaxis`; install it yourself.
 
+### Bokeh, hvPlot and HoloViews
+
+```python
+from bokeh.plotting import figure
+import busdayaxis
+from busdayaxis import bokeh as bbokeh
+
+busday_map = busdayaxis.BusdayMap(bushours=(9, 17))
+p = figure()
+p.line(busday_map.to_busday(dates), values)  # business time on a linear axis
+# Ticks that follow zoom; fixed ticks, as plain values: bbokeh.fixed_ticker
+p.xaxis.update(**bbokeh.zoom_ticker(busday_map, dates[0], dates[-1]))
+```
+
+In hvPlot or HoloViews, plot the same x values and pass `xticks=bbokeh.xticks(busday_map, start, end)`, or set `zoom_ticker` in a hook. For the real date in the hover, add a column of dates. Bokeh is not a dependency of `busdayaxis`.
+
 ## Why
 
 Time series that only evolve on business days — prices, signals, operational metrics — look distorted on a standard calendar axis. Weekends and holidays introduce flat gaps that compress active periods and visually skew slopes. `busdayaxis` removes these gaps entirely. The axis should not depend on the plotting library, so the logic sits in one place and each library gets a thin adapter.
@@ -87,6 +103,12 @@ Time series that only evolve on business days — prices, signals, operational m
 
 - `busdayaxis.plotly.rangebreaks`: plotly `rangebreaks` that cut the off-time out of plotly's own date axis
 - `busdayaxis.plotly.tickvals`: tick values and labels from `busdayaxis`, for a date axis or for a numeric axis of business time (equal spacing, `scattergl`)
+
+### Bokeh, hvPlot and HoloViews
+
+- `busdayaxis.bokeh.fixed_ticker`: fixed ticks and labels from `busdayaxis` for a Bokeh axis of business time, as plain values
+- `busdayaxis.bokeh.zoom_ticker`: ticks and labels that follow pan and zoom (a `CustomJSTicker` fed by precomputed tick levels)
+- `busdayaxis.bokeh.xticks`: the same ticks as `(position, label)` pairs, for the `xticks` option of HoloViews and hvPlot
 
 ### Any plotting library
 
