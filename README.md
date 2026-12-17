@@ -96,6 +96,8 @@ Time series that only evolve on business days — prices, signals, operational m
 
 ### plotly
 
+See [plotly](https://saemeon.github.io/busdayaxis/libraries/plotly/) for the routes and an example.
+
 - `busdayaxis.plotly.rangebreaks`: plotly `rangebreaks` that cut the off-time out of plotly's own date axis
 - `busdayaxis.plotly.tickvals`: tick values and labels from `busdayaxis`, for a date axis or for a numeric axis of business time (equal spacing, `scattergl`)
 
