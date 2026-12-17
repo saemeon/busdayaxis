@@ -80,9 +80,9 @@ def test_label_expr_gives_hours_their_labels():
     chart = _tick_chart(
         bmap, baltair.axis(bmap, START, end, freq="2h"), baltair.scale(bmap, START, end)
     )
+    # 10:00 is half a step (1 h) from the day-start tick at 09:00: dropped.
     assert _svg_texts(chart) == [
         "Jan-06",
-        "10:00",
         "12:00",
         "14:00",
         "16:00",

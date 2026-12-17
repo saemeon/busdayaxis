@@ -52,6 +52,9 @@ Owner 2026-12-17: "rangebreaks first, since this is kind of the way meant by plo
 - On a date axis a day tick (00:00) lies in cut-out time, where plotly hides ticks; `tickvals` puts it at `from_busday(position)`, the session open.
 - Facts from plotly's reference and set_convert.js: day of week counts from Sunday = 0, bounds `[a, b)`; hour bounds take floats and wrap midnight; bounds without pattern are dates.
 
+## [2026-12-17] decision | Intraday ticks give way to day-start ticks
+A day starts where the previous one closed, so a 16:00 tick lies one business hour before the next day's tick and their labels collide (seen in the plotly example). `BusdayMap.ticks` now drops an intraday tick at half a tick step or closer to a day-start tick (`_clear_day_starts`). The step is the median step between intraday ticks, so data mode with `spacing="equal"` works the same way.
+
 ## [2026-12-17] decision | Altair adapter: quantitative axis of business time
 Demand: altair issue 1904 (a temporal axis cannot leave out time, so users take an ordinal axis and lose pan and zoom), altair 2065, streamlit 4269. Built on `dev` for its own pull request.
 - Route: a column of `to_busday(dates)` on a quantitative axis. `axis.values` are the tick positions of `BusdayMap.ticks`; `labelExpr` is `indexof(values, datum.value) < 0 ? '' : labels[indexof(...)]`, with values and labels written by `json.dumps` (exact floats, quotes escaped). Vega passes the given values back unchanged, so the lookup is exact. The offset text is the axis title (none: no title, else Vega-Lite shows the field name).

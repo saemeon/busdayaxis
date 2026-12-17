@@ -886,6 +886,7 @@ class BusdayMap:
             days = self._candidates(lo, hi, DAILY, 1)
             days = self.filter_ticks(days, day_level=True)
             dates = _first_per_position(self, np.concatenate((days, dates)))
+            dates = _clear_day_starts(self, dates, np.isin(dates, days))
         # The view by axis position: 00:00 sits on the session open.
         pos = self.to_busday(dates)
         pos_lo, pos_hi = self.to_busday(np.array([lo, hi]))
@@ -957,3 +958,23 @@ def _first_per_position(
     pos = bmap.to_busday(dates)
     _, first = np.unique(np.round(pos, 12), return_index=True)
     return np.sort(dates[first])
+
+
+def _clear_day_starts(
+    bmap: BusdayMap, dates: NDArray[np.datetime64], is_start: NDArray[np.bool_]
+) -> NDArray[np.datetime64]:
+    """Drop intraday ticks closer to a day-start tick than half a tick step.
+
+    A day starts where the previous one closed, so a 16:00 tick lies one
+    business hour before the next day's tick, and their labels collide.
+    """
+    if not np.any(is_start) or np.count_nonzero(~is_start) < 2:
+        return dates
+    pos = bmap.to_busday(dates)
+    steps = np.diff(pos[~is_start])
+    step = np.median(steps[steps > 0]) if np.any(steps > 0) else 0.0
+    starts = pos[is_start]
+    nearest = np.min(np.abs(pos[:, None] - starts[None, :]), axis=1)
+    # At half a step or closer the labels touch: drop.
+    keep = is_start | (nearest > step / 2 + 1e-9)
+    return dates[keep]
