@@ -46,7 +46,7 @@ The busday scale and its locators, for Matplotlib and for the libraries that dra
 
 ## seaborn, pandas, mplfinance, Prophet
 
-These libraries draw on Matplotlib axes, so the busday scale applies without an adapter. Set the scale on the axes after the library has drawn. The tests in `tests/test_works_with.py` check, for each library, that Fri 17:00 and Mon 09:00 share one position with `bushours=(9, 17)`.
+These libraries (and seaborn's objects interface, `seaborn.objects`) draw on Matplotlib axes, so the busday scale applies without an adapter. Set the scale on the axes after the library has drawn. The tests in `tests/test_works_with.py` check, for each library, that Fri 17:00 and Mon 09:00 share one position with `bushours=(9, 17)`.
 
 ### seaborn
 
@@ -60,6 +60,20 @@ ax.set_xscale("busday")
 If you set the scale first, seaborn computes in axis coordinates and maps the values back. A point at a closed boundary then returns as the next opening time (Fri 17:00 as Mon 09:00). The point is drawn at the same position.
 
 Example: [seaborn](../generated/gallery/1_other_libraries/plot_seaborn.md).
+
+### seaborn.objects
+
+Works if you set the scale after `.plot()`. `so.Plot` sets its own x scale on the axes, so it drops a busday scale set before. Draw on your own figure or axes with `.on(...)`, then set the scale on each axes. Problem shown: nights and a weekend in an intraday chart, drawn as straight lines.
+
+```python
+so.Plot(df, x="time", y="price").add(so.Line()).on(fig).plot()
+for ax in fig.axes:  # one axes per facet
+    ax.set_xscale("busday", bushours=(9, 17))
+```
+
+`so.Continuous(trans=(forward, inverse))` with `BusdayMap.to_busday` and `from_busday` does not work as such: the transform gets Matplotlib date numbers, not datetimes, and `BusdayMapLocator` needs a busday scale on the axis.
+
+Example: [seaborn.objects](../generated/gallery/1_other_libraries/plot_seaborn_objects.md).
 
 ### pandas `.plot`
 
