@@ -1,7 +1,7 @@
 """Make the gallery thumbnails of the interactive examples.
 
 mkdocs-gallery makes thumbnails from Matplotlib figures only. For the plotly,
-Bokeh, Altair and dygraphs examples this script takes a screenshot of each
+Bokeh, Altair, bqplot and dygraphs examples this script takes a screenshot of each
 chart with headless Chrome and writes it to
 ``docs/assets/thumbs/<example>.png``; each example names its
 PNG in a ``# mkdocs_gallery_thumbnail_path`` comment.
@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GALLERY = ROOT / "docs" / "generated" / "gallery"
 OUT = ROOT / "docs" / "assets" / "thumbs"
-LIBRARIES = ["altair", "bokeh", "dygraphs", "plotly"]
+LIBRARIES = ["altair", "bokeh", "bqplot", "dygraphs", "plotly"]
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 

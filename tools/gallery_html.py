@@ -4,9 +4,10 @@ Used twice by ``mkdocs.yml``: as a mkdocs hook, which puts this folder on the
 import path, and as the gallery's image scraper ``gallery_html``.
 
 The scraper takes the chart that ends a code block, as a notebook shows it:
-a plotly figure, a Bokeh layout, an Altair chart, a dygraphs chart, or an
-``HTMLPage``. It writes the chart to a standalone HTML file next to the
-gallery images and embeds the file in an iframe.
+a plotly figure, a Bokeh layout, an Altair chart, a dygraphs chart, a
+Jupyter widget (bqplot), or an ``HTMLPage``. It writes the chart to a
+standalone HTML file next to the gallery images and embeds the file in an
+iframe.
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from typing import Any
 from mkdocs.plugins import event_priority
 
 #: Types whose repr the gallery must not print under the chart.
-REPR_TYPES = "plotly|bokeh|altair|dygraphs|HTMLPage"
+REPR_TYPES = "plotly|bokeh|altair|dygraphs|bqplot|ipywidgets|HTMLPage"
 
 # An iframe of the chart's own height, when the chart knows it.
 IFRAME_FIXED = (
@@ -66,6 +67,17 @@ def to_html(chart: object) -> tuple[str, int | None] | None:
             return file_html(chart, CDN), None
     if package in ("altair", "dygraphs") and hasattr(chart, "to_html"):
         return chart.to_html(), None  # type: ignore[attr-defined]
+    if package in ("bqplot", "ipywidgets"):
+        import io
+
+        from ipywidgets import Widget
+        from ipywidgets.embed import embed_minimal_html
+
+        if isinstance(chart, Widget):
+            # The widget state, without a kernel: Python callbacks do not run.
+            page = io.StringIO()
+            embed_minimal_html(page, views=[chart], title="bqplot")
+            return page.getvalue(), None
     return None
 
 
