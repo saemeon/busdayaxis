@@ -107,6 +107,14 @@ See [Altair](libraries/altair.md) for the route and an example.
 
 - `busdayaxis.altair.x`: an `alt.X` for a quantitative axis of business-time positions, with the ticks and labels from `busdayaxis`; `axis` and `scale` give the same as plain dicts
 
+### Bokeh and hvPlot
+
+See [Bokeh and hvPlot](libraries/bokeh.md) for the routes and an example.
+
+- `busdayaxis.bokeh.fixed_ticker`: fixed ticks and labels from `busdayaxis` for a Bokeh axis of business time, as plain values
+- `busdayaxis.bokeh.zoom_ticker`: ticks and labels that follow pan and zoom (a `CustomJSTicker` fed by precomputed tick levels)
+- `busdayaxis.bokeh.xticks`: the same ticks as `(position, label)` pairs, for the `xticks` option of HoloViews and hvPlot
+
 ### Any plotting library
 
 - `BusdayMap`: the business-time mapping, numpy only. `to_busday(dates)` gives axis positions, `from_busday(positions)` gives the dates back, and `ticks(start, end)` gives tick positions and labels. An adapter for another library needs only these.

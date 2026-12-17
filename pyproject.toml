@@ -30,8 +30,10 @@ Repository = "https://github.com/saemeon/busdayaxis"
 [dependency-groups]
 test = [
     "altair>=5",
+    "bokeh>=3.9.2",
     "exchange-calendars>=4.5.6",
     "mplfinance>=0.12.10b0",
+    "hvplot>=0.12.2",
     "pandas",
     "pandas-market-calendars>=5.2.4",
     "plotly>=7.2.0",
@@ -55,6 +57,8 @@ doc = [
     "prophet>=1.6.0",
     "plotnine>=0.15.9",
     "altair>=5",
+    "bokeh>=3.9.2",
+    "hvplot>=0.12.2",
 ]
 dev = [
     "ruff",
