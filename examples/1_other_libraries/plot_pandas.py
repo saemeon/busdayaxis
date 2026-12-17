@@ -12,10 +12,9 @@ series.plot(ax=ax, x_compat=True)
 ax.set_xscale("busday", bushours=(9, 17))
 ```
 
-If the index has a regular frequency (``index.freq`` is set, for example from
-``pd.date_range(..., freq="h")``), pandas plots periods instead of dates; pass
-``x_compat=True`` so it plots dates. An index without a frequency needs no
-flag.
+Pass ``x_compat=True``. For a regular index (business days or hourly data,
+with or without ``index.freq``) pandas plots periods instead of dates, and the
+busday axis then shows the wrong dates; the scale warns when it gets periods.
 """
 
 # %%

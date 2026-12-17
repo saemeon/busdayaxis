@@ -342,3 +342,32 @@ def test_figure_with_busdaycal_scale_can_be_pickled():
     ax.set_xscale("busday", busdaycal=cal)
     pickle.loads(pickle.dumps(fig))
     plt.close(fig)
+
+
+# ── pandas plots a regular index as periods: the scale warns ──────────────────
+
+
+@pytest.mark.parametrize("with_freq", [True, False])
+def test_pandas_periods_on_the_scale_warn(with_freq):
+    # Business days, with or without freq (an index read from a CSV has
+    # none): pandas plots them as period numbers, not dates, so the busday
+    # axis read them as days since 1970 and showed 2009.
+    idx = pd.bdate_range("2025-01-01", periods=40)
+    if not with_freq:
+        idx = pd.DatetimeIndex(idx.astype(str))
+    fig, ax = plt.subplots()
+    pd.Series(np.arange(40.0), index=idx).plot(ax=ax)
+    with pytest.warns(UserWarning, match="x_compat=True"):
+        ax.set_xscale("busday")
+    plt.close(fig)
+
+
+def test_pandas_with_x_compat_does_not_warn():
+    fig, ax = plt.subplots()
+    pd.Series(np.arange(40.0), index=pd.bdate_range("2025-01-01", periods=40)).plot(
+        ax=ax, x_compat=True
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        ax.set_xscale("busday")
+    plt.close(fig)

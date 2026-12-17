@@ -117,6 +117,13 @@ class InvertedBusdayTransform(_BusdayTransformBase):
         return BusdayTransform(self._map)
 
 
+PANDAS_PERIOD_WARNING = (
+    "busdayaxis: pandas plotted this axis as periods, not dates, so the busday "
+    "axis shows the wrong dates. Plot with x_compat=True, for example "
+    "df.plot(x_compat=True)."
+)
+
+
 class BusdayScale(mscale.ScaleBase):
     """Matplotlib scale that collapses off-hours and non-business days.
 
@@ -473,6 +480,11 @@ class BusdayScale(mscale.ScaleBase):
         # still hold the time zone.
         if isinstance(axis.get_units(), dt.tzinfo):
             warnings.warn(TZ_WARNING, UserWarning, stacklevel=4)
+        # pandas plots an index of regular dates (with or without freq) as
+        # period numbers, which the scale would read as days since 1970.
+        converter = getattr(axis, "get_converter", lambda: axis.converter)()
+        if type(converter).__name__ == "PeriodConverter":
+            warnings.warn(PANDAS_PERIOD_WARNING, UserWarning, stacklevel=4)
 
         axis_state = cast(_AxisBusdayState, axis)
         axis_state._busday_kwargs = self._busday_kwargs.copy()

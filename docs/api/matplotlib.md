@@ -81,7 +81,7 @@ Example: [seaborn.objects](../generated/gallery/1_other_libraries/plot_seaborn_o
 
 ### pandas `.plot`
 
-Needs a flag when the index has a regular frequency (`index.freq` is set, for example from `pd.date_range(..., freq="h")`). Then pandas plots periods, not dates. Pass `x_compat=True`. An index without a frequency needs no flag. Problem shown: nights and weekends in an intraday chart, drawn as plateaus.
+Pass `x_compat=True`. For a regular index (business days or hourly data, with or without `index.freq`) pandas plots periods, not dates, and the busday axis then shows the wrong dates; the scale warns when it gets periods. For other indexes the flag changes nothing. Problem shown: nights and weekends in an intraday chart, drawn as plateaus.
 
 ```python
 series.plot(ax=ax, x_compat=True)

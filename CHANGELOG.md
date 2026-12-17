@@ -8,7 +8,7 @@
   libraries that draw on Matplotlib axes: seaborn, pandas `.plot`, mplfinance
   and Prophet (also
   `prophet.plot.plot_plotly` with `busdayaxis.plotly.rangebreaks`). pandas
-  needs `x_compat=True` for an index with a regular frequency; mplfinance
+  needs `x_compat=True` for a regular index (with or without `freq`); mplfinance
   needs `show_nontrading=True`. No code change was needed.
 - Data mode: `ax.set_xscale("busday", data="auto")` leaves out the time
   without data, taken from the plotted artists (or from `data=dates`).
@@ -88,6 +88,9 @@
 
 ### Fixed
 
+- The busday scale now warns when pandas plotted the axis as periods (a
+  regular index, with or without `freq`, plotted without `x_compat=True`).
+  The axis then showed wrong dates, for example 2009, with no message.
 - The busday scale now warns when the plotted dates are time-zone-aware.
   Matplotlib stores them in UTC, so the business hours apply to UTC, not to
   the local time.
