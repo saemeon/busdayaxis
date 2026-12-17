@@ -131,11 +131,7 @@ def _has_extras(busday_map: BusdayMap) -> bool:
     """Return True if the map cuts out time the weekly pattern does not."""
     if busday_map.knots is not None:
         return True
-    cal = busday_map._busday_kwargs.get("busdaycal")
-    holidays = (
-        busday_map._busday_kwargs.get("holidays", ()) if cal is None else cal.holidays
-    )
-    return len(holidays) > 0
+    return len(busday_map._busday_kwargs.get("holidays", ())) > 0
 
 
 def breaks(

@@ -18,7 +18,7 @@ import matplotlib.axis as maxis
 import numpy as np
 from seaborn.objects import Temporal
 
-from busdayaxis._core import HourValue, WeekdayKey
+from busdayaxis._core import HourValue, WeekdayKey, split_busdaycal
 from busdayaxis._scale import BusdayScale
 
 if TYPE_CHECKING:
@@ -88,6 +88,16 @@ class Busday(Temporal):
     spacing: str = "time"
     maxgap: float | dt.timedelta | np.timedelta64 | None = None
     _busday_scale: BusdayScale = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        """Keep the weekmask and holidays of *busdaycal*, not the object."""
+        super().__post_init__()
+        # seaborn may copy the scale; numpy.busdaycalendar cannot be copied.
+        if self.busdaycal is not None:
+            cal = split_busdaycal(self.busdaycal)
+            self.weekmask = cal["weekmask"]
+            self.holidays = cal.get("holidays")
+            self.busdaycal = None
 
     def _setup(self, data: Series, prop: Any, axis: Any = None) -> Busday:
         new = copy(self)

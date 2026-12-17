@@ -1,6 +1,8 @@
 """Regression tests for bugs fixed in 0.2.2."""
 
+import copy
 import datetime as dt
+import pickle
 import warnings
 
 import matplotlib
@@ -313,4 +315,30 @@ def test_naive_data_on_the_scale_does_not_warn():
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         ax.set_xscale("busday", bushours=(9, 17))
+    plt.close(fig)
+
+
+# ── A busdaycal map and scale can be copied and pickled ───────────────────────
+
+
+def test_busdaycal_map_can_be_copied_and_pickled():
+    # plotnine deep-copies the plot before drawing; numpy.busdaycalendar
+    # cannot be pickled, so storing it made every such plot fail.
+    cal = np.busdaycalendar(weekmask="1111100", holidays=["2025-01-20"])
+    bmap = busdayaxis.BusdayMap(bushours=(9, 17), busdaycal=cal)
+    for copied in (copy.deepcopy(bmap), pickle.loads(pickle.dumps(bmap))):
+        # Fri 17 Jan 17:00 and Tue 21 Jan 09:00 (Mon 20 Jan is a holiday)
+        # share a position, as in the original.
+        fri, tue = copied.to_busday(
+            np.array(["2025-01-17T17:00", "2025-01-21T09:00"], dtype="datetime64[us]")
+        )
+        assert fri == pytest.approx(tue)
+
+
+def test_figure_with_busdaycal_scale_can_be_pickled():
+    cal = np.busdaycalendar(holidays=["2025-01-20"])
+    fig, ax = plt.subplots()
+    ax.plot(pd.date_range("2025-01-15", periods=5, freq="B"), range(5))
+    ax.set_xscale("busday", busdaycal=cal)
+    pickle.loads(pickle.dumps(fig))
     plt.close(fig)

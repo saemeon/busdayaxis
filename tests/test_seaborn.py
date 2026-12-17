@@ -1,5 +1,6 @@
 """Tests for busdayaxis.seaborn: the busday scale for seaborn.objects."""
 
+import copy
 import inspect
 import warnings
 
@@ -129,3 +130,11 @@ def test_seaborn_internals_the_scale_relies_on():
     ]
     assert "_get_transform" in vars(ContinuousBase)
     assert issubclass(Busday, so.Temporal)
+
+
+def test_busday_with_busdaycal_can_be_copied():
+    cal = np.busdaycalendar(holidays=["2025-01-20"])
+    scale = copy.deepcopy(Busday(bushours=(9, 17), busdaycal=cal))
+    assert scale.busdaycal is None
+    assert scale.weekmask == "1111100"
+    assert list(scale.holidays) == [np.datetime64("2025-01-20")]

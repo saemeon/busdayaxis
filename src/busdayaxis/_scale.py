@@ -39,6 +39,7 @@ from busdayaxis._core import (  # noqa: F401  (re-exported for the tests)
     _to_hour_float,
     _total_durations,
     _weekday_from_days,
+    split_busdaycal,
 )
 from busdayaxis._dates import datetime64_to_num, num_to_datetime64
 from busdayaxis._locator import (
@@ -415,6 +416,10 @@ class BusdayScale(mscale.ScaleBase):
             data = num_to_datetime64(np.asarray(data, dtype=float).ravel())
         # Kept for data="auto": the map is built again once the data is known,
         # so that the data-mode defaults (the weekmask) follow the data.
+        if busdaycal is not None:
+            # Keep no numpy.busdaycalendar, so that the scale can be pickled.
+            cal = split_busdaycal(busdaycal)
+            weekmask, holidays, busdaycal = cal["weekmask"], cal.get("holidays"), None
         self._map_args = (bushours, weekmask, holidays, busdaycal)
         self._spacing = spacing
         self._maxgap = maxgap

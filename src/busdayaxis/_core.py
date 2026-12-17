@@ -433,6 +433,19 @@ def _data_weekmask(x: NDArray[np.datetime64]) -> str:
     return "11111" + "".join("1" if (weekday == d).any() else "0" for d in (5, 6))
 
 
+def split_busdaycal(busdaycal: np.busdaycalendar) -> dict:
+    """Return the weekmask and holidays of *busdaycal* as busday keywords.
+
+    A `numpy.busdaycalendar` cannot be copied or pickled; its weekmask and
+    holidays can, and give the same business days.
+    """
+    weekmask = "".join("1" if on else "0" for on in busdaycal.weekmask)
+    out: dict = {"weekmask": weekmask}
+    if len(busdaycal.holidays) > 0:
+        out["holidays"] = np.asarray(busdaycal.holidays, dtype="datetime64[D]")
+    return out
+
+
 def to_days(maxgap: float | dt.timedelta | np.timedelta64) -> float:
     """Return *maxgap* in days."""
     if isinstance(maxgap, dt.timedelta | np.timedelta64):
@@ -741,7 +754,7 @@ class BusdayMap:
         self._weights = _total_durations(self._bushours)
         busday_kwargs: dict = {}
         if busdaycal is not None:
-            busday_kwargs["busdaycal"] = busdaycal
+            busday_kwargs.update(split_busdaycal(busdaycal))
         else:
             if weekmask is None:
                 # Mapping form: days with active intervals are business days.
@@ -959,11 +972,7 @@ class BusdayMap:
 
     def _weekmask(self) -> NDArray[np.bool_]:
         """Return the weekmask, Monday first, from the busday settings."""
-        cal = self._busday_kwargs.get("busdaycal")
-        if cal is None:
-            cal = np.busdaycalendar(
-                weekmask=self._busday_kwargs.get("weekmask", "1111100")
-            )
+        cal = np.busdaycalendar(weekmask=self._busday_kwargs.get("weekmask", "1111100"))
         return np.asarray(cal.weekmask, dtype=bool)
 
     def _candidates(

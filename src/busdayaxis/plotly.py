@@ -34,7 +34,7 @@ def _pattern_breaks(busday_map: BusdayMap) -> list[dict] | None:
     two others (plotly.js issue 7270), as weekends and nights do.
     """
     kwargs = busday_map._busday_kwargs
-    if busday_map.knots is not None or "busdaycal" in kwargs:
+    if busday_map.knots is not None:
         return None
     if len(kwargs.get("holidays", ())) > 0:
         return None
@@ -87,7 +87,7 @@ def rangebreaks(
     start, end : datetime-like or None, optional
         Range to cover. Only weekly off-days, or only daily off-hours, give
         plotly patterns, which cover any range. Other schedules (both,
-        per-day hours, holidays, a ``busdaycal``, data gaps) give one break
+        per-day hours, holidays, data gaps) give one break
         per collapsed interval and need a range. If None, the first and last
         data point in data mode.
 
