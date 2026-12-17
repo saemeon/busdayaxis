@@ -13,6 +13,7 @@ nav:
   - API: "api.md"
   - Examples: "generated/gallery"
   - Plotting libraries:
+      - dygraphs: "libraries/dygraphs.md"
       - plotly: "libraries/plotly.md"
 
 theme:

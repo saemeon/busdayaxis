@@ -101,6 +101,12 @@ See [plotly](https://saemeon.github.io/busdayaxis/libraries/plotly/) for the rou
 - `busdayaxis.plotly.rangebreaks`: plotly `rangebreaks` that cut the off-time out of plotly's own date axis
 - `busdayaxis.plotly.tickvals`: tick values and labels from `busdayaxis`, for a date axis or for a numeric axis of business time (equal spacing, `scattergl`)
 
+### dygraphs
+
+See [dygraphs](https://saemeon.github.io/busdayaxis/libraries/dygraphs/) for the route and examples.
+
+- `busdayaxis.dygraphs.axis`: keyword arguments for `Dygraph.axis("x", ...)`, for x values from `BusdayMap.to_busday`: a JavaScript ticker with the busdayaxis ticks, which follow zoom, and the real dates in the legend
+
 ### Any plotting library
 
 - `BusdayMap`: the business-time mapping, numpy only. `to_busday(dates)` gives axis positions, `from_busday(positions)` gives the dates back, and `ticks(start, end)` gives tick positions and labels. An adapter for another library needs only these.

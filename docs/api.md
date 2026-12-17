@@ -50,6 +50,14 @@
         - rangebreaks
         - tickvals
 
+## dygraphs
+
+::: busdayaxis.dygraphs
+    options:
+      show_source: false
+      members:
+        - axis
+
 ## Utilities
 
 ::: busdayaxis

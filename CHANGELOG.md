@@ -24,6 +24,11 @@
   end)` labels it with busdayaxis's ticks, also for a numeric axis of
   `map.to_busday(dates)` (equal spacing, `scattergl`). plotly is not a
   dependency.
+- `busdayaxis.dygraphs`: the same axis in dygraphs (the Python wrapper).
+  `axis(map, dates)` gives keyword arguments for `Dygraph.axis("x", ...)`,
+  for x values from `map.to_busday(dates)`: a JavaScript ticker with
+  busdayaxis's ticks, which follow zoom, a legend with the real dates, and
+  the offset text as the axis label. dygraphs is not a dependency.
 
 ## [0.3.1] — 2026-10-20
 

@@ -54,3 +54,11 @@ Owner 2026-12-17: "rangebreaks first, since this is kind of the way meant by plo
 
 ## [2026-12-17] decision | Intraday ticks give way to day-start ticks
 A day starts where the previous one closed, so a 16:00 tick lies one business hour before the next day's tick and their labels collide (seen in the plotly example). `BusdayMap.ticks` now drops an intraday tick at half a tick step or closer to a day-start tick (`_clear_day_starts`). The step is the median step between intraday ticks, so data mode with `spacing="equal"` works the same way.
+
+## [2026-12-17] decision | dygraphs adapter: numeric axis, ticks that follow zoom
+dygraphs (the owner's Python wrapper, on PyPI as `dygraphs` 0.0.14; in the `test` and `doc` groups) has no date axis with breaks, so `busdayaxis.dygraphs.axis(map, dates)` takes the numeric route: x values from `to_busday`, keyword arguments for `Dygraph.axis("x", ...)` as JavaScript strings, no dygraphs import.
+- Zoom: dygraphs calls the ticker with the visible range and the axis width. `axis` writes the ticks of the full range at each frequency in `ZOOM_FREQS` (YS .. 5min, at most `max_ticks` each) into the page; the JS takes the finest level whose ticks in view fit `pixels / pixelsPerLabel`. A JS port of the tick choice was not needed. With `freq=` or `zoom=False` there is one level.
+- Minute levels span several days here, so the core's minute labels ("00:00" at a day start) are replaced by hour-level labels (`format_ticks(level=HOURLY)`): the day start shows the day.
+- Legend: a lookup table of data positions and date strings (by row, else nearest position), not an inverse map in JS.
+- The axis label is the offset of the full range; it does not follow zoom.
+- Tests run the JavaScript in node (skipped without node).
