@@ -4,6 +4,10 @@ Matplotlib scale that compresses non-business days and off-hours, with business-
 ## In progress
 ## Todo
 ## Review
+- Neutral core, ticks and plotly adapter (PR 5, branch `dev`): data mode, `BusdayMap`, `BusdayMap.ticks` with `BusdayMapLocator`/`BusdayMapFormatter`, `busdayaxis.plotly`. Owner: review on GitHub; open `examples_plotly/plotly_busday.py` (writes an HTML file).
+  - Q: Names: `BusdayMap`, `BusdayMapLocator`, `BusdayMapFormatter`, `busdayaxis.plotly.rangebreaks`/`tickvals`. Keep?
+  - Q: Make `BusdayMapLocator` and `BusdayMapFormatter` the scale's defaults (answers "Auto tick spacing")? Changes every figure; needs the pixel check and a release note.
+  - Q: Matplotlib stays a hard dependency; move it to an extra now that the core and the plotly adapter need only numpy?
 ## Ideas
 - README wording: "nearest *preceding* business hour" contradicts its own Mon 08:00 → 09:00 example
 
@@ -12,6 +16,7 @@ Matplotlib scale that compresses non-business days and off-hours, with business-
 #### Bugs from the 2026-10 review
 done when: each subtask is reproduced and fixed with a regression test, or closed as not a bug in `devdocs/log.md`
 - [ ] Auto tick spacing (medium, unverified): the default `AutoDateLocator` picks its interval from the calendar span, not the business-time span; short sessions can get zero ticks or uneven spacing (2/4/2/6 business days)
+- [ ] `MidBusdayLocator` ignores data gaps in data mode (found 2026-12-17)
 - [ ] `MidBusdayLocator` with a lunch break (unverified): wall-clock midpoint (13:00 for `[(9,12),(13,17)]`), not the midpoint of active time
 - [ ] `mark_gaps` (unverified): `lw=` raises with `style="broken"`/`"both"` (use `cbook.normalize_kwargs`); a seam where intervals touch (`[(9,12),(12,17)]`); marks don't update on zoom or pan; a second call duplicates the artists
 - [ ] Zero total hours (unverified): `bushours=[]` (or zero total weight) is accepted, then raises `IndexError` at draw time; validate in `__init__`
