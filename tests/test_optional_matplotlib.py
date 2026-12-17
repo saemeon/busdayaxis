@@ -44,6 +44,17 @@ def test_core_and_adapters_work_without_matplotlib():
         )
         assert np.isclose(fri, mon)
         assert plotly.rangebreaks(bmap, "2025-01-06", "2025-01-17")
+
+        # A stand-in exchange calendar: trades Mon 6 to Fri 10 Jan 2025
+        # except Wed 8 Jan.
+        class Calendar:
+            def sessions_in_range(self, start, end):
+                import pandas as pd
+                days = pd.bdate_range(start, end)
+                return days[days != "2025-01-08"]
+
+        got = busdayaxis.holidays_from_exchange(Calendar(), "2025-01-06", "2025-01-10")
+        assert got == ["2025-01-08"], got
         assert "matplotlib" not in sys.modules
         print("ok")
         """

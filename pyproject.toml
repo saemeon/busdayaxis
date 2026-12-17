@@ -1,8 +1,20 @@
 [project]
 name = "busdayaxis"
 dynamic = ["version"]
-description = "Business day axis scale for matplotlib"
-keywords = ["matplotlib", "business day", "busday", "matplotlib-scale"]
+description = "Business-day time axes that leave out nights, weekends and holidays, for Matplotlib and other plotting libraries"
+keywords = [
+    "business day",
+    "busday",
+    "time axis",
+    "trading hours",
+    "matplotlib",
+    "matplotlib-scale",
+    "plotly",
+    "plotnine",
+    "altair",
+    "bokeh",
+    "seaborn",
+]
 classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",

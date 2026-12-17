@@ -8,6 +8,7 @@ except ImportError:
     __version__ = "unknown"
 
 from ._core import BusdayMap
+from ._holidays import holidays_from_exchange
 
 # The core and the adapters for other libraries need numpy only. The
 # Matplotlib part loads, and registers the scale, when Matplotlib is there.
@@ -24,7 +25,6 @@ _MATPLOTLIB_NAMES = (
     "MinuteLocator",
     "SecondLocator",
     "WeekdayLocator",
-    "holidays_from_exchange",
     "mark_gaps",
     "register_scale",
 )
@@ -56,7 +56,7 @@ else:
         WeekdayLocator,
     )
     from ._scale import BusdayScale, register_scale
-    from ._utils import holidays_from_exchange, mark_gaps
+    from ._utils import mark_gaps
 
     # Register the scale automatically so users don't need to call
     # register_scale() explicitly. The call is idempotent, so explicit calls

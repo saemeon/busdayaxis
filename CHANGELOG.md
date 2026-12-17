@@ -23,8 +23,8 @@
   positions and labels for any plotting library. It works as Matplotlib's
   `AutoDateLocator` and `ConciseDateFormatter` do, but counts business days
   and business hours, so ticks are evenly spaced. `BusdayAutoLocator` and
-  `BusdayConciseFormatter` use it on a Matplotlib busday axis (opt-in; the
-  defaults are unchanged).
+  `BusdayConciseFormatter` use it on a Matplotlib busday axis; they are the
+  scale's default ticks and labels (see Changed).
 - `busdayaxis.plotly`: the same axis in plotly. `rangebreaks(map, start, end)`
   cuts the collapsed time out of plotly's date axis; `tickvals(map, start,
   end)` labels it with busdayaxis's ticks, also for a numeric axis of
@@ -73,8 +73,24 @@
   labels; `to_ms(dates)` gives Highcharts timestamps. Highcharts is not a
   dependency.
 
+### Changed
+
+- Matplotlib is an optional dependency: `pip install "busdayaxis[matplotlib]"`
+  for the scale. `BusdayMap`, `holidays_from_exchange` and the adapters for
+  other libraries need numpy only. Without Matplotlib, the Matplotlib names
+  raise an ImportError that says how to install it. With Matplotlib, the
+  scale registers itself on import, as before.
+- The busday scale's default ticks and labels are `BusdayAutoLocator` and
+  `BusdayConciseFormatter`, so ticks are evenly spaced in business time.
+  Locators and formatters that you set yourself are kept. To get the old
+  ticks, set `busdayaxis.AutoDateLocator()` and Matplotlib's
+  `AutoDateFormatter`.
+
 ### Fixed
 
+- The busday scale now warns when the plotted dates are time-zone-aware.
+  Matplotlib stores them in UTC, so the business hours apply to UTC, not to
+  the local time.
 - The default tick locator of the busday scale left whole months without a
   tick when its ticks a week or more apart (days 1, 8, 15, 22, or month
   starts) fell on weekends or holidays. Such a tick now moves to the next

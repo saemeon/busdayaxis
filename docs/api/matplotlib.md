@@ -42,7 +42,6 @@ The busday scale and its locators, for Matplotlib and for the libraries that dra
       show_source: false
       members:
         - mark_gaps
-        - holidays_from_exchange
 
 ## seaborn, pandas, mplfinance, Prophet
 
