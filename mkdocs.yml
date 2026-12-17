@@ -13,6 +13,7 @@ nav:
   - API: "api.md"
   - Examples: "generated/gallery"
   - Plotting libraries:
+      - Altair: "libraries/altair.md"
       - plotly: "libraries/plotly.md"
 
 theme:

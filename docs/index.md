@@ -90,6 +90,12 @@ See [plotly](libraries/plotly.md) for the routes and an example.
 - `busdayaxis.plotly.rangebreaks`: plotly `rangebreaks` that cut the off-time out of plotly's own date axis
 - `busdayaxis.plotly.tickvals`: tick values and labels from `busdayaxis`, for a date axis or for a numeric axis of business time (equal spacing, `scattergl`)
 
+### Altair
+
+See [Altair](libraries/altair.md) for the route and an example.
+
+- `busdayaxis.altair.x`: an `alt.X` for a quantitative axis of business-time positions, with the ticks and labels from `busdayaxis`; `axis` and `scale` give the same as plain dicts
+
 ### Any plotting library
 
 - `BusdayMap`: the business-time mapping, numpy only. `to_busday(dates)` gives axis positions, `from_busday(positions)` gives the dates back, and `ticks(start, end)` gives tick positions and labels. An adapter for another library needs only these.
