@@ -75,3 +75,6 @@ Owner feedback: one busdayaxis-only example does not convince. `examples/plotnin
 
 ## [2026-12-17] finding | to_busday steps back at midnight by float noise
 `BusdayMap(bushours=(9, 17)).to_busday` gives 00:00 a position about 9e-13 below 23:45 of the day before. Comparing positions with `== 0` splits each night in two; the examples compare with a tolerance (1e-9). Not changed in the core.
+
+## [2026-12-17] done | plotnine examples: one problem each
+Owner guidance: an example shows a problem people have, then the fix on the same data. `plot_1_remove_weekend` (weekend plateaus), `plot_2_business_hours` (nights take the width; session 09:30-16:00), `plot_3_holidays` (NYSE holidays 2024/25 remain once the weekends are gone; `holidays_from_exchange`), `plot_4_data_gaps` (long lines across a halt and the nights; data mode, also `spacing="equal"`). Dropped the lunch-break and the facets-and-zoom examples: they showed features, not problems.

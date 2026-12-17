@@ -1,11 +1,15 @@
-"""# Gaps in the Data
+"""# Problem: Gaps in the Data Drawn as Long Lines
 
-Hourly prices from 09:00 to 17:00 on business days, and none on Thursday
-9 January (a trading halt). No schedule is set: data mode
-(``BusdayMap(data=time)``) takes the gaps from the data. On plotnine's
-``scale_x_datetime`` the line crosses the missing time (shaded).
-``scale_x_busday`` cuts each gap down to one step; with ``spacing="equal"``
-every data point gets the same width.
+The problem: when the data itself has gaps (a trading halt, missing days,
+irregular timestamps), the plot draws long straight lines across the missing
+time. Here, hourly prices from 09:00 to 17:00 on business days, and none on
+Thursday 9 January (a trading halt). On plotnine's ``scale_x_datetime``
+(top) the line crosses every night, the weekend and the halt (shaded).
+
+The fix: data mode, ``BusdayMap(data=df["time"])``, takes the gaps from the
+data; no schedule is set. ``scale_x_busday`` (middle) cuts each gap down to
+one step. With ``spacing="equal"`` (bottom) every data point gets the same
+width, and the axis keeps its date labels.
 
 Core code:
 

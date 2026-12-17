@@ -1,14 +1,18 @@
-"""# Business Hours
+"""# Problem: Nights Take Most of the Width
 
-15-minute prices that move only from 09:00 to 17:00. On plotnine's
-``scale_x_datetime`` the nights and the weekend are plateaus (shaded) that
-take most of the width. ``scale_x_busday`` leaves them out; its ticks count
-business hours.
+The problem: on an intraday chart, the nights and the weekend take most of
+the width, and the trading sessions are squeezed into narrow strips. Here,
+15-minute prices that move only from 09:30 to 16:00: on plotnine's
+``scale_x_datetime`` (top) the off-hours are long plateaus (shaded).
+
+The fix: ``scale_x_busday`` with ``bushours=(9.5, 16)`` (below) leaves the
+off-hours and the weekend out. A session that opens at a half hour works as
+well as a whole one.
 
 Core code:
 
 ```python
-busday_map = busdayaxis.BusdayMap(bushours=(9, 17))
+busday_map = busdayaxis.BusdayMap(bushours=(9.5, 16))
 ggplot(df, aes("time", "price")) + geom_line() + scale_x_busday(busday_map)
 ```
 """
@@ -30,7 +34,7 @@ from plotnine import (
 import busdayaxis
 from busdayaxis.plotnine import scale_x_busday
 
-busday_map = busdayaxis.BusdayMap(bushours=(9, 17))
+busday_map = busdayaxis.BusdayMap(bushours=(9.5, 16))
 
 time = pd.date_range("2025-01-08", "2025-01-15", freq="15min")
 pos = busday_map.to_busday(time)
@@ -73,7 +77,7 @@ business = (
     ggplot(df, aes("time", "price"))
     + geom_line(color="#1f77b4")
     + scale_x_busday(busday_map, name="January 2025")
-    + labs(title="busdayaxis: scale_x_busday, 09:00-17:00")
+    + labs(title="busdayaxis: scale_x_busday, 09:30-16:00")
     + theme_bw()
 )
 ((calendar / business) & theme(figure_size=(8, 6))).show()

@@ -1,8 +1,12 @@
-"""# Remove Weekends
+"""# Problem: Weekends Show as Flat Plateaus
 
-Hourly prices that do not move on Saturday and Sunday. On plotnine's
-``scale_x_datetime`` each weekend is a flat plateau (shaded).
-``scale_x_busday(BusdayMap())`` leaves the weekends out.
+The problem: on a daily or hourly price chart, every weekend is a flat
+plateau (or a long straight line), although nothing happened. Here,
+hourly prices that do not move on Saturday and Sunday: on plotnine's
+``scale_x_datetime`` (top) each weekend takes two sevenths of the width
+(shaded).
+
+The fix: ``scale_x_busday(BusdayMap())`` (below) leaves the weekends out.
 
 Core code:
 
