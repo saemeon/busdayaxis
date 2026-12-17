@@ -12,6 +12,8 @@ nav:
   - Overview: "index.md"
   - API: "api.md"
   - Examples: "generated/gallery"
+  - Plotting libraries:
+      - plotly: "libraries/plotly.md"
 
 theme:
   name: material
