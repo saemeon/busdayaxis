@@ -6,6 +6,10 @@ has a regular frequency (``index.freq`` is set, for example from
 Pass ``x_compat=True``: then pandas plots dates and the busday scale applies.
 An index without a frequency needs no flag.
 
+The price moves only from 09:00 to 17:00 on weekdays. On the plain axis (top)
+nights and the weekend are flat stretches (shaded); the busday scale (bottom)
+leaves them out.
+
 Core code:
 
 ```python
@@ -15,23 +19,40 @@ ax.set_xscale("busday", bushours=(9, 17))
 """
 
 # %%
+import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
 import busdayaxis
 
-index = pd.date_range("2025-01-08", "2025-01-15", freq="h")
-open_hours = (index.dayofweek < 5) & (index.hour > 9) & (index.hour <= 17)
-steps = np.where(open_hours, np.random.default_rng(2).normal(0, 0.003, len(index)), 0)
+OPEN, CLOSE = 9, 17
+index = pd.date_range("2025-01-08 09:00", "2025-01-14 17:00", freq="h")
+moving = (index.dayofweek < 5) & (index.hour > OPEN) & (index.hour <= CLOSE)
+steps = np.random.default_rng(2).normal(0, 0.003, len(index)) * moving
 series = pd.Series(100 * np.exp(np.cumsum(steps)), index=index, name="price")
 
+
+def shade_off_time(ax: plt.Axes) -> None:
+    """Shade nights and weekends on a plain date axis."""
+    hour = pd.Timedelta(hours=1)
+    for day in pd.date_range(index[0].normalize(), index[-1].normalize()):
+        spans = [(0, 24)] if day.dayofweek >= 5 else [(0, OPEN), (CLOSE, 24)]
+        for a, b in spans:
+            ax.axvspan(day + a * hour, day + b * hour, color="grey", alpha=0.15, lw=0)
+    ax.set_xlim(index[0], index[-1])
+
+
 fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 6), sharey=True)
-series.plot(ax=ax1)
-ax1.set_title("series.plot(): calendar time")
+
+series.plot(ax=ax1, x_compat=True)
+shade_off_time(ax1)
+ax1.xaxis.set_major_locator(mdates.DayLocator())
+ax1.xaxis.set_major_formatter(mdates.DateFormatter("%a %d"))
+ax1.set_title("series.plot(x_compat=True), plain date axis")
 
 series.plot(ax=ax2, x_compat=True)
-ax2.set_xscale("busday", bushours=(9, 17))
+ax2.set_xscale("busday", bushours=(OPEN, CLOSE))
 busdayaxis.mark_gaps(ax2)
-ax2.set_title('series.plot(x_compat=True), then ax.set_xscale("busday", ...)')
+ax2.set_title(f'then ax.set_xscale("busday", bushours=({OPEN}, {CLOSE}))')
 _ = fig.tight_layout()
