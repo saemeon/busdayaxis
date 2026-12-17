@@ -35,6 +35,7 @@ test = [
     "pandas-market-calendars>=5.2.4",
     "plotly>=7.2.0",
     "prophet>=1.6.0",
+    "plotnine>=0.15.9",
     "pytest",
     "pytest-cov",
     "seaborn>=0.13.2",
@@ -50,6 +51,7 @@ doc = [
     "seaborn>=0.13.2",
     "mplfinance>=0.12.10b0",
     "prophet>=1.6.0",
+    "plotnine>=0.15.9",
 ]
 dev = [
     "ruff",

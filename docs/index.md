@@ -94,6 +94,13 @@ See [plotly](libraries/plotly.md) for the routes and an example.
 
 These draw on Matplotlib axes: set the busday scale after they have drawn. See [seaborn, pandas, mplfinance, Prophet](libraries/matplotlib-based.md) for the flags each needs.
 
+### plotnine
+
+See [plotnine](libraries/plotnine.md) for the scale and examples.
+
+- `busdayaxis.plotnine.scale_x_busday`: a continuous x scale in business time, with the ticks and labels of `BusdayMap.ticks`; zoom and facets with free scales get their own ticks
+- `busdayaxis.plotnine.busday_trans`: the mizani transform under it, for `scale_x_continuous(trans=...)`
+
 ### Any plotting library
 
 - `BusdayMap`: the business-time mapping, numpy only. `to_busday(dates)` gives axis positions, `from_busday(positions)` gives the dates back, and `ticks(start, end)` gives tick positions and labels. An adapter for another library needs only these.

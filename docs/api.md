@@ -50,6 +50,15 @@
         - rangebreaks
         - tickvals
 
+## plotnine
+
+::: busdayaxis.plotnine
+    options:
+      show_source: false
+      members:
+        - scale_x_busday
+        - busday_trans
+
 ## Utilities
 
 ::: busdayaxis

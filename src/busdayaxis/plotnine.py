@@ -1,0 +1,167 @@
+# Copyright (c) Simon Niederberger.
+# Distributed under the terms of the MIT License.
+
+"""plotnine adapter: a busday axis from a `busdayaxis.BusdayMap`, as a mizani transform.
+
+``busday_trans`` maps datetimes to business time, so a continuous x scale
+leaves out the time the map collapses. ``scale_x_busday`` is the ready
+scale. Needs plotnine (and so mizani and pandas).
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+from dataclasses import KW_ONLY, dataclass, field
+from typing import TYPE_CHECKING, Any
+
+import numpy as np
+import pandas as pd
+from mizani.transforms import trans
+
+from busdayaxis._core import BusdayMap, Ticks, format_ticks
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from numpy.typing import ArrayLike, NDArray
+    from plotnine import scale_x_continuous
+
+__all__ = ["busday_trans", "scale_x_busday"]
+
+_US_PER_DAY = 86_400_000_000
+
+
+def _to_naive(x: ArrayLike) -> NDArray[np.datetime64]:
+    """Return naive ``datetime64[us]``; time zones keep their wall-clock time.
+
+    plotnine passes pandas Series (data columns), lists and tuples of
+    datetimes or Timestamps (limits), and numpy arrays (breaks).
+    """
+    if isinstance(x, np.ndarray) and x.dtype.kind == "M":
+        return np.asarray(x, dtype="datetime64[us]")
+    s = pd.to_datetime(pd.Series(np.asarray(x, dtype=object).ravel()))
+    if s.dt.tz is not None:
+        s = s.dt.tz_localize(None)
+    out = s.to_numpy(dtype="datetime64[us]")
+    return out.reshape(np.shape(x))
+
+
+# Lower case, as mizani names its transforms (log_trans, datetime_trans).
+@dataclass
+class busday_trans(trans):  # noqa: N801
+    """Business-time transform for plotnine scales.
+
+    A mizani transform: datetimes go to `BusdayMap.to_busday` positions and
+    back with `BusdayMap.from_busday`. Breaks and labels come from one
+    `BusdayMap.ticks` call over the view, so they are the ticks busdayaxis
+    gives Matplotlib. Use it as ``scale_x_continuous(trans=busday_trans(...))``,
+    or use `scale_x_busday`.
+
+    Parameters
+    ----------
+    busday_map : BusdayMap, optional
+        The schedule, and in data mode the data gaps. Not given:
+        ``BusdayMap()``, which leaves out weekends.
+    freq, fmt : str or None, optional
+        As for `BusdayMap.ticks`.
+
+    Notes
+    -----
+    The concise labels leave out what all ticks share (for example the
+    year); `BusdayMap.ticks` returns that as ``offset``, which a transform
+    cannot show. Put it in the axis title if needed.
+
+    A timedelta (for example in ``expand``) counts as business time: one
+    hour is one business hour.
+    """
+
+    busday_map: BusdayMap = field(default_factory=BusdayMap)
+    freq: str | None = None
+    fmt: str | None = None
+    _: KW_ONLY
+    # Not numbers: mizani then puts minor breaks halfway between the major
+    # breaks in business time, not in calendar time.
+    domain: tuple[Any, Any] = (dt.datetime.min, dt.datetime.max)
+    _ticks: Ticks | None = field(default=None, init=False, repr=False, compare=False)
+
+    def transform(self, x: ArrayLike) -> NDArray[np.float64]:
+        """Return business-time positions of the datetimes *x*."""
+        return self.busday_map.to_busday(_to_naive(x))
+
+    def inverse(self, x: ArrayLike) -> NDArray[np.datetime64]:
+        """Return the datetimes at business-time positions *x*."""
+        return self.busday_map.from_busday(x)
+
+    def breaks(self, limits: Sequence[Any]) -> NDArray[np.datetime64]:  # type: ignore[override]
+        """Return the tick dates between *limits* (datetimes)."""
+        lo, hi = _to_naive(list(limits))
+        self._ticks = self.busday_map.ticks(lo, hi, freq=self.freq, fmt=self.fmt)
+        return self._ticks.dates
+
+    def format(self, x: ArrayLike) -> list[str]:
+        """Return labels for the break dates *x*.
+
+        Breaks from `breaks` get the labels of the same `BusdayMap.ticks`
+        call. Other breaks (set by the user) get labels made for them alone.
+        """
+        dates = _to_naive(x)
+        if self._ticks is not None and len(dates):
+            known = dict(
+                zip(_key(self._ticks.positions), self._ticks.labels, strict=True)
+            )
+            keys = _key(self.busday_map.to_busday(dates))
+            if all(k in known for k in keys):
+                return [known[k] for k in keys]
+        labels, _ = format_ticks(dates, self.fmt)
+        return labels
+
+    def diff_type_to_num(self, x: ArrayLike) -> NDArray[np.float64]:
+        """Return timedeltas *x* in axis units (one hour is one business hour)."""
+        td = np.asarray(pd.to_timedelta(np.asarray(x, dtype=object).ravel()))
+        return td.astype("timedelta64[us]").astype(np.int64) / _US_PER_DAY
+
+
+def _key(positions: ArrayLike) -> list[float]:
+    """Return positions rounded, to match a break with its tick."""
+    return np.round(np.asarray(positions, dtype=float), 9).tolist()
+
+
+def scale_x_busday(
+    busday_map: BusdayMap | None = None,
+    *,
+    freq: str | None = None,
+    fmt: str | None = None,
+    **kwargs: Any,  # noqa: ANN401 (any plotnine scale argument)
+) -> scale_x_continuous:
+    """Return a plotnine x scale in business time.
+
+    ``ggplot(...) + scale_x_busday(bmap)`` is the same as
+    ``ggplot(...) + scale_x_continuous(trans=busday_trans(bmap))``.
+
+    Parameters
+    ----------
+    busday_map : BusdayMap or None, optional
+        The schedule, and in data mode the data gaps. None: ``BusdayMap()``,
+        which leaves out weekends.
+    freq, fmt : str or None, optional
+        As for `BusdayMap.ticks`.
+    **kwargs
+        Passed to ``plotnine.scale_x_continuous`` (for example ``name``,
+        ``limits``, ``expand``). Limits are datetimes.
+
+    Examples
+    --------
+    ```python
+    import busdayaxis
+    from busdayaxis.plotnine import scale_x_busday
+    from plotnine import aes, geom_line, ggplot
+
+    bmap = busdayaxis.BusdayMap(bushours=(9, 17), holidays=["2025-01-01"])
+    ggplot(df, aes("time", "price")) + geom_line() + scale_x_busday(bmap)
+    ```
+    """
+    from plotnine import scale_x_continuous
+
+    bmap = BusdayMap() if busday_map is None else busday_map
+    t = busday_trans(bmap, freq=freq, fmt=fmt)
+    return scale_x_continuous(trans=t, **kwargs)

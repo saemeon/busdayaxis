@@ -15,6 +15,7 @@ nav:
   - Plotting libraries:
       - plotly: "libraries/plotly.md"
       - "seaborn, pandas, mplfinance, Prophet": "libraries/matplotlib-based.md"
+      - plotnine: "libraries/plotnine.md"
 
 theme:
   name: material
