@@ -34,7 +34,8 @@ For candlestick charts, [finplot](https://github.com/highfestiva/finplot) (built
 
 - pyqtgraph has no hook to transform data: you pass `to_busday(dates)` as x yourself, and every item you add (lines, regions, text) needs x in business days too.
 - The axis gives one tick level; pyqtgraph's minor ticks are not used. The number of ticks is the axis length divided by `label_spacing` (80 pixels by default).
-- With `show_offset=True` (the default) the axis sets its own label. Pass `show_offset=False` to keep a label of your own.
+- With `show_offset=True` (the default) the axis sets its own label, and keeps the label row also when there is no offset text, so that the plot does not move. Pass `show_offset=False` to keep a label of your own.
+- pyqtgraph does not draw a tick label that crosses the end of the axis. If that label names the year or the day, the axis labels the other ticks without it, so that the year or day goes to the next label or to the offset text.
 - `AxisItem.setScale` and log mode are not supported.
 - pyqtgraph's own readouts (for example the coordinates in a `ViewBox` menu) show business-day floats; use `datetime_at` for your own.
 - Linked x axes (`setXLink`) share the range in business days; this works only if all plots use the same `BusdayMap`.

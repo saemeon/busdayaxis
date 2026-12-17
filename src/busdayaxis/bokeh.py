@@ -17,6 +17,7 @@ from busdayaxis._core import (
     _INTERVALS,
     _MAXTICKS,
     _PER_DAY,
+    FREQ_UNIT,
     BusdayMap,
     _range,
 )
@@ -26,7 +27,6 @@ if TYPE_CHECKING:
 
 __all__ = ["fixed_ticker", "xticks", "zoom_ticker"]
 
-_FREQ_UNIT = ["YS", "MS", "D", "h", "min", "s"]
 
 # Shared by the ticker and the formatter: first index i with p[i] >= x.
 _FIRST_JS = """
@@ -210,7 +210,7 @@ def _levels(
     """
     counts = busday_map._counts(lo, hi)
     levels = []
-    for unit, freq in enumerate(_FREQ_UNIT):
+    for unit, freq in enumerate(FREQ_UNIT):
         for interval in _INTERVALS[unit]:
             # Estimate first: candidates cover calendar time, so the
             # finest frequencies of a long range would be slow to build.

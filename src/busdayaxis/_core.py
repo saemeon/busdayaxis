@@ -1086,22 +1086,7 @@ class BusdayMap:
             If *start* or *end* holds numbers, not dates.
         """
         lo, hi = _range(self, start, end)
-        per_week = int(np.count_nonzero(self._weekmask())) or 5
-        if freq is not None:
-            unit, interval = parse_freq(freq)
-            if unit == DAILY and re.sub(r"[\d\s]", "", freq) == "W":
-                # A week is the business days of one calendar week.
-                interval = interval // 5 * per_week
-        else:
-            unit, interval = SECONDLY, 1
-            for unit, num in enumerate(self._counts(lo, hi)):
-                if num < minticks:
-                    continue
-                most = _MAXTICKS[unit] if maxticks is None else maxticks
-                for interval in _intervals(unit, per_week):
-                    if num <= interval * (most - 1):
-                        break
-                break
+        unit, interval = self._freq(lo, hi, freq, minticks, maxticks)
         candidates = self._candidates(lo, hi, unit, interval)
         dates = self._filter_ticks(candidates, day_level=unit <= DAILY)
         days = np.array([], dtype="datetime64[us]")
@@ -1125,6 +1110,38 @@ class BusdayMap:
         return Ticks(
             dates=dates, positions=self.to_busday(dates), labels=labels, offset=offset
         )
+
+    def _freq(
+        self,
+        lo: np.datetime64,
+        hi: np.datetime64,
+        freq: str | None,
+        minticks: int,
+        maxticks: int | None,
+    ) -> tuple[int, int]:
+        """Return the tick unit and interval for the range *lo* to *hi*.
+
+        *freq* as for `ticks`; if None, chosen as
+        `matplotlib.dates.AutoDateLocator` does. ``f"{interval}{FREQ_UNIT[unit]}"``
+        gives the same ticks back as *freq*.
+        """
+        per_week = int(np.count_nonzero(self._weekmask())) or 5
+        if freq is not None:
+            unit, interval = parse_freq(freq)
+            if unit == DAILY and re.sub(r"[\d\s]", "", freq) == "W":
+                # A week is the business days of one calendar week.
+                interval = interval // 5 * per_week
+            return unit, interval
+        unit, interval = SECONDLY, 1
+        for unit, num in enumerate(self._counts(lo, hi)):
+            if num < minticks:
+                continue
+            most = _MAXTICKS[unit] if maxticks is None else maxticks
+            for interval in _intervals(unit, per_week):
+                if num <= interval * (most - 1):
+                    break
+            break
+        return unit, interval
 
     def gaps(self, start: ArrayLike, end: ArrayLike) -> NDArray[np.datetime64]:
         """Return where the axis collapses time between *start* and *end*.
@@ -1234,6 +1251,8 @@ def _clear_day_starts(
 # ── Collapsed time, for adapters that cut it out of a date axis ──────────────
 
 _ONE_DAY = np.timedelta64(1, "D")
+# The frequency code of each tick unit (YEARLY ... SECONDLY), for `parse_freq`.
+FREQ_UNIT = ["YS", "MS", "D", "h", "min", "s"]
 # The calendar of BusdayMap covers 1678 to 2261 (datetime64[ns] in pandas);
 # adapters clip a view beyond it.
 _FIRST_DAY = np.datetime64("1678-01-02", "us")

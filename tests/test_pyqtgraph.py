@@ -149,3 +149,31 @@ def test_freq_fixes_the_tick_frequency():
     hours = ["2025-01-08 09:00", "2025-01-08 12:00", "2025-01-09 09:00"]
     np.testing.assert_allclose(values, [_pos(h) for h in hours], atol=EPS, rtol=0)
     assert labels == ["Jan-08", "12:00", "Jan-09"]
+
+
+def test_view_to_a_session_close_names_that_day():
+    # Regression: Wed 17:00 and Thu 09:00 share a position, and the end of
+    # the view was read as Thursday: offset "2025-Jan-09".
+    axis = BusdayAxisItem(BMAP)
+    axis.tickValues(_pos("2025-01-08 09:00"), _pos("2025-01-08 17:00"), 800)
+    assert axis.offset == "2025-Jan-08"
+
+
+def test_year_of_a_dropped_edge_label_moves_to_the_offset():
+    # Regression: the view of 2024 has its first tick, labelled "2024", on
+    # the left edge, where pyqtgraph does not draw it; the other labels are
+    # month names and the offset was empty, so no label named the year.
+    axis = BusdayAxisItem(BMAP)
+    axis.tickValues(_pos("2024-01-01 09:00"), _pos("2024-12-31 17:00"), 800)
+    assert axis.offset == "2024"
+
+
+def test_label_row_is_kept_from_the_start():
+    # Regression: the row appeared during the first paint, so a first frame
+    # or an export drew the offset over the tick labels, and the plot moved
+    # whenever the offset came or went.
+    axis = BusdayAxisItem(BMAP)
+    assert axis.label.isVisible()
+    axis.tickValues(_pos("2015-01-02 09:00"), _pos("2024-12-31 17:00"), 800)
+    assert axis.offset == ""
+    assert axis.label.isVisible()
