@@ -57,6 +57,30 @@ No data on Thursday 9 January (a trading halt), and none at night or at the week
     --8<-- "examples_plotly/plot_4_data_gaps.py"
     ```
 
+## Session opens at a half hour
+
+A market open at 09:30. The usual recipe, an hour pattern with bounds `[16, 9]`, cuts whole hours and leaves an empty half hour every morning (shaded). `BusdayMap(bushours=(9.5, 16))` cuts exactly the closed time.
+
+<iframe src="../../assets/libraries/plotly/plot_5_half_hour_open.html" width="100%" height="780" style="border: none"></iframe>
+
+??? example "Code"
+
+    ```python
+    --8<-- "examples_plotly/plot_5_half_hour_open.py"
+    ```
+
+## Tick labels on a cut axis
+
+With rangebreaks, plotly still places its ticks in calendar time: a weekly tick can name a Sunday or a holiday, dates that are not on the axis. `tickvals` puts the ticks on business days: the first business day of each week.
+
+<iframe src="../../assets/libraries/plotly/plot_6_tick_labels.html" width="100%" height="560" style="border: none"></iframe>
+
+??? example "Code"
+
+    ```python
+    --8<-- "examples_plotly/plot_6_tick_labels.py"
+    ```
+
 ## Limits
 
 - plotly hides data points that fall inside a break, and leaves the line open there. Pass `connectgaps=True` to the trace to close it.

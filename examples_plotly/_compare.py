@@ -28,9 +28,16 @@ def compare(titles: list[str]) -> go.Figure:
     return fig
 
 
-def line(x: object, y: np.ndarray, mode: str = "lines", **kwargs: object) -> go.Scatter:
+def line(x: object, y: np.ndarray, mode: str = "lines", marker_size: int = 4, **kwargs: object) -> go.Scatter:
     """Return the price line, in the same colour on every row."""
-    return go.Scatter(x=x, y=y, mode=mode, line={"color": COLOUR, "width": 1.3}, marker={"color": COLOUR}, **kwargs)
+    return go.Scatter(
+        x=x,
+        y=y,
+        mode=mode,
+        line={"color": COLOUR, "width": 1.3},
+        marker={"color": COLOUR, "size": marker_size},
+        **kwargs,
+    )
 
 
 def shade_off_time(fig: go.Figure, dates: pd.DatetimeIndex, busday_map: busdayaxis.BusdayMap, row: int) -> None:
