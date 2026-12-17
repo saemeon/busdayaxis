@@ -128,6 +128,8 @@ plugins:
       # plotly, Bokeh, Altair and dygraphs charts go into iframes (tools/gallery_html.py).
       image_scrapers: ["matplotlib", "gallery_html"]
       ignore_repr_types: "plotly|bokeh|altair|dygraphs|HTMLPage"
+      # Hide the "# mkdocs_gallery_thumbnail_path" lines in the shown code.
+      remove_config_comments: true
       # Helper modules of the examples start with an underscore.
       ignore_pattern: '__init__\.py|/_'
 hooks:

@@ -6,7 +6,7 @@ import path, and as the gallery's image scraper ``gallery_html``.
 The scraper takes the chart that ends a code block, as a notebook shows it:
 a plotly figure, a Bokeh layout, an Altair chart, a dygraphs chart, or an
 ``HTMLPage``. It writes the chart to a standalone HTML file next to the
-gallery images and embeds the file in an iframe that grows with its content.
+gallery images and embeds the file in an iframe.
 """
 
 from __future__ import annotations
@@ -20,7 +20,13 @@ from mkdocs.plugins import event_priority
 #: Types whose repr the gallery must not print under the chart.
 REPR_TYPES = "plotly|bokeh|altair|dygraphs|HTMLPage"
 
-# The iframe starts small and grows to its content once the chart has drawn.
+# An iframe of the chart's own height, when the chart knows it.
+IFRAME_FIXED = (
+    '<iframe src="../{src}" width="100%" height="{height}" style="border: none">'
+    "</iframe>"
+)
+
+# Else the iframe starts small and grows to its content once the chart has drawn.
 IFRAME = (
     '<iframe src="../{src}" width="100%" height="300" style="border: none" '
     'onload="const f = this; new ResizeObserver(() => f.style.height = '
@@ -37,22 +43,29 @@ def on_config(config: Any) -> None:  # noqa: ANN401
         sys.path.insert(0, folder)
 
 
-def to_html(chart: object) -> str | None:
-    """Return a standalone HTML page for *chart*, or None if it is no chart."""
+def to_html(chart: object) -> tuple[str, int | None] | None:
+    """Return a standalone HTML page for *chart* and its height in pixels.
+
+    The height is None if the chart does not know it; None for no chart.
+    """
     if type(chart).__name__ == "HTMLPage":
-        return chart.html  # type: ignore[attr-defined]
+        return chart.html, None  # type: ignore[attr-defined]
     package = type(chart).__module__.split(".")[0]
     if package == "plotly" and hasattr(chart, "to_html"):
-        return chart.to_html(include_plotlyjs="cdn", full_html=True)  # type: ignore[attr-defined]
+        # plotly adds a hidden SVG for text sizes that grows with the page, so
+        # an iframe that grows to its content grows without end.
+        height = (chart.layout.height or 450) + 20  # type: ignore[attr-defined]
+        html = chart.to_html(include_plotlyjs="cdn", full_html=True)  # type: ignore[attr-defined]
+        return html, height
     if package == "bokeh":
         from bokeh.embed import file_html
         from bokeh.models import LayoutDOM
         from bokeh.resources import CDN
 
         if isinstance(chart, LayoutDOM):
-            return file_html(chart, CDN)
+            return file_html(chart, CDN), None
     if package in ("altair", "dygraphs") and hasattr(chart, "to_html"):
-        return chart.to_html()  # type: ignore[attr-defined]
+        return chart.to_html(), None  # type: ignore[attr-defined]
     return None
 
 
@@ -64,9 +77,10 @@ def gallery_html(block: tuple, script: Any, **kwargs: Any) -> str:  # noqa: ANN4
     charts = shown.setdefault(str(script.src_py_file), [])
     if any(chart is c for c in charts):
         return ""
-    html = to_html(chart)
-    if html is None:
+    page = to_html(chart)
+    if page is None:
         return ""
+    html, height = page
     charts.append(chart)
     images = script.gallery.generated_dir / "images"
     images.mkdir(parents=True, exist_ok=True)
@@ -74,7 +88,9 @@ def gallery_html(block: tuple, script: Any, **kwargs: Any) -> str:  # noqa: ANN4
     path = images / f"mkd_glr_{stem}_{len(charts):03d}.html"
     path.write_text(html, encoding="utf-8")
     src = path.relative_to(script.gallery.generated_dir).as_posix()
-    return IFRAME.format(src=src)
+    if height is None:
+        return IFRAME.format(src=src)
+    return IFRAME_FIXED.format(src=src, height=height)
 
 
 def _get_sg_image_scraper() -> Any:  # noqa: ANN401
