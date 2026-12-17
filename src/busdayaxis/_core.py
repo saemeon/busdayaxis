@@ -794,6 +794,13 @@ class BusdayMap:
         hours = float(np.diff(self.to_busday(np.array([lo, hi])))[0]) * 24
         return [months // 12, float(months), days, hours, hours * 60, hours * 3600]
 
+    def _weekmask(self) -> NDArray[np.bool_]:
+        """Return the weekmask, Monday first, from the busday settings."""
+        cal = self._busday_kwargs.get("busdaycal")
+        if cal is None:
+            cal = np.busdaycalendar(weekmask=self._busday_kwargs.get("weekmask", "1111100"))
+        return np.asarray(cal.weekmask, dtype=bool)
+
     def _candidates(
         self, lo: np.datetime64, hi: np.datetime64, freq: int, interval: int
     ) -> NDArray[np.datetime64]:
@@ -816,6 +823,14 @@ class BusdayMap:
                 lo.astype("datetime64[D]"), hi.astype("datetime64[D]") + one
             )
             days = days[np.is_busday(days, **self._busday_kwargs)]
+            per_week = int(np.count_nonzero(self._weekmask()))
+            if interval % per_week == 0:
+                # Whole weeks: the first business day of every n-th calendar
+                # week, so a holiday does not shift the ticks to other weekdays.
+                week = (days - _ANCHOR).astype(np.int64) // 7
+                first = np.r_[True, week[1:] != week[:-1]]
+                keep = first & (week % (interval // per_week) == 0)
+                return days[keep].astype("datetime64[us]")
             index = np.busday_count(_ANCHOR, days, **self._busday_kwargs)
             return days[index % interval == 0].astype("datetime64[us]")
         unit = _UNIT[freq]

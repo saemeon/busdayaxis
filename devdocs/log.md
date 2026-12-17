@@ -54,3 +54,6 @@ Owner 2026-12-17: "rangebreaks first, since this is kind of the way meant by plo
 
 ## [2026-12-17] decision | Intraday ticks give way to day-start ticks
 A day starts where the previous one closed, so a 16:00 tick lies one business hour before the next day's tick and their labels collide (seen in the plotly example). `BusdayMap.ticks` now drops an intraday tick at half a tick step or closer to a day-start tick (`_clear_day_starts`). The step is the median step between intraday ticks, so data mode with `spacing="equal"` works the same way.
+
+## [2026-12-17] decision | Weekly ticks start each calendar week
+`BusdayMap.ticks` counted every 5th business day for weekly ticks, so a holiday shifted all later ticks to another weekday (Mon, Tue, Wed ...). When the daily interval is a whole number of weeks (a multiple of the business days per week), the ticks are now the first business day of every n-th calendar week. Seen in the plotly example on tick labels.

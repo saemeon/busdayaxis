@@ -204,3 +204,11 @@ def test_matplotlib_locator_needs_a_busday_axis():
     with pytest.raises(ValueError, match="busday"):
         fig.canvas.draw()
     plt.close(fig)
+
+
+def test_weekly_ticks_start_each_week_despite_holidays():
+    # Mon 20 Jan 2025 is a holiday: that week starts on Tue 21. Counting every
+    # 5th business day instead would shift all later ticks to Tuesdays.
+    bmap = busdayaxis.BusdayMap(holidays=["2025-01-20"])
+    t = bmap.ticks("2025-01-06", "2025-02-07", freq="W", fmt="%a %d")
+    assert t.labels == ["Mon 06", "Mon 13", "Tue 21", "Mon 27", "Mon 03"]
