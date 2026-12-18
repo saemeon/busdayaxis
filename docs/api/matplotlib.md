@@ -126,7 +126,7 @@ busdayaxis.mark_gaps(ax, style="both")          # vline + slash marks combined
 busdayaxis.mark_gaps(ax, color="steelblue", alpha=0.4)  # keyword args forwarded to artists
 ```
 
-The marks follow zoom and pan. A second call replaces the marks of the first, so each line above gives one set of marks.
+The marks follow zoom and pan. A second call replaces the marks of the first.
 
 ### Holidays from an exchange calendar
 

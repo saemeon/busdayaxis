@@ -1,6 +1,6 @@
 # Recipes
 
-Most library modules plot business-time positions, `busday_map.to_busday(dates)`, on a numeric axis. The axis then shows dates, but everything else the library shows or returns is a position: the hover text, a selection, the range after a zoom. These recipes turn positions back into dates, and mark where the axis leaves time out.
+Most library modules plot business-time positions, `busday_map.to_busday(dates)`, on a numeric axis. The axis then shows dates, but everything else the library shows or returns is a position: the hover text, a selection, the range after a zoom.
 
 All recipes start from this data:
 
@@ -183,4 +183,4 @@ for x in gap_pos:
 
 ECharts and Highcharts keep a date axis: give the line the date of the close, as epoch milliseconds (`busdayaxis.highcharts.to_ms(gaps)`), in a `markLine` (ECharts) or in `plotLines` (Highcharts).
 
-The gallery example [Mark where time is left out](generated/gallery/plotly/plot_plotly_9_gap_marks.rst) shows these lines in plotly.
+Example in plotly: [Mark where time is left out](generated/gallery/plotly/plot_plotly_9_gap_marks.rst).

@@ -22,7 +22,7 @@ The ticks follow zoom. `axis` computes the ticks of the full range at several fr
 
 ## Examples
 
-The [dygraphs examples](../generated/gallery/dygraphs/index.rst) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
+[dygraphs examples](../generated/gallery/dygraphs/index.rst)
 
 ## Alternatives
 

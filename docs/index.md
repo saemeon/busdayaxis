@@ -4,8 +4,6 @@ Business-time axes for time-series plots. `busdayaxis` leaves out weekends, holi
 
 busdayaxis provides the business-time map `BusdayMap` (numpy only) and a module for each plotting library: plotly, plotnine, Altair, Bokeh, bqplot, dygraphs, ECharts, Highcharts and pyqtgraph. Matplotlib has the most support: the scale `"busday"`, with its own locators and formatters. busdayaxis was first built for Matplotlib.
 
-**Full documentation at [saemeon.github.io/busdayaxis](https://saemeon.github.io/busdayaxis/)**
-
 ## Why
 
 A picture says more than a thousand words.
@@ -59,7 +57,7 @@ fig.update_xaxes(
 
 ## Supported libraries
 
-Each line assumes `busday_map = busdayaxis.BusdayMap(bushours=(9, 17))`. The library modules load on their own import, for example `from busdayaxis import plotly as bplotly`; plotnine and pyqtgraph import `scale_x_busday` and `BusdayAxisItem` by name. The pages show the whole code.
+Each line assumes `busday_map = busdayaxis.BusdayMap(bushours=(9, 17))`. The library modules load on their own import, for example `from busdayaxis import plotly as bplotly`; plotnine and pyqtgraph import `scale_x_busday` and `BusdayAxisItem` by name.
 
 | Library | Call | Page |
 |---------|------|------|

@@ -34,7 +34,7 @@ Highcharts JS is commercial software. Highsoft's licence allows free use only fo
 
 ## Examples
 
-The gallery has no live Highcharts examples, because a public documentation site that loads Highcharts is outside Highsoft's free licence. The snippet above makes a chart; run it locally with your own Highcharts.
+None in the gallery: a public site that loads Highcharts is outside Highsoft's free licence.
 
 ## Alternatives
 

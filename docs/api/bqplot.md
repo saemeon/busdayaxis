@@ -33,7 +33,7 @@ With `bqplot.pyplot`, plot the positions, `plt.plot(busday_map.to_busday(dates),
 
 ## Examples
 
-The [bqplot examples](../generated/gallery/bqplot/index.rst) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
+[bqplot examples](../generated/gallery/bqplot/index.rst)
 
 ## Alternatives
 

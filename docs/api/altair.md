@@ -10,7 +10,7 @@ One route:
 
 ## Examples
 
-The [Altair examples](../generated/gallery/altair/index.rst) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
+[Altair examples](../generated/gallery/altair/index.rst)
 
 ## Alternatives
 

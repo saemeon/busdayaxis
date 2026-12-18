@@ -24,7 +24,7 @@ The script picks the tick frequency and the labels for the view as `BusdayMap.ti
 
 ## Examples
 
-The [plotly examples](../generated/gallery/plotly/index.rst) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
+[plotly examples](../generated/gallery/plotly/index.rst)
 
 ## Alternatives
 

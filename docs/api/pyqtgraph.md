@@ -24,7 +24,7 @@ The plots on this site are PNG exports of the Qt windows. Run an example to pan 
 
 ## Examples
 
-The [pyqtgraph examples](../generated/gallery/pyqtgraph/index.rst) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
+[pyqtgraph examples](../generated/gallery/pyqtgraph/index.rst)
 
 ## Alternatives
 

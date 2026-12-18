@@ -70,7 +70,7 @@ fig.update_xaxes(
 
 ## Supported libraries
 
-Each line assumes `busday_map = busdayaxis.BusdayMap(bushours=(9, 17))`. The library modules load on their own import, for example `from busdayaxis import plotly as bplotly`; plotnine and pyqtgraph import `scale_x_busday` and `BusdayAxisItem` by name. The pages show the whole code.
+Each line assumes `busday_map = busdayaxis.BusdayMap(bushours=(9, 17))`. The library modules load on their own import, for example `from busdayaxis import plotly as bplotly`; plotnine and pyqtgraph import `scale_x_busday` and `BusdayAxisItem` by name.
 
 | Library | Call | Page |
 |---------|------|------|
