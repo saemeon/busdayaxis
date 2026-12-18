@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-18
+
 ### Added
 
 - Docs page, tests and gallery examples ("Other libraries on Matplotlib") for
