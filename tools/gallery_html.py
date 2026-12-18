@@ -28,6 +28,20 @@ ECHARTS_HOST = "https://cdn.jsdelivr.net/npm/echarts@6/dist/"
 
 # The dirhtml builder puts each example page in its own folder, one level
 # below the gallery's images folder.
+# bqplot takes its colours from JupyterLab's theme variables; a page outside
+# JupyterLab has none, and the plot area turns black. JupyterLab's light theme.
+JUPYTER_THEME = """<style>:root {
+  --jp-layout-color0: white;
+  --jp-layout-color1: white;
+  --jp-layout-color2: #eeeeee;
+  --jp-content-font-color1: rgba(0, 0, 0, 0.87);
+  --jp-content-font-color2: rgba(0, 0, 0, 0.54);
+  --jp-border-color0: #bdbdbd;
+  --jp-border-color1: #e0e0e0;
+  --jp-border-width: 1px;
+}</style>
+"""
+
 # An iframe of the chart's own height, when the chart knows it.
 IFRAME_FIXED = (
     '<iframe src="../{src}" width="100%" height="{height}" style="border: none">'
@@ -92,7 +106,8 @@ def to_html(chart: object) -> tuple[str, int | None] | None:
             # The widget state, without a kernel: Python callbacks do not run.
             page = io.StringIO()
             embed_minimal_html(page, views=[chart], title="bqplot")
-            return page.getvalue(), None
+            html = page.getvalue().replace("</head>", JUPYTER_THEME + "</head>", 1)
+            return html, None
     return None
 
 
