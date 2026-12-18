@@ -89,4 +89,6 @@ equal = panel(
     ),
     'busdayaxis: data mode, spacing="equal"',
 )
-((calendar / proportional / equal) & theme(figure_size=(8, 8))).show()
+(calendar + theme(figure_size=(8, 2.7))).show()
+(proportional + theme(figure_size=(8, 2.7))).show()
+(equal + theme(figure_size=(8, 2.7))).show()

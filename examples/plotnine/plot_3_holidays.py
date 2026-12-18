@@ -99,4 +99,6 @@ weekends_only = panel(
     "busdayaxis without holidays: the holidays remain",
 )
 fixed = panel(scale_x_busday(busday_map, name=""), "busdayaxis with the NYSE holidays")
-((calendar / weekends_only / fixed) & theme(figure_size=(8, 8))).show()
+(calendar + theme(figure_size=(8, 2.7))).show()
+(weekends_only + theme(figure_size=(8, 2.7))).show()
+(fixed + theme(figure_size=(8, 2.7))).show()

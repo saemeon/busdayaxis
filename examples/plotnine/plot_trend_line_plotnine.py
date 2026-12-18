@@ -64,4 +64,5 @@ calendar = chart("plotnine: lm fitted in calendar time") + scale_x_datetime(
 business = chart("busdayaxis: lm fitted in business time") + scale_x_busday(
     busday_map, name="January 2025"
 )
-((calendar / business) & theme(figure_size=(8, 6))).show()
+(calendar + theme(figure_size=(8, 3))).show()
+(business + theme(figure_size=(8, 3))).show()

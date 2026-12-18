@@ -49,11 +49,7 @@ done when: the subtasks are done, `uv build` gives no warning and CI tests the l
 - [x] Docs on Python 3.14: solved by the move to Sphinx-Gallery (2026-12-18); the docs CI job runs on 3.14
 - [x] Pin `mkdocs<2`: done (895ca45), then mkdocs was removed with the move to Sphinx
 - [x] Remove `[tool.setuptools.dynamic] version` from `pyproject.toml` (895ca45; `uv build` gives no warning)
-- [ ] CI tests only the locked matplotlib 3.10.8: bump `uv.lock`, or add a job with the latest versions. On Matplotlib 3.11.2 and numpy 2.5.5: 701 pass; 4 fail only on third-party deprecation warnings (pandas plotting, seaborn objects; log 2026-12-18)
-- Q: How should CI test the newest versions?
-  - why: busdayaxis is clean on the newest versions, but `-W error` fails on four third-party warnings
-  - options: (a) a second CI job with the newest versions that ignores those two warnings | (b) bump `uv.lock` to Matplotlib 3.11 | (c) both
-  - proposed: (a), so the lock stays the tested baseline and the new job finds new deprecations early
+- [x] CI tests the newest Matplotlib: `uv.lock` bumped to Matplotlib 3.11.2 and numpy 2.5.5 (owner choice (b), 2026-12-18)
 - [x] Make the `plot_0`/`plot_7` save paths independent of the working directory (`tools/readme_images.py`, 895ca45)
 - [x] `devdocs/architecture.md` named a Highcharts examples folder that does not exist (corrected 2026-12-18, 994f5ce)
 - [x] bqplot gallery pages had a black plot area: JupyterLab theme colours now defined (fixed 2026-12-18, 05d1008)

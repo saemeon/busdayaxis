@@ -81,4 +81,5 @@ business = (
     + labs(title="busdayaxis: scale_x_busday, 09:00-17:00")
     + theme_bw()
 )
-((calendar / business) & theme(figure_size=(8, 6))).show()
+(calendar + theme(figure_size=(8, 3))).show()
+(business + theme(figure_size=(8, 3))).show()
