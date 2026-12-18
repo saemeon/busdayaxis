@@ -41,10 +41,10 @@ body_height = np.abs(close - open_)
 
 volume = rng.integers(500, 3000, n)
 
-# Moving Averages
+# 100 hourly bars are 12.5 days: windows of 10, 20 and 50 bars fit.
+sma10 = pd.Series(close).rolling(10).mean().values
+sma20 = pd.Series(close).rolling(20).mean().values
 sma50 = pd.Series(close).rolling(50).mean().values
-sma100 = pd.Series(close).rolling(100).mean().values
-sma200 = pd.Series(close).rolling(200).mean().values
 
 # MACD (12, 26, 9)
 ema12 = pd.Series(close).ewm(span=12, adjust=False).mean()
@@ -61,7 +61,7 @@ ax_price = fig.add_subplot(gs[0])
 ax_macd = fig.add_subplot(gs[1], sharex=ax_price)
 ax_vol = fig.add_subplot(gs[2], sharex=ax_price)
 
-fig.suptitle("AAPL Intraday - SMA & MACD", fontsize=14)
+fig.suptitle("Intraday - SMA & MACD (random data)", fontsize=14)
 
 bar_width = pd.Timedelta(minutes=55)
 
@@ -78,9 +78,9 @@ ax_price.bar(
     zorder=4,
 )
 # Moving Averages
-ax_price.plot(bar_idx, sma50, color="orange", linewidth=1, label="SMA(50)", alpha=0.8)
-ax_price.plot(bar_idx, sma100, color="purple", linewidth=1, label="SMA(100)", alpha=0.8)
-ax_price.plot(bar_idx, sma200, color="blue", linewidth=1, label="SMA(200)", alpha=0.8)
+ax_price.plot(bar_idx, sma10, color="orange", linewidth=1, label="SMA(10)", alpha=0.8)
+ax_price.plot(bar_idx, sma20, color="purple", linewidth=1, label="SMA(20)", alpha=0.8)
+ax_price.plot(bar_idx, sma50, color="blue", linewidth=1, label="SMA(50)", alpha=0.8)
 
 ax_price.set_ylabel("Price")
 ax_price.legend(loc="upper left", fontsize=8, ncol=3)
