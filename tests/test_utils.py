@@ -304,3 +304,19 @@ def test_mark_gaps_default_scale_only_weekend_gaps():
     # Only Fri's close (= Sat 00:00) is a real gap — Mon–Thu closes are zero-width
     assert len(artists) == 1
     plt.close(fig)
+
+
+@pytest.mark.parametrize("style", ["vline", "broken", "both"])
+def test_mark_gaps_takes_short_aliases(style):
+    # lw= and c= are Matplotlib's short names; the defaults use the long ones.
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    fig, ax = plt.subplots()
+    dates = np.arange("2025-01-06", "2025-01-11", dtype="datetime64[h]")
+    ax.plot(dates, np.arange(len(dates)))
+    ax.set_xscale("busday", bushours=(9, 17))
+    artists = busdayaxis.mark_gaps(ax, style=style, lw=3, c="red")
+    assert artists
+    assert all(a.get_color() == "red" for a in artists)
+    plt.close(fig)

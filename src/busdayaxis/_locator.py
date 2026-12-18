@@ -8,7 +8,7 @@ from __future__ import annotations
 import datetime as dt
 import warnings
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import matplotlib.dates as mdates
 import matplotlib.ticker as mticker
@@ -443,9 +443,10 @@ class MicrosecondLocator(BusdayLocator):
 class MidBusdayLocator(mdates.DateLocator):
     """Tick locator with one tick in the middle of each business day.
 
-    The tick lies halfway between the start of the day's first interval of
-    *bushours* and the end of its last. Use it to centre day labels in
-    their session, also if the hours differ between weekdays.
+    The tick halves the day's width on the axis: it lies after half of the
+    day's business hours, so a lunch break does not move it off centre. Use
+    it to centre day labels in their session, also if the hours differ
+    between weekdays. In data mode, a day without data gets no tick.
 
     Examples
     --------
@@ -478,20 +479,26 @@ class MidBusdayLocator(mdates.DateLocator):
             return []
 
         bushours_dict = _require_bushours(self.axis)
+        busday_map = getattr(getattr(self.axis, "_scale", None), "_map", None)
+        if busday_map is None:  # no axis yet (Matplotlib's _DummyAxis)
+            # dict[int, list] fits the Mapping[str | int, ...] parameter at run time.
+            busday_map = BusdayMap(bushours=cast(Any, bushours_dict), **busday_kwargs)
+        knots = busday_map._knots
+        if knots is not None:
+            busdays = busdays[np.isin(busdays, knots.x.astype("datetime64[D]"))]
         weekday = (busdays.view("int64") + 3) % 7  # epoch (1970-01-01) was Thursday = 3
-
-        # Midpoint between the first interval's start and the last interval's end
-        _starts = np.array(
-            [bushours_dict[i][0][0] if bushours_dict[i] else 12.0 for i in range(7)]
+        # A closed weekday has no interval; np.is_busday has dropped it already.
+        opens = np.array([d[0][0] if d else 0.0 for d in bushours_dict.values()])
+        closes = np.array([d[-1][1] if d else 0.0 for d in bushours_dict.values()])
+        hour = np.timedelta64(3_600_000_000, "us")
+        start = busdays + (opens[weekday] * hour).astype("timedelta64[us]")
+        end = busdays + (closes[weekday] * hour).astype("timedelta64[us]")
+        middle = busday_map.from_busday(
+            (busday_map.to_busday(start) + busday_map.to_busday(end)) / 2
         )
-        _ends = np.array(
-            [bushours_dict[i][-1][1] if bushours_dict[i] else 12.0 for i in range(7)]
-        )
-        mid_fracs = (_starts[weekday] + _ends[weekday]) / 2 / 24
-
-        busday_nums = datetime64_to_num(busdays)
-
-        return np.asarray(busday_nums + mid_fracs, dtype=float).tolist()
+        # to the nearest second: float noise must not turn 13:00 into 12:59:59
+        middle = (middle + np.timedelta64(500, "ms")).astype("datetime64[s]")
+        return np.asarray(datetime64_to_num(middle), dtype=float).tolist()
 
 
 def _busday_map(axis: AxisLike) -> BusdayMap:

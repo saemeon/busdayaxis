@@ -312,7 +312,7 @@ ax.xaxis.set_major_locator(busdayaxis.BusdayLocator(my_custom_locator))
 
 #### MidBusdayLocator
 
-`MidBusdayLocator` is a special locator that places one tick at the midpoint of the business session for each business day. It is not a filter wrapper — it computes midpoints directly from the `bushours` configuration, including per-day schedules.
+`MidBusdayLocator` is a special locator that places one tick at the midpoint of the business session for each business day. It is not a filter wrapper. The tick lies after half of the day's business hours, so it stays in the centre of the day on the axis, also with a lunch break or per-day schedules. In data mode, a day without data gets no tick.
 
 Its primary use is centering day labels inside each session:
 

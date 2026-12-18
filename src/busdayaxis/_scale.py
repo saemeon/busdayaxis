@@ -302,8 +302,9 @@ class BusdayScale(mscale.ScaleBase):
     Raises
     ------
     ValueError
-        If *bushours* has an interval outside 0 to 24 or intervals that
-        overlap, if *data* is a string other than ``"auto"``, if *spacing*
+        If *bushours* has an interval outside 0 to 24, intervals that
+        overlap, a weekday twice or no business hours in the whole week, if
+        *data* is a string other than ``"auto"``, if *spacing*
         is not ``"time"`` or ``"equal"``, or if *maxgap* is not positive.
 
     Notes

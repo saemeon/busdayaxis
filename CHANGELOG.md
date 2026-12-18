@@ -72,6 +72,11 @@
   overlapping. `tick_positions(map, start, end)` gives busdayaxis's ticks and
   labels; `to_ms(dates)` gives Highcharts timestamps. Highcharts is not a
   dependency.
+- `busdayaxis.seaborn.Busday`: a busday scale for `seaborn.objects`,
+  `so.Plot(...).scale(x=Busday(bushours=(9, 17)))`. It takes the arguments of
+  `BusdayScale`, as keywords; `data="auto"` takes the data gaps from the
+  values drawn in each facet. Classic seaborn functions need no module: set
+  the scale on their axes (`ax.set_xscale("busday")`).
 - All library modules and `BusdayMap.ticks` take the range the same way:
   `start` and `end`; or the plotted dates as `start`, with no `end`; or
   nothing, for a map in data mode. Where they make ticks, they take `freq`,
@@ -93,6 +98,21 @@
 
 ### Fixed
 
+- `bushours` with no business hours in the whole week (`[]`, `(9, 9)`)
+  raised an `IndexError` only when the axis was drawn; it now raises a
+  `ValueError` at once. A single closed day (`{"Mon": []}`) still works.
+- `bushours` now takes `"24:00"` as the end of a day, numpy numbers as hours
+  and weekdays, and raises if a weekday is given twice (`{"Mon": ..., 0:
+  ...}`); before, the last one was kept without a message.
+- `mark_gaps` raised when given a short Matplotlib name such as `lw=` or
+  `c=`.
+- `MidBusdayLocator` put its tick halfway between the first open and the
+  last close by the clock. With a lunch break, the tick was then off the
+  centre of the day on the axis (09:00 to 12:00 and 13:00 to 17:00: at 13:00,
+  0.43 of the day's width). It now puts the tick after half of the day's
+  business hours (here 13:30), in the centre. Hours without a lunch break
+  give the same ticks as before. In data mode, a day without data gets no
+  tick.
 - The busday scale now warns when pandas plotted the axis as periods (a
   regular index, with or without `freq`, plotted without `x_compat=True`).
   The axis then showed wrong dates, for example 2009, with no message.

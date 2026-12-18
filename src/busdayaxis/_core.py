@@ -100,6 +100,9 @@ WeekdayKey = str | int
 
 def _to_hour_float(v: HourValue) -> float:
     if isinstance(v, str):
+        # datetime.time has no 24:00, but it is the usual end of a day.
+        if v in ("24:00", "24:00:00"):
+            return 24.0
         v = dt.time.fromisoformat(v)
     if isinstance(v, dt.time):
         return v.hour + v.minute / 60 + v.second / 3600 + v.microsecond / 3_600_000_000
@@ -110,7 +113,11 @@ def _is_single_interval(v: object) -> bool:
     return (
         isinstance(v, tuple)
         and len(v) == 2
-        and all(isinstance(x, int | float | str | dt.time) for x in v)
+        and all(
+            isinstance(x, int | float | np.integer | np.floating | str | dt.time)
+            and not isinstance(x, bool)
+            for x in v
+        )
     )
 
 
@@ -177,10 +184,14 @@ def _normalize_bushours(
         for k, v in bushours.items():
             if isinstance(k, str) and k in WEEKDAYS_MAP:
                 weekday = WEEKDAYS_MAP[k]
-            elif isinstance(k, int) and 0 <= k <= 6:
-                weekday = k
+            elif isinstance(k, int | np.integer) and 0 <= int(k) <= 6:
+                weekday = int(k)
             else:
                 raise ValueError(f"Got {k!r}; expected int 0-6 or name in {WEEKDAYS}")
+            if weekday in int_dict:
+                raise ValueError(
+                    f"bushours: {WEEKDAYS[weekday]} is given twice (as {k!r})"
+                )
             int_dict[weekday] = _coerce_intervals(
                 v, label=f"bushours for {WEEKDAYS[weekday]}"
             )
@@ -722,8 +733,9 @@ class BusdayMap:
     Raises
     ------
     ValueError
-        If *bushours* has an interval outside 0 to 24 or intervals that
-        overlap, if *data* is a string, if *spacing* is not ``"time"`` or
+        If *bushours* has an interval outside 0 to 24, intervals that
+        overlap, a weekday twice or no business hours in the whole week, if
+        *data* is a string, if *spacing* is not ``"time"`` or
         ``"equal"``, or if *maxgap* is not positive.
 
     Warns
@@ -768,6 +780,10 @@ class BusdayMap:
 
         self._bushours = _normalize_bushours(bushours)
         self._weights = _total_durations(self._bushours)
+        if not self._weights.any():
+            raise ValueError(
+                f"bushours: the week has no business hours, got {bushours!r}"
+            )
         busday_kwargs: dict = {}
         if busdaycal is not None:
             busday_kwargs.update(split_busdaycal(busdaycal))

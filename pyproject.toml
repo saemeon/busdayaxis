@@ -67,7 +67,7 @@ test = [
 ]
 doc = [
     "matplotlib",
-    "mkdocs",
+    "mkdocs<2",  # mkdocs 2.0 drops plugins
     "mkdocs-material",
     "mkdocs-gallery",
     "mkdocstrings[python]",
@@ -103,9 +103,6 @@ build-backend = "setuptools.build_meta"
 write_to = "src/busdayaxis/_version.py"
 version_scheme = "post-release"
 local_scheme = "no-local-version"
-
-[tool.setuptools.dynamic]
-version = { attr = "busdayaxis._version.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]

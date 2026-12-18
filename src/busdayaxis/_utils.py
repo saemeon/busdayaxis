@@ -80,17 +80,22 @@ def mark_gaps(
     gap_positions = _find_gap_positions(ax, scale)
     if not gap_positions:
         return []
+    # Long names (lw -> linewidth), so a default does not clash with an alias.
+    from matplotlib import cbook
+    from matplotlib.lines import Line2D
+
+    size = kwargs.pop("size", 10)
+    kwargs = cbook.normalize_kwargs(kwargs, Line2D)
 
     artists: list[Artist] = []
 
     if style in ("vline", "both"):
         kw: dict = {"color": "gray", "linewidth": 0.8, "linestyle": "--"}
-        kw.update({k: v for k, v in kwargs.items() if k != "size"})
+        kw.update(kwargs)
         artists.extend(ax.axvline(x=x, **kw) for x in gap_positions)
 
     if style in ("broken", "both"):
-        size = kwargs.get("size", 10)
-        kw = {k: v for k, v in kwargs.items() if k not in ("size", "linestyle", "ls")}
+        kw = {k: v for k, v in kwargs.items() if k != "linestyle"}
         kw.setdefault("color", "k")
         kw.setdefault("linewidth", 1.5)
         for x in gap_positions:
