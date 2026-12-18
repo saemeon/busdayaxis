@@ -10,6 +10,7 @@ Matplotlib scale that compresses non-business days and off-hours, with business-
 - `examples/plotnine/plot_trend_line_plotnine.py` waits on a Matplotlib window when run as a script without `MPLBACKEND=Agg` (the docs build is not affected)
 - plotly zoom ticks for Dash: a `relayoutData` callback that calls `tickvals` (documented, not built)
 - plotnine `scale_y_busday`: only if a user asks
+- Ticks that follow zoom in Highcharts (`xAxis.tickPositioner`, about half a day) or ECharts (a `dataZoom` script per host, about a day): only if a user asks. Altair: not feasible (log 2026-12-18)
 
 ## Topics
 

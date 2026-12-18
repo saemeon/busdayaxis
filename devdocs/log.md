@@ -300,3 +300,6 @@ busdayaxis maps dates to business time and puts that on an axis. Dropped: candle
 
 ## [2026-12-18] done | The four dropped ideas shown as examples
 Owner choice: show in an example what user code already solves. `matplotlib_financial/plot_weekly_monthly_candles.py` (pandas groups by week or month; candle edges placed in business time with `to_busday`/`from_busday`, so a holiday week is narrower). `matplotlib_data_gaps/plot_9e_new_data.py` (set the scale again after new data; measured: without it even the new nights keep full width, 0.708 against 0.042 days). `plotly/plot_plotly_9b_linked_charts.py` (one map from `np.union1d` of all dates). `plotly/plot_plotly_9c_candlesticks.py` (rangebreaks on `go.Candlestick`; candles stamped at mid-hour, as plotly centres them). Daily candles in Matplotlib were already shown (`plot_candles_volume_overlay.py`).
+
+## [2026-12-18] decision | No zoom ticks for Altair, ECharts and Highcharts in 0.4.0
+Highcharts has a hook (`xAxis.tickPositioner`) for the approach of Bokeh (levels precomputed in Python, picked in JavaScript; `_levels` would move into the core). ECharts has no tick hook: it would need a `dataZoom` script, set in by each host. Vega-Lite takes only fixed tick values, so Altair would need a compiled-Vega patch. Owner decision: none for 0.4.0; Highcharts and ECharts only if a user asks.
