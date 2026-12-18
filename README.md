@@ -86,7 +86,7 @@ Each line assumes `busday_map = busdayaxis.BusdayMap(bushours=(9, 17))`. The lib
 | pyqtgraph | `pg.PlotWidget(axisItems={"bottom": BusdayAxisItem(busday_map)})` | [pyqtgraph](https://saemeon.github.io/busdayaxis/api/pyqtgraph/) |
 | Any other library | `busday_map.to_busday(dates)` | [BusdayMap](https://saemeon.github.io/busdayaxis/api/busdaymap/) |
 
-Dash, Streamlit, Panel and NiceGUI show the charts of these libraries, so busdayaxis works in them too: see [Dashboards](https://saemeon.github.io/busdayaxis/dashboards/).
+Dash, Streamlit, Panel and NiceGUI show the charts of these libraries, so busdayaxis works in them too.
 
 ## Under the Hood
 

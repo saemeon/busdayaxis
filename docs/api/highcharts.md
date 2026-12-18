@@ -47,7 +47,7 @@ Highcharts' own two routes (above) cover most cases. `busdayaxis.highcharts` add
 - Highcharts hides data points that fall inside a break.
 - Timestamps are wall-clock time read as UTC, Highcharts' default `time.timezone`. Do not set another time zone.
 - `tick_positions` gives fixed ticks: they do not change when you zoom. Without it, Highcharts' own ticks follow zoom, but on an intraday axis they lose the ticks at 00:00 (inside a break), and at a weekend they can put two labels at one place (one at each end of the break).
-- The labels of `tick_positions` use the `{#eq}` helper of Highcharts format strings, which older Highcharts versions lack (checked with Highcharts 13.1). Breaks need the broken-axis module, which Highcharts Stock includes; with plain Highcharts, load `modules/broken-axis.js`.
+- The labels of `tick_positions` use the `{#eq}` helper of Highcharts format strings, which older Highcharts versions lack (checked with Highcharts 13.1). Breaks need the broken-axis module, which Highcharts Stock includes; with plain Highcharts, load `modules/broken-axis.js`. In NiceGUI, pass `extras=["broken-axis"]` to `ui.highchart`.
 
 ## API
 

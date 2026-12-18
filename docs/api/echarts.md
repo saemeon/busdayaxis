@@ -38,6 +38,7 @@ Without `busdayaxis.echarts`, you list ECharts' breaks one by one. The other com
 - ECharts draws a data point inside a break at the break's position. Leave out the points in collapsed time (for example `busday_map.from_busday(busday_map.to_busday(dates)) == dates`).
 - `breaks` keeps time proportional, so it cannot give `spacing="equal"`. For equal spacing, plot `busday_map.to_busday(dates)` on a value axis.
 - The dataZoom slider and its percentages count calendar time, not business time.
+- `axis` returns its label formatter as JavaScript source in a string. NiceGUI's `ui.echart` runs a string as JavaScript only under a key that starts with `":"`, so rename the key: `x_axis["axisLabel"][":formatter"] = x_axis["axisLabel"].pop("formatter")`. With pyecharts, pass `js_code=JsCode` to `axis` and use `ui.echart.from_pyecharts(chart)`.
 - pyecharts loads ECharts from `assets.pyecharts.org` by default. On 2026-12-17 that host served an expired certificate, and the charts stayed empty. To load the newest ECharts 6 from jsDelivr, set `CurrentConfig.ONLINE_HOST = "https://cdn.jsdelivr.net/npm/echarts@6/dist/"` before you create the chart.
 
 ## API
