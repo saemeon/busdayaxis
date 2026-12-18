@@ -89,7 +89,7 @@ def axis(
         Tick frequency, as for `BusdayMap.ticks`. If given, the ticks do not
         change on zoom.
     fmt : str or None, optional
-        strftime format for every tick label. If None, concise labels.
+        strftime format for every label. If None, concise labels.
     value_fmt : str, optional
         strftime format for the date in the legend.
     zoom : bool, optional
@@ -98,7 +98,7 @@ def axis(
         `ZOOM_FREQS`, the finest that fit the axis width. If False, the
         ticks of the full range only.
     limit : int, optional
-        Maximum number of ticks of one tick frequency over the range. Finer
+        Most ticks of one tick frequency over the range. Finer
         frequencies are left out, which limits the size of the page.
     title : str or None, optional
         Axis title. If None, the offset text of the whole range: the year or

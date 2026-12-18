@@ -3,7 +3,7 @@
 
 15-minute prices that move only from 09:00 to 17:00, Monday to Friday.
 busdayaxis cuts the nights and the weekend out of plotly's date axis and
-labels the axis with its own ticks. For comparison, on the plain date axis
+labels it with its own ticks. For comparison, on the plain date axis
 below the nights and the weekend are plateaus that take most of the width.
 """
 

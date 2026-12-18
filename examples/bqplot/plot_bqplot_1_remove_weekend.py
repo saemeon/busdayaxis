@@ -1,9 +1,6 @@
 """Remove weekends
 ===============
 
-The problem: on a daily or hourly price chart, every weekend shows as a flat
-plateau or a long straight line.
-
 Hourly prices that do not move on Saturday and Sunday. With busdayaxis the x
 values are ``BusdayMap().to_busday(dates)`` on a ``LinearScale``, and
 ``busdayaxis.bqplot`` labels them. For comparison, bqplot's ``DateScale`` below
@@ -14,8 +11,8 @@ shows each weekend as a flat plateau (shaded).
 # busdayaxis: weekends cut out
 # ----------------------------
 #
-# ``busdayaxis.bqplot.link_zoom`` recomputes the ticks on pan and zoom when a
-# kernel runs. In the static page of the docs they stay fixed.
+# When a kernel runs, ``busdayaxis.bqplot.link_zoom`` recomputes the ticks on
+# pan and zoom; in the static docs page they stay fixed.
 
 # sphinx_gallery_thumbnail_path = "assets/thumbs/plot_bqplot_1_remove_weekend.png"
 import warnings

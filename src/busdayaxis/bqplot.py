@@ -74,8 +74,7 @@ def axis(
     dict
         Keyword arguments for ``bqplot.Axis``: ``tick_values`` (the tick
         positions), ``tick_labels`` (a dict from position to label) and
-        ``label`` (the offset text: the year or date that the labels leave
-        out).
+        ``label`` (the axis title, see *title*).
 
     Examples
     --------
@@ -124,12 +123,12 @@ def link_zoom(
     """Set the ticks of *axis* and recompute them when its scale's range changes.
 
     Observes ``axis.scale.min`` and ``axis.scale.max``, which bqplot's
-    ``PanZoom`` interaction sets, and sets the settings of the function
-    `axis` for the range in view. A bound that is None (the scale fits the
-    data) counts as *start* or *end*. A view beyond the years 1678 to 2261
-    is cut to them. This runs in Python: it works in a
-    live kernel (Jupyter, Voilà). In a page saved as static HTML, the ticks
-    stay as they were when the page was saved.
+    ``PanZoom`` interaction sets, and applies the settings of `axis` for
+    the range in view. A bound that is None (the scale fits the data)
+    counts as *start* or *end*. A view beyond the years 1678 to 2261 is cut
+    to them. The update runs in Python, so it needs a live kernel (Jupyter,
+    Voilà). In a page saved as static HTML, the ticks stay as they were when
+    the page was saved.
 
     Parameters
     ----------

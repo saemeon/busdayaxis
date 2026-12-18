@@ -260,9 +260,9 @@ def zoom_ticker(
         and last date. If both are None, the first and last data point in
         data mode.
     minticks : int, optional
-        Minimum number of ticks for a frequency, as for `BusdayMap.ticks`.
+        Fewest ticks for a tick frequency, as for `BusdayMap.ticks`.
     limit : int, optional
-        Maximum number of ticks of one tick frequency over the range. Finer
+        Most ticks of one tick frequency over the range. Finer
         frequencies are left out, which limits the size of the page. Zoomed
         in further, the ticks stay at the finest frequency kept.
     title : str or None, optional

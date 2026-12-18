@@ -4,8 +4,7 @@
 Intraday prices with trading hours from 09:00 to 17:00. The busdayaxis chart
 uses ``BusdayMap(bushours=(9, 17))``: the nights and the weekend are cut out,
 and ticks and labels are in business time. For comparison, Altair's temporal
-axis below gives most of the width to the nights and the weekend (shaded);
-the trading hours are squeezed between flat plateaus.
+axis below gives most of the width to the nights and the weekend (shaded).
 """
 
 # %%

@@ -1,6 +1,6 @@
 # plotnine
 
-`busdayaxis.plotnine` gives plotnine a continuous x scale in business time. Install plotnine yourself.
+`busdayaxis.plotnine` gives plotnine a continuous x scale in business time.
 
 One route: a mizani transform.
 

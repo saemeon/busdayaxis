@@ -1,9 +1,9 @@
 """Remove Weekends
 ===============
 
-By default, weekends (Sat–Sun) are collapsed to zero width on the business axis.
-The price line jumps directly from Friday 24:00 to Monday 00:00,
-eliminating the flat segments visible on the calendar axis.
+By default, the busday scale collapses weekends (Sat–Sun) to zero width.
+The price line goes from Friday 24:00 straight to Monday 00:00, without the
+flat segments of the calendar axis.
 
 Core code:
 

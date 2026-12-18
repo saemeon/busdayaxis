@@ -77,8 +77,7 @@ class BusdayLocator(mdates.DateLocator):
     its axis position with the next open, so it gets a tick only at the
     right edge of the view, where no open follows. In data mode, ticks
     inside a data gap are dropped or move to the next data point. The
-    locator reads *bushours* and the business days from the axis, which
-    `BusdayScale` sets, so it follows the scale.
+    locator reads *bushours* and the business days from the scale.
 
     The scale's default locator is `BusdayAutoLocator`; set a
     `BusdayLocator` to choose the ticks yourself. The axis must use the
@@ -585,8 +584,8 @@ class BusdayAutoLocator(mticker.Locator):
 
     Work as `matplotlib.dates.AutoDateLocator` does, but measure the view in
     business time and place ticks on business time only. Other plotting
-    libraries get the same ticks from the same `BusdayMap`. Use it with
-    `BusdayConciseFormatter`. It is the default locator of the busday scale.
+    libraries get the same ticks from the same `BusdayMap`. It is the
+    default locator of the busday scale; use it with `BusdayConciseFormatter`.
 
     Parameters
     ----------

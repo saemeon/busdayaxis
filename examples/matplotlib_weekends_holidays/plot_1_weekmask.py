@@ -1,11 +1,11 @@
 """Custom Work Week
 ================
 
-A ``weekmask`` string defines which days are business days.
-The string must be compatible with ``np.is_busday``.
+A ``weekmask`` string sets the business days, in the format of
+``np.is_busday``.
 
-This example uses the Middle-Eastern Sun–Thu work week; Friday and Saturday
-are collapsed, while Sunday is treated as a normal business day.
+Here the work week is Sun–Thu, as in parts of the Middle East: Friday and
+Saturday collapse, and Sunday is a business day.
 
 Core code:
 

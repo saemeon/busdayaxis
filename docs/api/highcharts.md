@@ -30,7 +30,7 @@ options = {
 # highcharts-stock: Chart.from_options(HighchartsStockOptions.from_dict(options))
 ```
 
-Highcharts JS is commercial software. Highsoft's licence allows free use only for personal and educational use; other use, including by non-profit organisations, needs a licence from Highsoft ([licence terms](https://shop.highcharts.com/license-eula)). busdayaxis does not include, install or load Highcharts: the adapter writes option dicts only. You need your own Highcharts licence for the charts you make with them.
+Highcharts JS is commercial software. Highsoft's licence allows free use only for personal and educational use; other use, including by non-profit organisations, needs a licence from Highsoft ([licence terms](https://shop.highcharts.com/license-eula)). busdayaxis does not include, install or load Highcharts. You need your own Highcharts licence for the charts you make.
 
 ## Examples
 
@@ -38,7 +38,7 @@ The gallery has no live Highcharts examples, because a public documentation site
 
 ## Alternatives
 
-Highcharts Stock covers most cases itself: its ordinal axis leaves out time without data, and `xAxis.breaks` with `repeat` cuts out nights and weekends. `busdayaxis.highcharts` adds holidays, lunch breaks and data gaps as breaks, and the same `BusdayMap` as in the other libraries. If repeating breaks are all you need, Highcharts alone is enough.
+Highcharts' own two routes (above) cover most cases. `busdayaxis.highcharts` adds holidays, lunch breaks and data gaps as breaks, and the same `BusdayMap` as in the other libraries. If repeating breaks are all you need, Highcharts alone is enough.
 
 ## Limits
 

@@ -315,8 +315,8 @@ class BusdayScale(mscale.ScaleBase):
       session boundary. With ``bushours=(9, 17)``, 08:30 and 09:00 map to
       the same position (the session open). With several intervals, a time
       in a gap (for example a lunch break) maps to the end of the interval
-      before it. So the transform is not fully invertible: the inverse
-      returns a time on a session boundary or inside a session.
+      before it. So the inverse returns a time on a session boundary or
+      inside a session, not the original time.
     - **Time zones:** the scale reads naive datetimes as wall-clock time. It
       reads time-zone-aware datetimes in UTC, with a warning. For local
       business hours, convert to the market's time zone and remove the

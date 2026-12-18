@@ -1,7 +1,7 @@
-"""Dark Theme Example
-==================
+"""Dark Theme
+==========
 
-A candlestick chart with dark background - typical of trading platforms.
+A candlestick chart on a dark background, as on trading platforms.
 """
 
 # %%
@@ -40,7 +40,7 @@ open_[0] = close[0]
 high = np.maximum(open_, close) + rng.uniform(0.05, 0.15, n)
 low = np.minimum(open_, close) - rng.uniform(0.05, 0.15, n)
 
-# Colors - brighter for dark background
+# Brighter colours for the dark background
 colors = ["#00ff00" if c >= o else "#ff0000" for c, o in zip(close, open_, strict=True)]
 body_bottom = np.minimum(open_, close)
 body_height = np.abs(close - open_)

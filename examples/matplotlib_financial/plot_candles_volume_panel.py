@@ -12,7 +12,7 @@ import busdayaxis
 
 rng = np.random.default_rng(42)
 
-# Daily OHLC data — business days only, centered at noon to avoid weekend edges
+# Daily OHLC data on business days only, centred at noon to avoid weekend edges
 dates = pd.bdate_range("2025-01-01", periods=14)
 draw_times = dates + pd.Timedelta(hours=12)
 

@@ -1,9 +1,9 @@
 """Multiple Intervals Per Day (Lunch Break)
 ========================================
 
-``bushours`` accepts a list of ``(start, end)`` tuples to define multiple active
-sessions per day. Gaps between intervals — such as a lunch break — are collapsed
-on the axis just like overnight gaps or weekends.
+A list of ``(start, end)`` tuples in ``bushours`` sets several sessions per
+day. The axis collapses the gaps between sessions, such as a lunch break, as it
+collapses nights and weekends.
 
 Core code:
 

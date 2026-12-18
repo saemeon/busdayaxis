@@ -1,6 +1,6 @@
 # pyqtgraph
 
-`busdayaxis.pyqtgraph` gives a busday x axis to [pyqtgraph](https://www.pyqtgraph.org/), the plotting library for Qt. Install pyqtgraph and a Qt binding (PySide6 or PyQt6) yourself. Importing `busdayaxis.pyqtgraph` imports pyqtgraph; `import busdayaxis` alone does not.
+`busdayaxis.pyqtgraph` gives a busday x axis to [pyqtgraph](https://www.pyqtgraph.org/), the plotting library for Qt. pyqtgraph needs a Qt binding (PySide6 or PyQt6). Importing `busdayaxis.pyqtgraph` imports pyqtgraph; `import busdayaxis` alone does not.
 
 pyqtgraph has no date axis with breaks, so the route is a numeric axis:
 
@@ -20,7 +20,7 @@ plot.plot(busday_map.to_busday(dates), prices)
 
 The x values are business days, so a mouse position is a float. `BusdayAxisItem.datetime_at(x)` turns it back into a `datetime`, for a crosshair or a readout: see the business-hours example.
 
-The plots on this site are PNG exports of the Qt windows. Run an example to get the window: pan and zoom, and the ticks change.
+The plots on this site are PNG exports of the Qt windows. Run an example to pan and zoom.
 
 ## Examples
 
@@ -28,7 +28,7 @@ The [pyqtgraph examples](../generated/gallery/pyqtgraph/index.rst) in the galler
 
 ## Alternatives
 
-For candlestick charts, [finplot](https://github.com/highfestiva/finplot) (built on pyqtgraph) plots against the row number by default, so time without data takes no space. Use it if you need a finance chart. `busdayaxis.pyqtgraph` is for any pyqtgraph plot: the axis follows a calendar (holidays, hours, lunch breaks), and time stays to scale within business time. pyqtgraph's own `DateAxisItem` has no breaks.
+For candlestick charts, [finplot](https://github.com/highfestiva/finplot) (built on pyqtgraph) plots against the row number by default, so time without data takes no space. Use it if you need a finance chart. `busdayaxis.pyqtgraph` is for any pyqtgraph plot: the axis follows a calendar (holidays, hours, lunch breaks), and time stays to scale within business time.
 
 ## Limits
 

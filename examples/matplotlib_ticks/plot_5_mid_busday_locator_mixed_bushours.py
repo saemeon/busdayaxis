@@ -1,8 +1,8 @@
 """MidBusdayLocator with Mixed Bushours
 ====================================
 
-This example shows how to use the MidBusdayLocator to mark the middle of each business
-day when using mixed bushours (different hours for different weekdays).
+``MidBusdayLocator`` marks the middle of each business day, also when the
+business hours differ between weekdays.
 
 Core code:
 

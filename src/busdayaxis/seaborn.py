@@ -40,13 +40,12 @@ class _SeabornBusdayScale(BusdayScale):
 
 @dataclass
 class Busday(Temporal):
-    """A busday scale for ``seaborn.objects``.
+    """Busday scale for ``seaborn.objects``.
 
     A scale like ``so.Temporal``: ``so.Plot(...).scale(x=Busday(...))``.
-    seaborn sets the busday scale on each axes it draws, facets included, so
-    the time that the schedule leaves out takes no space. Ticks and labels
-    are those of the busday scale; ``.tick()`` and ``.label()`` have no
-    effect.
+    seaborn sets the busday scale on each axes it draws, facets included.
+    Ticks and labels are those of the busday scale; ``.tick()`` and
+    ``.label()`` have no effect.
 
     Parameters
     ----------

@@ -1,14 +1,13 @@
 """Per-Day Business Hours
 ======================
 
-Each weekday can be configured to have different bushours. To do so, pass a ``bushours``
-dict where each key is a weekday name and the value is a tuple of
-(start_hour, end_hour). On the business axis, days are scaled proportionally to their
-total bushours length — i.e. days with less bushours will appear narrower.
+To give each weekday its own business hours, pass a ``bushours`` dict that
+maps a weekday name to ``(start, end)``. The width of a day is proportional to
+its business hours, so a short day is narrower.
 
-Boundaries accept numeric hours, ISO time strings, or ``datetime.time`` objects —
-``(9, 17)``, ``("09:00", "17:00")``, and ``(datetime.time(9), datetime.time(17))``
-are all equivalent.
+Boundaries can be hours, ISO time strings or ``datetime.time`` objects:
+``(9, 17)``, ``("09:00", "17:00")`` and ``(datetime.time(9), datetime.time(17))``
+are equivalent.
 
 Core code:
 

@@ -1,8 +1,8 @@
 """Exclude Extra Days or Holidays
 ==============================
 
-Pass an array of dates as ``holidays`` keyword argument, compatible with
-``np.is_busday()``, to collapsed them on the business axis.
+Pass the dates to collapse as ``holidays``, in any form that
+``np.is_busday`` accepts.
 
 Core code:
 
@@ -11,8 +11,8 @@ Core code:
     ax.set_xscale("busday", holidays=["2025-01-06"])
 
 
-To build a ``holidays`` list from a real exchange calendar (``exchange_calendars``
-or ``pandas_market_calendars``), use `busdayaxis.holidays_from_exchange <https://saemeon.github.io/busdayaxis/api/matplotlib/#busdayaxis.holidays_from_exchange>`__:
+To build the list from an exchange calendar (``exchange_calendars`` or
+``pandas_market_calendars``), use `busdayaxis.holidays_from_exchange <https://saemeon.github.io/busdayaxis/api/matplotlib/#busdayaxis.holidays_from_exchange>`__:
 
 .. code-block:: python
 

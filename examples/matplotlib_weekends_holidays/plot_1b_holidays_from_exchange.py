@@ -1,20 +1,14 @@
 """Holidays from Exchange Calendar
 ===============================
 
-``busdayaxis.holidays_from_exchange`` builds the ``holidays=`` list automatically
-from a real exchange calendar, so you don't have to maintain the dates by hand.
-
-It supports both ``pandas_market_calendars`` and ``exchange_calendars`` — the
-function duck-types the calendar object and picks the right calling convention.
+``busdayaxis.holidays_from_exchange`` builds the ``holidays=`` list from an
+exchange calendar, so you do not keep the dates by hand. It takes a calendar
+of ``pandas_market_calendars`` or ``exchange_calendars`` (duck-typed).
 
 !!! note "Optional dependency"
-    This example requires ``pandas_market_calendars``::
+    This example needs ``pandas_market_calendars``::
 
         pip install pandas_market_calendars
-
-    ``exchange_calendars`` is equally supported:
-
-        pip install exchange_calendars
 
 Core code:
 

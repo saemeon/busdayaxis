@@ -2,9 +2,9 @@
 ===========================
 
 A busday axis joins Friday's close to Monday's open. A reader may not see
-that time was left out there. ``busday_map.gaps(start, end)`` gives the date
-of each place: each session close and, in data mode, the middle of each data
-gap. A dotted line at each makes the joins visible.
+that time is left out there. ``busday_map.gaps(start, end)`` gives the date
+of each join: each session close and, in data mode, the middle of each data
+gap. A dotted line marks each join.
 
 On the date axis with ``rangebreaks`` (top), the lines go at the dates. On
 the numeric axis (bottom), they go at the positions,

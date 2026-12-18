@@ -1,6 +1,6 @@
 # Dashboards
 
-Dashboard frameworks show the charts of a plotting library. busdayaxis needs no extra module for them: make the chart with the adapter of its library, then give the chart to the dashboard. This page shows how in Dash, Streamlit, Panel and NiceGUI, and what to look out for in each.
+Dashboard frameworks show the charts of a plotting library. busdayaxis needs no extra module for them: make the chart with the adapter of its library, then give the chart to the dashboard.
 
 | Dashboard | plotly | Altair | Bokeh | Matplotlib | ECharts | Highcharts |
 |---|---|---|---|---|---|---|
@@ -9,7 +9,7 @@ Dashboard frameworks show the charts of a plotting library. busdayaxis needs no 
 | Panel | `pn.pane.Plotly` | | `pn.pane.Bokeh` | `pn.pane.Matplotlib` | | |
 | NiceGUI | `ui.plotly` | `ui.altair` | | `ui.matplotlib` | `ui.echart` | `ui.highchart` |
 
-The table lists the routes on this page; each was checked with the snippets below.
+Each route in the table was checked with the snippets below.
 
 ## Setup
 
@@ -28,7 +28,7 @@ prices = 100 + np.random.default_rng(0).standard_normal(len(dates)).cumsum()
 start, end = dates[0], dates[-1]
 ```
 
-What to look out for in each library is on its own page: [plotly](api/plotly.md#limits), [Altair](api/altair.md#limits), [Bokeh](api/bokeh.md#limits). The short version:
+The limits of each library are on its page: [plotly](api/plotly.md#limits), [Altair](api/altair.md#limits), [Bokeh](api/bokeh.md#limits). In short:
 
 - **plotly** (rangebreaks): plotly hides a data point inside a break and leaves the line open there. `connectgaps=True` closes it. The ticks of `tickvals` do not change when you zoom.
 - **Altair**: the ticks of `baltair.x` do not change when you zoom. Zoomed in far, the axis can show one tick or none. The x values are business-time positions: keep a date column for tooltips.
@@ -113,7 +113,7 @@ st.pyplot(mpl_fig)
 
 ## Panel
 
-Panel has a pane for each library. Bokeh is Panel's own library, so `zoom_ticker` works without extra set-up.
+Panel has a pane for each library. Panel is built on Bokeh, so `zoom_ticker` needs no extra set-up.
 
 ```python
 import panel as pn
@@ -155,7 +155,7 @@ Run it with `panel serve app.py`.
 
 ## NiceGUI
 
-NiceGUI has an element for each library. It also shows ECharts and Highcharts options as plain dicts, and the [`busdayaxis.echarts`](api/echarts.md) and [`busdayaxis.highcharts`](api/highcharts.md) adapters write these dicts.
+NiceGUI has an element for each library. For ECharts and Highcharts, it takes the options as plain dicts; the [`busdayaxis.echarts`](api/echarts.md) and [`busdayaxis.highcharts`](api/highcharts.md) adapters write these dicts.
 
 ```python
 import altair as alt
@@ -233,5 +233,5 @@ ui.run(main)
 
 - `ui.altair` needs the `anywidget` package (`pip install anywidget`).
 - ECharts: `becharts.axis` returns the label formatter as JavaScript source in a string. NiceGUI runs it as JavaScript only under a key that starts with `":"`, so rename the key as above. With pyecharts, pass `js_code=JsCode` to `becharts.axis` and use `ui.echart.from_pyecharts(chart)`.
-- Highcharts: Highcharts is commercial software and needs a licence beyond personal and educational use (see [Highcharts](api/highcharts.md)). `ui.highchart` is a separate package (`nicegui[highcharts]`). For a plain chart, load the `broken-axis` module with `extras=["broken-axis"]`; without it, Highcharts ignores the breaks. Highcharts is free for non-commercial use only.
+- Highcharts: Highcharts is commercial software; it needs a licence beyond personal and educational use (see [Highcharts](api/highcharts.md)). `ui.highchart` is a separate package (`nicegui[highcharts]`). For a plain chart, load the `broken-axis` module with `extras=["broken-axis"]`; without it, Highcharts ignores the breaks.
 - The ticks of ECharts and Highcharts do not change when you zoom.

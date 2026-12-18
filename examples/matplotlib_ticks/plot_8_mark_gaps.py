@@ -1,15 +1,15 @@
 """Mark Gap Boundaries
 ===================
 
-``busdayaxis.mark_gaps`` draws visual indicators at every point where the axis
-collapses a gap — end of session, overnight, weekend, or holiday. This signals to
-the reader that time has been removed from the view.
+``busdayaxis.mark_gaps`` draws a mark at every gap that the axis collapses:
+between sessions, overnight, at a weekend or a holiday. The mark tells the
+reader that time is left out.
 
-Three styles are available:
+Three styles:
 
-- ``"vline"`` — thin dashed vertical line at each seam (default)
-- ``"broken"`` — diagonal slash marks at the top and bottom of the axes
-- ``"both"`` — vline and broken marks combined
+- ``"vline"``: a thin dashed vertical line at each gap (default)
+- ``"broken"``: diagonal slash marks at the top and bottom of the axes
+- ``"both"``: both marks
 
 Core code:
 

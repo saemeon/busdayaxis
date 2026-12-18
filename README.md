@@ -23,7 +23,7 @@ A picture says more than a thousand words.
 
 ![Remove weekend gaps](https://raw.githubusercontent.com/saemeon/busdayaxis/main/docs/assets/remove_weekend.png)
 
-Time series that only evolve on business days — prices, signals, operational metrics — look distorted on a standard calendar axis. Weekends and holidays introduce flat gaps that compress active periods and visually skew slopes. `busdayaxis` removes these gaps entirely. The axis should not depend on the plotting library, so the logic sits in one place and each library gets a thin adapter.
+Time series that change only on business days (prices, signals, operational metrics) look distorted on a calendar axis. Weekends and holidays add flat gaps that compress the active periods and skew the slopes. `busdayaxis` removes these gaps. The axis should not depend on the plotting library, so the logic sits in one place and each library gets a thin adapter.
 
 ## Installation
 
@@ -47,7 +47,7 @@ values = range(len(dates))
 
 fig, ax = plt.subplots()
 ax.plot(dates, values)
-ax.set_xscale("busday", bushours=(9, 17))  # compress weekends (Mon–Fri default) and off-hours (business hours: 09:00–17:00)
+ax.set_xscale("busday", bushours=(9, 17))  # leave out weekends (default Mon–Fri) and hours outside 09:00–17:00
 plt.show()
 ```
 
@@ -90,15 +90,15 @@ Dash, Streamlit, Panel and NiceGUI show the charts of these libraries, so busday
 
 busdayaxis is one transformation: from calendar time to business time. Everything else (the scale, the ticks, the adapters) is built on it.
 
-- ``matplotlib`` internally handles dates as floating-point numbers representing **days since 1970-01-01**, or stated alternatively, as
+- Matplotlib stores dates as floating-point numbers: **days since 1970-01-01**, that is
 
     $$\text{ matplotlib-representation}=\frac{\text{hours\ since\ 1970-01-01}}{24\ \text{hours}}$$
 
-- `busdayaxis` transforms these coordinates to floating-point numbers representing
+- `busdayaxis` transforms these numbers to
 
     $$\text{busdayaxis-representation} = \frac{\text{business-hours since 1970-01-01}}{24 \text{ hours}}$$
 
-    This conversion implies that datetime values that fall on non-business days or outside of business hours will be mapped to the same coordinate as the nearest preceding business hour. For example, if business hours are defined as 9:00 to 17:00, then "1970-01-05 08:00" (Mon 08:00) is mapped to the same coordinate as "1970-01-05 09:00" (Mon 09:00), because the earlier timestamp lies outside the defined business hours.
+    A datetime on a non-business day or outside business hours gets the coordinate of the nearest preceding business hour. For example, with business hours 9:00 to 17:00, "1970-01-05 08:00" (Mon 08:00) gets the same coordinate as "1970-01-05 09:00" (Mon 09:00).
 
 
 - The same mapping, without Matplotlib, is `BusdayMap.to_busday`: other libraries plot these numbers, or cut out the same time with their own tools (plotly's `rangebreaks`).
@@ -120,10 +120,8 @@ busdayaxis is one transformation: from calendar time to business time. Everythin
         ---------------------------------------
         =                  4.41666... (matplotlib coordinate)
 
-- Busdayaxis representation:
-    - We assume here that  business hours are from 9:00 to 17:00. This can be configured by setting `ax.set_xscale("busday", bushours=(9, 17))`.
+- busdayaxis representation (business hours only; here 9:00 to 17:00, set with `ax.set_xscale("busday", bushours=(9, 17))`):
 
-    To get the floating-point representation of "1970-01-05 10:00" (Mon 10:00), we count the business hours that have elapsed since 1970-01-01 00:00:
 
           Thu 1970-01-01   8h (9:00 - 17:00)
         + Fri 1970-01-02   8h (9:00 - 17:00)

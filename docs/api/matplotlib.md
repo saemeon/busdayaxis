@@ -4,16 +4,16 @@ The busday scale and its locators, for Matplotlib and for the libraries that dra
 
 ## Usage
 
-There are two equivalent ways to apply the scale:
+Two equivalent ways set the scale:
 
 ### String-based
 
-Pass the registered name `"busday"` to `set_xscale` along with keyword arguments taken by {py:class}`BusdayScale <busdayaxis.BusdayScale>`. The `axis` parameter is excluded as it is automatically provided by the `ax.set_xscale()` call.
+Pass `"busday"` and the keyword arguments of {py:class}`BusdayScale <busdayaxis.BusdayScale>` to `set_xscale`.
 
 ```python
 import datetime
 import matplotlib.pyplot as plt
-import busdayaxis  # scale is registered automatically on import
+import busdayaxis  # registers the scale
 
 fig, ax = plt.subplots()
 ax.plot(dates, values)
@@ -39,8 +39,8 @@ ax.set_xscale(  # custom week mask and holidays
 
 ### Class-based
 
-Instantiate `BusdayScale` directly and pass it to `set_xscale`. The class is
-fully typed, so IDEs provide parameter completion and inline documentation.
+Pass a `BusdayScale` to `set_xscale`. The class is typed, so IDEs complete its
+parameters and show its documentation.
 
 ```python
 from busdayaxis import BusdayScale
@@ -60,11 +60,11 @@ ax.set_xscale(  # custom week mask and holidays
 )
 ```
 
-The default `BusdayScale()` is equivalent to `ax.set_xscale("busday")`: both compress Saturdays and Sundays while leaving all other time visible.
+`BusdayScale()` and `ax.set_xscale("busday")` both leave out Saturdays and Sundays, and nothing else.
 
 ### Custom tick placement
 
-The default ticks are `BusdayAutoLocator` and `BusdayConciseFormatter`. As on Matplotlib's own scales, `set_xscale` sets them: set your own locator or formatter after `set_xscale`. A formatter set before is replaced, except a `DateFormatter`. For other ticks, `busdayaxis` provides business-day-aware wrappers for every standard Matplotlib date locator. Each wrapper delegates tick placement to the underlying locator and then filters out any ticks that fall on non-business days or outside active business hours. A session close shares its place on the axis with the next open, so a tick at the close (for example `HourLocator(byhour=17)`) stays only at the right edge of the view.
+The default ticks are `BusdayAutoLocator` and `BusdayConciseFormatter`. As on Matplotlib's own scales, `set_xscale` sets them, so set your own locator or formatter after `set_xscale`. A formatter set before is replaced, except a `DateFormatter`. For other ticks, `busdayaxis` wraps every standard Matplotlib date locator. Each wrapper takes the ticks of the wrapped locator and drops those on non-business days or outside business hours. A session close shares its position with the next open, so a tick at the close (for example `HourLocator(byhour=17)`) stays only at the right edge of the view.
 
 | `busdayaxis` locator | Wraps                       |
 |----------------------|-----------------------------|
@@ -77,9 +77,9 @@ The default ticks are `BusdayAutoLocator` and `BusdayConciseFormatter`. As on Ma
 | `MicrosecondLocator` | `mdates.MicrosecondLocator` |
 | `MidBusdayLocator`   | *(custom — see below)*      |
 
-All locators read the `weekmask`, `holidays`, and `bushours` configuration directly from the axis, so they automatically stay in sync with the active `BusdayScale`.
+All locators read `weekmask`, `holidays` and `bushours` from the axis, so they follow the active `BusdayScale`.
 
-You can also wrap any third-party or custom locator with the base `BusdayLocator`:
+To wrap any other locator, use the base class `BusdayLocator`:
 
 ```python
 import matplotlib.dates as mdates
@@ -102,9 +102,9 @@ ax.xaxis.set_major_locator(busdayaxis.BusdayLocator(my_custom_locator))
 
 #### MidBusdayLocator
 
-`MidBusdayLocator` is a special locator that places one tick at the midpoint of the business session for each business day. It is not a filter wrapper. The tick lies after half of the day's business hours, so it stays in the centre of the day on the axis, also with a lunch break or per-day schedules. In data mode, a day without data gets no tick.
+`MidBusdayLocator` places one tick per business day, after half of the day's business hours. It is not a wrapper. The tick stays in the centre of the day on the axis, also with a lunch break or per-day business hours. In data mode, a day without data gets no tick.
 
-Its primary use is centering day labels inside each session:
+Use it to centre the day labels:
 
 ```python
 ax.set_xscale("busday", bushours=(9, 17))
@@ -117,7 +117,7 @@ ax.xaxis.set_minor_formatter(mdates.DateFormatter("%a"))
 
 ### Marking gap boundaries
 
-`mark_gaps` draws a visual indicator at every point where the axis collapses a gap — end of session, overnight, weekend, or holiday. Three styles are available:
+`mark_gaps` draws a mark at every gap the axis collapses: end of session, night, weekend or holiday. It has three styles:
 
 ```python
 busdayaxis.mark_gaps(ax)                        # "vline": thin dashed vertical line (default)
@@ -126,11 +126,11 @@ busdayaxis.mark_gaps(ax, style="both")          # vline + slash marks combined
 busdayaxis.mark_gaps(ax, color="steelblue", alpha=0.4)  # keyword args forwarded to artists
 ```
 
-The marks follow the view: after a zoom or pan they are drawn again for the new view. A second call replaces the marks of the first, so each line above gives one set of marks.
+The marks follow zoom and pan. A second call replaces the marks of the first, so each line above gives one set of marks.
 
 ### Holidays from an exchange calendar
 
-`holidays_from_exchange` extracts the `holidays=` list from any `exchange_calendars` or `pandas_market_calendars` calendar object — no manual date maintenance needed:
+`holidays_from_exchange` gets the `holidays=` list from an `exchange_calendars` or `pandas_market_calendars` calendar:
 
 ```python
 import pandas_market_calendars as mcal   # or: import exchange_calendars as xcals
@@ -231,7 +231,7 @@ sns.lineplot(data=df, x="date", y="close", hue="stock", ax=ax)
 ax.set_xscale("busday")
 ```
 
-If you set the scale first, seaborn computes in axis coordinates and maps the values back. A point at a closed boundary then returns as the next opening time (Fri 17:00 as Mon 09:00). The point is drawn at the same position.
+If you set the scale first, seaborn computes in axis coordinates and maps the values back. A point at a close then comes back as the next open (Fri 17:00 as Mon 09:00), at the same position.
 
 Example: [seaborn](../generated/gallery/matplotlib_other_libraries/plot_seaborn.rst).
 
@@ -267,7 +267,7 @@ Example: [pandas](../generated/gallery/matplotlib_other_libraries/plot_pandas.rs
 
 ### mplfinance
 
-Needs a flag: `show_nontrading=True`. Without it, mplfinance plots row numbers, not dates. Pass your own axes (`ax=`, external axes) and set the scale after `mpf.plot`. If you set it before, Matplotlib gets the axis limits wrong, as for `Axes.vlines` (see [known limitations](../generated/gallery/matplotlib_internals/plot_9d_known_limitations.rst)). Problem shown: gaps in the data itself (a trading halt, a day without data), left out with data mode.
+Pass `show_nontrading=True`. Without it, mplfinance plots row numbers, not dates. Pass your own axes (`ax=`, external axes) and set the scale after `mpf.plot`. If you set it before, Matplotlib gets the axis limits wrong, as for `Axes.vlines` (see [known limitations](../generated/gallery/matplotlib_internals/plot_9d_known_limitations.rst)). Problem shown: gaps in the data itself (a trading halt, a day without data), left out with data mode.
 
 ```python
 mpf.plot(
@@ -300,7 +300,7 @@ Example: [Prophet](../generated/gallery/matplotlib_other_libraries/plot_prophet.
 
 ### Ticks
 
-The default ticks of the busday scale are `BusdayAutoLocator` and `BusdayConciseFormatter`: they count business time, and they are the ticks `busdayaxis` gives the other libraries. A date formatter that a library sets itself stays; mplfinance sets one. For the busday labels there, set the formatter after the scale:
+The default ticks (`BusdayAutoLocator`, `BusdayConciseFormatter`) count business time; `busdayaxis` gives the other libraries the same ticks. A date formatter that a library sets itself stays; mplfinance sets one. For the busday labels there, set the formatter after the scale:
 
 ```python
 ax.set_xscale("busday")

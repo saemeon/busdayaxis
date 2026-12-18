@@ -27,10 +27,10 @@ def mark_gaps(
 
     A mark goes at the end of each session (overnight, weekend, holiday) in
     the view. In data mode (``data=``), a data gap is marked in the middle of
-    its shrunk step. When the view changes (zoom, pan, new limits), the marks
-    are drawn again for the new view. A second call replaces the marks of the
-    first. If the x axis no longer uses the ``"busday"`` scale, the marks are
-    removed at the next view change.
+    its shrunk step. On a view change (zoom, pan, new limits), the marks are
+    drawn again. A second call replaces the marks of the first. If the x
+    axis no longer uses the ``"busday"`` scale, the marks are removed at the
+    next view change.
 
     Parameters
     ----------

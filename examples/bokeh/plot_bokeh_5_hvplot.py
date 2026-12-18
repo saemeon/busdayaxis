@@ -3,7 +3,7 @@
 
 hvPlot draws gaps in the data (nights, a weekend, a trading halt) as long
 lines, and has no option to skip them (people ask for a
-``skip_missing_data=True``). For busdayaxis, plot a column of business time
+``skip_missing_data=True``). With busdayaxis, plot a column of business time
 from ``BusdayMap(data=dates, spacing="equal")`` as x: every data point gets
 the same width. The first plot takes fixed ticks from the ``xticks`` option;
 the second sets ticks that follow zoom in a hook. ``hover_cols=["date"]``

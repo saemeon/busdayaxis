@@ -1,6 +1,6 @@
 # Recipes
 
-Most library modules plot business-time positions, `busday_map.to_busday(dates)`, on a numeric axis. The axis then shows dates, but everything else the library shows or returns is a position: the hover text, a selection, the range after a zoom. These recipes turn positions back into dates, and mark the places where the axis leaves time out.
+Most library modules plot business-time positions, `busday_map.to_busday(dates)`, on a numeric axis. The axis then shows dates, but everything else the library shows or returns is a position: the hover text, a selection, the range after a zoom. These recipes turn positions back into dates, and mark where the axis leaves time out.
 
 All recipes start from this data:
 
@@ -137,7 +137,7 @@ In plotly, a zoom on the numeric axis gives `xaxis.range` in a `relayout` event 
 
 ## Mark where time is left out
 
-`busday_map.gaps(start, end)` gives the dates where the axis leaves time out: each session close and, in data mode, the middle of each data gap. `busday_map.to_busday` gives their positions. Draw a vertical line at each. In Matplotlib, `busdayaxis.mark_gaps(ax)` does this for you.
+`busday_map.gaps(start, end)` gives the dates where the axis leaves time out: each session close and, in data mode, the middle of each data gap. `busday_map.to_busday` gives their positions. Draw a vertical line at each. In Matplotlib, `busdayaxis.mark_gaps(ax)` draws these lines.
 
 ```python
 gaps = busday_map.gaps(dates[0], dates[-1])

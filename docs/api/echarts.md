@@ -1,8 +1,8 @@
 # ECharts
 
-`busdayaxis.echarts` cuts the off-time out of an [ECharts](https://echarts.apache.org) 6 time axis with axis breaks. It returns plain option dicts and does not import ECharts or pyecharts. It works with [pyecharts](https://github.com/pyecharts/pyecharts) 2.1 or later (`pip install pyecharts`) and with any host that takes an ECharts option.
+`busdayaxis.echarts` cuts the off-time out of an [ECharts](https://echarts.apache.org) 6 time axis with axis breaks. It returns plain option dicts and does not import ECharts or pyecharts. It works with [pyecharts](https://github.com/pyecharts/pyecharts) 2.1 or later and with any host that takes an ECharts option.
 
-ECharts 6 has axis breaks: an interval with `gap: 0` takes no space on the axis. ECharts has no weekmask, no repeating break and no holiday calendar, so you have to list every night and weekend yourself. `busdayaxis.echarts` writes that list from a `BusdayMap`:
+ECharts 6 has axis breaks: an interval with `gap: 0` takes no space on the axis. ECharts has no weekmask, no repeating break and no holiday calendar, so every night and weekend needs its own break. `busdayaxis.echarts` writes these breaks from a `BusdayMap`:
 
 - `breaks(busday_map, start, end)`: the `breaks` of a time axis, one per collapsed interval (nights, weekends, holidays, lunch breaks and, in data mode, the data gaps). Breaks are sorted and never overlap.
 - `axis(busday_map, start, end)`: the whole `xAxis` option. It adds the breaks, hides ECharts' break marks and puts the busdayaxis ticks on the axis (`customValues`, with a JavaScript `formatter` for the labels). Use it for more than a few breaks: ECharts labels both edges of every break, and with a hundred breaks these labels pile up.
@@ -29,7 +29,7 @@ The [ECharts examples](../generated/gallery/echarts/index.rst) in the gallery co
 
 ## Alternatives
 
-ECharts 6 draws axis breaks itself, but each break is listed one by one (no repeating pattern), and breaks do not work on category axes. `busdayaxis.echarts` writes that list from a calendar or from the gaps in your data. A category axis of date strings is the other common route: every data point gets the same width.
+Without `busdayaxis.echarts`, you list ECharts' breaks one by one. The other common route is a category axis of date strings: every data point gets the same width.
 
 ## Limits
 
@@ -38,7 +38,7 @@ ECharts 6 draws axis breaks itself, but each break is listed one by one (no repe
 - ECharts draws a data point inside a break at the break's position. Leave out the points in collapsed time (for example `busday_map.from_busday(busday_map.to_busday(dates)) == dates`).
 - `breaks` keeps time proportional, so it cannot give `spacing="equal"`. For equal spacing, plot `busday_map.to_busday(dates)` on a value axis.
 - The dataZoom slider and its percentages count calendar time, not business time.
-- pyecharts loads ECharts from `assets.pyecharts.org` by default. On 2026-12-17 that host served an expired certificate, and the charts stayed empty. Setting `CurrentConfig.ONLINE_HOST = "https://cdn.jsdelivr.net/npm/echarts@6/dist/"` before you create the chart loads the newest ECharts 6 from jsDelivr.
+- pyecharts loads ECharts from `assets.pyecharts.org` by default. On 2026-12-17 that host served an expired certificate, and the charts stayed empty. To load the newest ECharts 6 from jsDelivr, set `CurrentConfig.ONLINE_HOST = "https://cdn.jsdelivr.net/npm/echarts@6/dist/"` before you create the chart.
 
 ## API
 

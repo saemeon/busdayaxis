@@ -130,7 +130,7 @@ def axis(
     """Return ECharts ``xAxis`` options: breaks, hidden break marks and ticks.
 
     ECharts labels both edges of every break and, with many breaks, nothing
-    else. This axis hides the break marks and labels the ticks of
+    else. These options hide the break marks and label the ticks of
     `BusdayMap.ticks` instead (``axisTick.customValues`` and
     ``axisLabel.customValues``, with a JavaScript ``formatter`` that returns
     the busdayaxis labels). The offset text (the year or date that the

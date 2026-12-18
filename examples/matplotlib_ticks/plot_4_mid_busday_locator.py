@@ -1,9 +1,9 @@
-"""Centering Day Labels with MidBusdayLocator
-==========================================
+"""Centring Day Labels with MidBusdayLocator
+=========================================
 
-``MidBusdayLocator`` places one tick at the midpoint of each business session.
-This is useful for day labels on the minor axis: the label sits visually
-centered inside the session rather than at 12:00.
+``MidBusdayLocator`` places one tick in the middle of each business day.
+Use it for day labels on the minor ticks: the label sits centred in the
+business day, not at 12:00.
 
 Core code:
 

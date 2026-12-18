@@ -50,11 +50,10 @@ def axis(
     """Return Vega-Lite axis properties for the ticks of `BusdayMap.ticks`.
 
     For a quantitative axis of ``busday_map.to_busday(dates)``:
-    ``alt.X("pos:Q", axis=alt.Axis(**axis(...)))``. The tick values are the
-    tick positions. ``labelExpr`` gives each tick its concise label, as on
-    the Matplotlib axis. The offset text (the year or date that the labels
-    leave out) is in the axis title; without a title or an offset text, the
-    axis has no title.
+    ``alt.X("pos:Q", axis=alt.Axis(**axis(...)))``. ``labelExpr`` gives
+    each tick its concise label, as on the Matplotlib axis. The offset text
+    (the year or date that the labels leave out) is in the axis title;
+    without a title or an offset text, the axis has no title.
 
     The ticks are fixed. On pan or zoom (for example with
     ``chart.interactive()``), the ticks move with the data and ticks outside
@@ -162,8 +161,8 @@ def x(
     busday_map : BusdayMap
         The schedule and, in data mode, the data gaps.
     start, end : datetime-like, array of datetimes or None, optional
-        Range to show and label, in either order. If *start* is an array of dates and
-        *end* is None, the first and last date. If both are None, the first
+        Range to show and label, in either order. If *start* is an array of
+        dates and *end* is None, the first and last date. If both are None, the first
         and last data point in data mode.
     field : str
         Name of the column with the axis positions.

@@ -1,10 +1,10 @@
 """Under the Hood
 ==============
 
-Matplotlib represents dates as floats — days since 1970-01-01. ``busdayaxis``
-applies the same idea but counts only active time: the internal value is
-cumulative business hours divided by 24, so each unit still corresponds to one
-full day's worth of open-market time.
+Matplotlib stores dates as floats: days since 1970-01-01. ``busdayaxis`` does
+the same but counts only business time: the position is the business hours
+since 1970-01-01, divided by 24. One unit is thus 24 hours of business time,
+as one unit on a date axis is 24 hours.
 
 Core code:
 

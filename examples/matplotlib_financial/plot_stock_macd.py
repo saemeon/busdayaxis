@@ -39,7 +39,7 @@ open_[0] = close[0]
 high = np.maximum(open_, close) + rng.uniform(0.05, 0.2, n)
 low = np.minimum(open_, close) - rng.uniform(0.05, 0.2, n)
 
-# Colors
+# Colours
 colors = ["green" if c >= o else "red" for c, o in zip(close, open_, strict=True)]
 body_bottom = np.minimum(open_, close)
 body_height = np.abs(close - open_)

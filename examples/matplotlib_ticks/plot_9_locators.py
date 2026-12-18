@@ -1,9 +1,8 @@
 """Locator Showcase
 ================
 
-All business-day-aware locators side by side. Each subplot uses the same
-intraday data but a different locator, so the tick-placement differences are
-immediately visible.
+The business-day locators side by side: each subplot shows the same intraday
+data with a different locator.
 
 Locators shown (top to bottom):
 
@@ -12,7 +11,7 @@ Locators shown (top to bottom):
 - ``WeekdayLocator`` — ticks on specific weekdays
 - ``HourLocator`` — ticks at specified hours
 - ``MinuteLocator`` — ticks at specified minutes
-- ``MidBusdayLocator`` — one tick centred in each session
+- ``MidBusdayLocator`` — one tick centred in each business day
 """
 
 # %%

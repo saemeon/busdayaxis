@@ -1,14 +1,12 @@
 """Uniform Business Hours For All Busdays
 ======================================
 
-If the business of interest is only active during the same hours each day, such as with
-overnight gaps and pre/post-market time, pass a ``bushours`` tuple to collapse all
-off-hours.
+If the business hours are the same every day, pass a ``bushours`` tuple. The
+axis collapses all other hours, such as nights and pre- and post-market time.
+The default Mon–Fri ``weekmask`` still applies, so weekends stay collapsed.
 
-- All weekdays use the same bushours.
-- The standard Mon–Fri weekmask still applies so weekends remain collapsed.
-- Boundaries accept numeric hours, ISO time strings, or ``datetime.time`` objects —
-  the following are all equivalent:
+Boundaries can be hours, ISO time strings or ``datetime.time`` objects. These
+are equivalent:
 
 .. code-block:: python
 

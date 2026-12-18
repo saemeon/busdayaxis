@@ -1,20 +1,19 @@
 """Problem with Non-Linear Scales and vlines
 =========================================
 
-If a non-linear x-scale (e.g. ``"busday"`` or ``"log"``) is set *before*
-calling ``Axes.vlines``, Matplotlib may expand the axis limits excessively
-and attempt to generate a very large number of ticks. This appears to be
-related to how autoscaling interacts with the ``LineCollection`` created
-by ``vlines`` and is not specific to ``busday``.
+If a non-linear x scale (``"busday"`` or ``"log"``, for example) is set
+*before* ``Axes.vlines``, Matplotlib can expand the axis limits too far and
+try to make a very large number of ticks. The cause seems to be how
+autoscaling handles the ``LineCollection`` of ``vlines``; it is not specific
+to ``busday``.
 
 Workarounds
 -----------
 
-- Add ``vlines`` before setting the scale, or
-- Set the x-limits explicitly before calling ``vlines``.
+- Call ``vlines`` before you set the scale.
+- Or set the x limits before you call ``vlines``.
 
-If you understand the underlying cause or have a robust fix, please
-contact the author.
+If you know the cause or a fix, please contact the author.
 """
 
 # %%
@@ -55,7 +54,7 @@ ax.scatter(dates, returns)
 
 
 # %%
-# This doesn't work
+# This does not work
 fig, ax = plt.subplots()
 ax.set_xscale("log")
 ax.xaxis.set_major_locator(mdates.DayLocator())
@@ -65,7 +64,7 @@ ax.scatter(dates, returns)
 
 
 # %%
-# This doesn't work
+# This does not work
 fig, ax = plt.subplots()
 ax.set_xscale("busday")
 ax.xaxis.set_major_locator(mdates.DayLocator())

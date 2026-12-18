@@ -2,8 +2,8 @@
 ================================================
 
 Gaps in the data itself (nights, a weekend, a trading halt) are drawn as long
-straight lines; and people want every data point to get the same width, as
-on a category axis, but keep pan, zoom and date labels. The data: prices
+straight lines. People also want every data point to get the same width, as
+on a category axis, and keep pan, zoom and date labels. The data: prices
 every 30 minutes in the morning and every hour in the afternoon, with no data
 on Thursday 9 January. Data mode (``BusdayMap(data=dates)``) leaves out the
 gaps the data shows; each keeps one step. With ``spacing="equal"`` every data

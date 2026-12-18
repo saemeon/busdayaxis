@@ -52,7 +52,7 @@ class BusdayAxisItem(pg.AxisItem):
         Tick frequency, as for `BusdayMap.ticks`. If None, chosen for the
         visible range and the axis length.
     fmt : str or None, optional
-        strftime format for every tick label. If None, concise labels.
+        strftime format for every label. If None, concise labels.
     label_spacing : float, optional
         Space per tick label, in pixels. The axis length divided by it is the
         maximum number of ticks. Not used if *freq* is given.

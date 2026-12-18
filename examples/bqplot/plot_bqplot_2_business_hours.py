@@ -1,9 +1,6 @@
 """Business hours
 ==============
 
-The problem: on an intraday chart, the nights and the weekend take most of
-the width, and the trading hours are squeezed between them.
-
 15-minute prices that move only from 09:00 to 17:00, Monday to Friday.
 busdayaxis cuts out the nights and the weekend. For comparison, on bqplot's
 ``DateScale`` below they are plateaus (shaded) that take most of the width.
@@ -13,8 +10,8 @@ busdayaxis cuts out the nights and the weekend. For comparison, on bqplot's
 # busdayaxis: nights and weekend cut out
 # --------------------------------------
 #
-# ``busdayaxis.bqplot.link_zoom`` recomputes the ticks on pan and zoom when a
-# kernel runs. In the static page of the docs they stay fixed.
+# When a kernel runs, ``busdayaxis.bqplot.link_zoom`` recomputes the ticks on
+# pan and zoom; in the static docs page they stay fixed.
 
 # sphinx_gallery_thumbnail_path = "assets/thumbs/plot_bqplot_2_business_hours.png"
 import warnings
