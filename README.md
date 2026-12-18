@@ -28,10 +28,10 @@ Time series that only evolve on business days — prices, signals, operational m
 ## Installation
 
 ```bash
-pip install "busdayaxis[matplotlib]"
+pip install busdayaxis
 ```
 
-The core (`BusdayMap`) and the adapters for other plotting libraries need only numpy: `pip install busdayaxis`. The Matplotlib scale needs Matplotlib; with Matplotlib installed, `import busdayaxis` registers the scale.
+busdayaxis needs only numpy. It installs no plotting library: it works with the ones you have. With Matplotlib installed, `import busdayaxis` registers the scale `"busday"`.
 
 ## Quick Start
 
@@ -67,8 +67,6 @@ fig.update_xaxes(
     **bplotly.tickvals(busday_map, dates),  # business-day ticks and labels
 )
 ```
-
-plotly is not a dependency of `busdayaxis`; install it yourself.
 
 ## Supported libraries
 
