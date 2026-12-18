@@ -1218,6 +1218,10 @@ class BusdayMap:
         for i, (day, wd) in enumerate(zip(business_days, weekdays, strict=True)):
             intervals = self._bushours[int(wd)]
             for j, (_, e) in enumerate(intervals):
+                # A close where the next interval opens (12:00 in
+                # [(9, 12), (12, 17)]) cuts no time: no gap.
+                if j + 1 < len(intervals) and intervals[j + 1][0] == e:
+                    continue
                 close = at(day, e)
                 # An end-of-day close where the next business day opens at the
                 # same instant (Mon 24:00 == Tue 00:00) is no gap.

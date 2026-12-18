@@ -113,6 +113,8 @@
   ...}`); before, the last one was kept without a message.
 - `mark_gaps` raised when given a short Matplotlib name such as `lw=` or
   `c=`.
+- `mark_gaps` drew a mark where two `bushours` intervals touch
+  (`[(9, 12), (12, 17)]` at 12:00), though no time is cut there.
 - The wrapped locators (`HourLocator`, `MinuteLocator`, ...) never put a
   tick at a session close, also at the right edge of the view, where no
   open follows: `HourLocator(byhour=[9, 13, 17])` on a view that ends at

@@ -83,6 +83,14 @@ def test_gaps_are_the_session_closes():
     np.testing.assert_array_equal(got, want)
 
 
+def test_touching_intervals_have_no_gap_between_them():
+    # 12:00 ends one interval and opens the next: no time is cut there.
+    bmap = busdayaxis.BusdayMap(bushours=[(9, 12), (12, 17)])
+    got = bmap.gaps("2025-01-09", "2025-01-10 23:00")  # Thu, Fri
+    want = np.array(["2025-01-09 17:00", "2025-01-10 17:00"], dtype="datetime64[us]")
+    np.testing.assert_array_equal(got, want)
+
+
 def test_filter_ticks_drops_off_hours_and_keeps_day_starts():
     bmap = busdayaxis.BusdayMap(bushours=(9, 17))
     ticks = [
