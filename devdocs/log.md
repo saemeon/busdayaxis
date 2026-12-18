@@ -240,3 +240,6 @@ Owner chose option B. The wrapped locators (`HourLocator`, `MinuteLocator`, ...)
 
 ## [2026-12-18] decision | set_xscale replaces a formatter set before it: not a bug, documented
 Checked: `ConciseDateFormatter`, `FuncFormatter` and the `date.converter="concise"` formatter set before `set_xscale("busday")` become `BusdayConciseFormatter`; a `DateFormatter` set before, and any formatter set after, is kept. Matplotlib's own scales replace formatters the same way (`FuncFormatter`, then `set_xscale("log")` gives `LogFormatterSciNotation`), and the scale cannot tell a formatter the user set from one Matplotlib set when plotting dates. Owner chose to document it (BusdayScale Notes, docs/index.md); no code change.
+
+## [2026-12-18] done | holidays_from_exchange scans the calendar's own week
+Owner chose option A. Found with `XSAU` (Sunday to Thursday), March 2025: the old code (`pd.bdate_range`) returned the four ordinary Fridays as holidays and missed Sunday 30 March (Eid). It now scans `calendar.weekmask` (both libraries give a form numpy reads), Monday to Friday if the calendar has none. XSAU March: 27, 30, 31; NYSE 2025: unchanged (11 days). Affected calendars: XSAU, TASE, the FX calendars and 24/7. Docs say to pass `weekmask=cal.weekmask` too. A function that returns both week and holidays (`exchange_schedule`) is left for after the release.

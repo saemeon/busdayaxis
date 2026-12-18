@@ -113,6 +113,13 @@
   tick. Between two days nothing changes: the close shares its place with
   the next open, which keeps its tick. `busdayaxis.AutoDateLocator` and the
   default ticks are unchanged.
+- `holidays_from_exchange` scanned Monday to Friday for every exchange. For
+  an exchange that trades Sunday to Thursday (`XSAU`, `TASE`), it returned
+  every Friday as a holiday and missed holidays on a Sunday. It now scans
+  the calendar's own trading week (`calendar.weekmask`). Pass that week to
+  the scale too: `set_xscale("busday", weekmask=cal.weekmask,
+  holidays=holidays)`. Calendars with a Monday-to-Friday week give the same
+  holidays as before.
 - `MidBusdayLocator` put its tick halfway between the first open and the
   last close by the clock. With a lunch break, the tick was then off the
   centre of the day on the axis (09:00 to 12:00 and 13:00 to 17:00: at 13:00,

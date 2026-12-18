@@ -346,8 +346,10 @@ import busdayaxis
 
 cal = mcal.get_calendar("NYSE")          # or: xcals.get_calendar("XNYS")
 holidays = busdayaxis.holidays_from_exchange(cal, "2025-01-01", "2025-12-31")
-ax.set_xscale("busday", holidays=holidays)
+ax.set_xscale("busday", weekmask=cal.weekmask, holidays=holidays)
 ```
+
+The holidays are the closed days within the exchange's own trading week (`cal.weekmask`). Pass that week to the scale too: some exchanges trade Sunday to Thursday (`XSAU`, `TASE`), and the default week is Monday to Friday.
 
 ## License
 

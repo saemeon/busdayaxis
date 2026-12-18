@@ -320,3 +320,55 @@ def test_mark_gaps_takes_short_aliases(style):
     assert artists
     assert all(a.get_color() == "red" for a in artists)
     plt.close(fig)
+
+
+def _make_mock_sun_thu(weekmask, method):
+    """Mock calendar that trades Sunday to Thursday, closed 30 and 31 March 2025."""
+    import pandas as pd
+
+    def sessions(start, end):
+        days = pd.date_range(start, end)
+        days = days[days.dayofweek.isin([6, 0, 1, 2, 3])]
+        return days[~days.isin(pd.to_datetime(["2025-03-30", "2025-03-31"]))]
+
+    class _Mock:
+        pass
+
+    calendar = _Mock()
+    calendar.weekmask = weekmask
+    if method == "schedule":
+        calendar.schedule = lambda start_date, end_date: pd.DataFrame(
+            index=sessions(start_date, end_date)
+        )
+    else:
+        calendar.sessions_in_range = sessions
+    return calendar
+
+
+@pytest.mark.parametrize(
+    ("weekmask", "method"),
+    [
+        ("Sun Mon Tue Wed Thu", "schedule"),  # pandas_market_calendars form
+        ("1111001", "sessions_in_range"),  # exchange_calendars form
+    ],
+)
+def test_holidays_from_exchange_uses_the_calendar_week(weekmask, method):
+    """Closed days within the calendar's own week: no Fridays, Sundays included."""
+    calendar = _make_mock_sun_thu(weekmask, method)
+    result = busdayaxis.holidays_from_exchange(calendar, "2025-03-01", "2025-03-31")
+    assert result == ["2025-03-30", "2025-03-31"]
+
+
+def test_holidays_from_exchange_real_sun_thu_calendar():
+    """XSAU trades Sunday to Thursday: no Friday or Saturday is a holiday."""
+    xcals = pytest.importorskip("exchange_calendars")
+    import pandas as pd
+
+    calendar = xcals.get_calendar("XSAU")
+    result = busdayaxis.holidays_from_exchange(calendar, "2025-03-01", "2025-03-31")
+    weekdays = {pd.Timestamp(d).dayofweek for d in result}
+    assert weekdays.isdisjoint({4, 5})  # Friday, Saturday
+    sessions = calendar.sessions_in_range("2025-03-01", "2025-03-31")
+    trading_sundays = sessions[sessions.dayofweek == 6]
+    assert len(trading_sundays) == 4
+    assert not set(trading_sundays.strftime("%Y-%m-%d")) & set(result)

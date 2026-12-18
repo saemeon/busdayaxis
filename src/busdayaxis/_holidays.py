@@ -19,11 +19,15 @@ def holidays_from_exchange(
     start: str | dt.date | np.datetime64,
     end: str | dt.date | np.datetime64,
 ) -> list[str]:
-    """Return the weekdays on which an exchange does not trade.
+    """Return the days of the exchange's trading week on which it does not trade.
 
     The result is the holidays and irregular closures in ``[start, end]``,
-    for ``holidays=``. The calendar is duck-typed, so neither calendar
-    library is a dependency. The function tries
+    for ``holidays=``. The trading week is the calendar's ``weekmask``
+    (Sunday to Thursday for ``XSAU``, for example), or Monday to Friday if
+    the calendar has none. Pass the same week to the scale, as
+    ``weekmask=calendar.weekmask``, so that the axis keeps the right days.
+    The calendar is duck-typed, so neither calendar library is a
+    dependency. The function tries
     ``schedule(start_date=, end_date=)`` (``pandas_market_calendars``),
     then ``schedule(start=, end=)``, then ``sessions_in_range(start, end)``
     (``exchange_calendars``).
@@ -40,8 +44,8 @@ def holidays_from_exchange(
     Returns
     -------
     list of str
-        Dates ``"YYYY-MM-DD"`` of the weekdays in ``[start, end]`` that are
-        not trading days.
+        Dates ``"YYYY-MM-DD"`` in ``[start, end]`` that are in the trading
+        week but are not trading days.
 
     Raises
     ------
@@ -58,7 +62,7 @@ def holidays_from_exchange(
 
     cal = xcals.get_calendar("XNYS")
     holidays = busdayaxis.holidays_from_exchange(cal, "2025-01-01", "2025-12-31")
-    ax.set_xscale("busday", holidays=holidays)
+    ax.set_xscale("busday", weekmask=cal.weekmask, holidays=holidays)
     ```
 
     With ``pandas_market_calendars``:
@@ -69,9 +73,10 @@ def holidays_from_exchange(
 
     cal = mcal.get_calendar("NYSE")
     holidays = busdayaxis.holidays_from_exchange(cal, "2025-01-01", "2025-12-31")
-    ax.set_xscale("busday", holidays=holidays)
+    ax.set_xscale("busday", weekmask=cal.weekmask, holidays=holidays)
     ```
     """
+    import numpy as np
     import pandas as pd
 
     start_s = pd.Timestamp(start).strftime("%Y-%m-%d")
@@ -103,9 +108,13 @@ def holidays_from_exchange(
             "Expected an exchange_calendars or pandas_market_calendars calendar."
         )
 
+    # Both libraries give the week in a form numpy reads: "1111001" or
+    # "Sun Mon Tue Wed Thu".
+    weekmask = getattr(calendar, "weekmask", None) or "1111100"
+    days = pd.date_range(start_s, end_s)
+    in_week = days[np.is_busday(days.values.astype("datetime64[D]"), weekmask=weekmask)]
     trading_dates = {ts.date() for ts in trading_index}
-    return [
-        d.strftime("%Y-%m-%d")
-        for d in pd.bdate_range(start_s, end_s)
-        if d.date() not in trading_dates
+    holidays = [
+        d.strftime("%Y-%m-%d") for d in in_week if d.date() not in trading_dates
     ]
+    return holidays
