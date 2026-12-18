@@ -1,7 +1,7 @@
 """Make the two README images from their gallery examples.
 
-Runs ``examples/matplotlib/weekends_holidays/plot_0_remove_weekend.py`` and
-``examples/matplotlib/internals/plot_7_under_the_hood.py`` and saves their figures to
+Runs ``examples/matplotlib_weekends_holidays/plot_0_remove_weekend.py`` and
+``examples/matplotlib_internals/plot_7_under_the_hood.py`` and saves their figures to
 ``docs/assets/``. Run it from any folder after one of the two examples changes.
 
 Usage: ``python tools/readme_images.py``
@@ -17,8 +17,8 @@ import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGES = {
-    "matplotlib/weekends_holidays/plot_0_remove_weekend.py": "remove_weekend.png",
-    "matplotlib/internals/plot_7_under_the_hood.py": "under_the_hood.png",
+    "matplotlib_weekends_holidays/plot_0_remove_weekend.py": "remove_weekend.png",
+    "matplotlib_internals/plot_7_under_the_hood.py": "under_the_hood.png",
 }
 
 

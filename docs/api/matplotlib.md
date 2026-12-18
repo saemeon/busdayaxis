@@ -92,7 +92,7 @@ ax.set_xscale("busday")
 
 If you set the scale first, seaborn computes in axis coordinates and maps the values back. A point at a closed boundary then returns as the next opening time (Fri 17:00 as Mon 09:00). The point is drawn at the same position.
 
-Example: [seaborn](../generated/gallery/matplotlib/other_libraries/plot_seaborn.rst).
+Example: [seaborn](../generated/gallery/matplotlib_other_libraries/plot_seaborn.rst).
 
 ### seaborn.objects
 
@@ -111,7 +111,7 @@ Ticks and labels are those of the busday scale: `.tick()` and `.label()` have no
    :members:
 ```
 
-Example: [seaborn.objects](../generated/gallery/matplotlib/other_libraries/plot_seaborn_objects.rst).
+Example: [seaborn.objects](../generated/gallery/matplotlib_other_libraries/plot_seaborn_objects.rst).
 
 ### pandas `.plot`
 
@@ -122,11 +122,11 @@ series.plot(ax=ax, x_compat=True)
 ax.set_xscale("busday", bushours=(9, 17))
 ```
 
-Example: [pandas](../generated/gallery/matplotlib/other_libraries/plot_pandas.rst).
+Example: [pandas](../generated/gallery/matplotlib_other_libraries/plot_pandas.rst).
 
 ### mplfinance
 
-Needs a flag: `show_nontrading=True`. Without it, mplfinance plots row numbers, not dates. Pass your own axes (`ax=`, external axes) and set the scale after `mpf.plot`. If you set it before, Matplotlib gets the axis limits wrong, as for `Axes.vlines` (see [known limitations](../generated/gallery/matplotlib/internals/plot_9d_known_limitations.rst)). Problem shown: gaps in the data itself (a trading halt, a day without data), left out with data mode.
+Needs a flag: `show_nontrading=True`. Without it, mplfinance plots row numbers, not dates. Pass your own axes (`ax=`, external axes) and set the scale after `mpf.plot`. If you set it before, Matplotlib gets the axis limits wrong, as for `Axes.vlines` (see [known limitations](../generated/gallery/matplotlib_internals/plot_9d_known_limitations.rst)). Problem shown: gaps in the data itself (a trading halt, a day without data), left out with data mode.
 
 ```python
 mpf.plot(
@@ -141,7 +141,7 @@ ax.set_xscale("busday", data="auto")
 
 mplfinance sizes candles from calendar time; give them a narrow width. Data mode reads the corners of each candle, so wide candles hide the gaps.
 
-Example: [mplfinance](../generated/gallery/matplotlib/other_libraries/plot_mplfinance.rst).
+Example: [mplfinance](../generated/gallery/matplotlib_other_libraries/plot_mplfinance.rst).
 
 ### Prophet
 
@@ -155,7 +155,7 @@ fig = plot_plotly(model, forecast)
 fig.update_xaxes(rangebreaks=bplotly.rangebreaks(busdayaxis.BusdayMap()))
 ```
 
-Example: [Prophet](../generated/gallery/matplotlib/other_libraries/plot_prophet.rst).
+Example: [Prophet](../generated/gallery/matplotlib_other_libraries/plot_prophet.rst).
 
 ### Ticks
 
@@ -172,4 +172,4 @@ ax.xaxis.set_major_formatter(busdayaxis.BusdayConciseFormatter())
 - mplfinance with `show_nontrading=False` (its default) does the same for candlestick charts.
 - pandas leaves weekends out for a series with `freq="B"`, but not holidays or business hours.
 - brokenaxes and break_axes cut out a few ranges that you list by hand.
-- exchange_calendars and pandas_market_calendars give trading days and hours, but no axis; they can give busdayaxis its holidays ([Holidays from Exchange Calendar](../generated/gallery/matplotlib/weekends_holidays/plot_1b_holidays_from_exchange.rst)).
+- exchange_calendars and pandas_market_calendars give trading days and hours, but no axis; they can give busdayaxis its holidays ([Holidays from Exchange Calendar](../generated/gallery/matplotlib_weekends_holidays/plot_1b_holidays_from_exchange.rst)).
