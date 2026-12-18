@@ -24,6 +24,7 @@ nav:
       - plotnine: "api/plotnine.md"
       - pyqtgraph: "api/pyqtgraph.md"
   - Dashboards: "dashboards.md"
+  - Recipes: "recipes.md"
   - Examples: "generated/gallery"
 
 theme:

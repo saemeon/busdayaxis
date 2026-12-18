@@ -44,7 +44,7 @@ bqplot has no time scale that leaves time out ([bqplot issue 801](https://github
 - `link_zoom` is a Python callback. In a page saved as static HTML (`ipywidgets.embed`, the docs gallery) it does not run: the ticks stay as they were when the page was saved, and zooming in shows fewer of them.
 - `link_zoom` cuts a view beyond the years 1678 to 2261 to these years.
 - In a live kernel each pan or zoom step makes a round trip to Python. With a slow kernel connection the ticks follow with a delay.
-- The tooltip and any `Axis.tick_format` show the business-time position, not the date. Pass the dates to a tooltip yourself, for example as a `names` field.
+- The tooltip and any `Axis.tick_format` show the business-time position, not the date. Pass the dates to a tooltip yourself, as the `names` of a `Scatter` (see [Recipes](../recipes.md#dates-on-hover)).
 - `tick_labels` maps tick positions to labels by the number as JavaScript writes it. `axis` writes the keys that way; a dictionary built by hand with keys such as `"14354.0"` matches no tick.
 
 ## API

@@ -30,6 +30,7 @@ LIBRARIES = [
     "dygraphs",
     "echarts",
     "2_plotly",
+    "3_use_cases",
     "pyqtgraph",
 ]
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -60,6 +61,8 @@ def main() -> None:
     chrome = sys.argv[1] if len(sys.argv) > 1 else CHROME
     for library in LIBRARIES:
         for script in sorted((ROOT / "examples" / library).glob("plot_*.py")):
+            if "mkdocs_gallery_thumbnail_path" not in script.read_text():
+                continue  # a Matplotlib example: the gallery makes its thumbnail
             image = GALLERY / library / "images" / f"mkd_glr_{script.stem}_001"
             html, picture = image.with_suffix(".html"), image.with_suffix(".png")
             png = OUT / f"{script.stem}.png"
