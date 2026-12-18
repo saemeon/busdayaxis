@@ -77,4 +77,3 @@ done when: each subtask is done with tests, and `sphinx-build -W -b dirhtml docs
 #### After the release
 done when: a plotly release bundles plotly.js 4.3.1 and the item below is built with tests. Owner decisions 2026-12-17 and 2026-12-18 (log).
 - [ ] plotly compact breaks: a weekend pattern, a night pattern and the holidays, not one break per night. Start when a plotly release bundles plotly.js 4.3.1 or newer (7.2.0 bundles 4.1.1). Then `rangebreaks` uses them when the installed plotly's plotly.js is new enough; no new parameter. Measured 2026-12-18 (log).
-
