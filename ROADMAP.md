@@ -3,28 +3,42 @@ Matplotlib scale that compresses non-business days and off-hours, with business-
 
 ## In progress
 ## Todo
-- Before the next release: add `busdayaxis.seaborn.Busday` to the CHANGELOG and set the version heading (the Matplotlib extra, the default ticks and the warnings are in since 2026-12-17). Owner: reminder asked for 2026-12-17.
-- Before the release: the topic "Release work (owner decisions 2026-12-17)" below.
-- After the release: the topic "After the release (owner decisions 2026-12-17)" below.
+- [ ] [Release work](#release-work)
 ## Review
-- Neutral core, ticks and plotly adapter (PR 5, branch `dev`): data mode, `BusdayMap`, `BusdayMap.ticks` with `BusdayAutoLocator`/`BusdayConciseFormatter`, `busdayaxis.plotly`. Owner: review on GitHub; open the plotly examples in the docs gallery (`examples/2_plotly/`).
+- [ ] [Neutral core, ticks and plotly adapter](#neutral-core-ticks-and-plotly-adapter) (owner)
 ## Ideas
 - README wording: "nearest *preceding* business hour" contradicts its own Mon 08:00 → 09:00 example
+- `examples/plotnine/plot_trend_line_plotnine.py` waits on a Matplotlib window when run as a script without `MPLBACKEND=Agg` (the docs build is not affected)
+- plotly zoom ticks for Dash: a `relayoutData` callback that calls `tickvals` (documented, not built)
 
 ## Topics
 
+#### Neutral core, ticks and plotly adapter
+done when: the owner has reviewed PR 5 (branch `dev`) on GitHub and the plotly examples in the docs gallery (`examples/plotly/`) (owner)
+- Content: data mode, `BusdayMap`, `BusdayMap.ticks` with `BusdayAutoLocator`/`BusdayConciseFormatter`, `busdayaxis.plotly` (with `zoom_ticks`, 2026-12-18).
+- Since 2026-12-18 the docs build with Sphinx and Sphinx-Gallery (pydata theme); the gallery lists one folder per library, Matplotlib's topics first. Build: `.venv/bin/sphinx-build -W -b dirhtml docs <out>`.
+- Q: Have you reviewed PR 5 on GitHub and the plotly examples in the docs gallery?
+  - why: the item stays in Review until you have looked at it
+  - options: done | later | drop
+  - proposed: done, after the review
+
 #### Bugs from the 2026-10 review
 done when: each subtask is reproduced and fixed with a regression test, or closed as not a bug in `devdocs/log.md`
+- Q: Should the default `bushours` stay `(0, 24)`, or become `None`?
+  - why: an empty week now raises; `None` would only rename the default
+  - options: keep `(0, 24)` | `None`
+  - proposed: keep `(0, 24)`, as it changes nothing for users of 0.3.1
 - [x] Auto tick spacing (fixed 2026-12-17: the default ticks are now `BusdayAutoLocator`, which measures business time; comparison `tmp/ticks_default_vs_busdaymap.png`): the default `AutoDateLocator` picks its interval from the calendar span, not the business-time span; short sessions can get zero ticks or uneven spacing (2/4/2/6 business days)
-- [ ] `MidBusdayLocator` ignores data gaps in data mode (found 2026-12-17)
-- [ ] `MidBusdayLocator` with a lunch break (unverified): wall-clock midpoint (13:00 for `[(9,12),(13,17)]`), not the midpoint of active time
-- [ ] `mark_gaps` (unverified): `lw=` raises with `style="broken"`/`"both"` (use `cbook.normalize_kwargs`); a seam where intervals touch (`[(9,12),(12,17)]`); marks don't update on zoom or pan; a second call duplicates the artists
-- [ ] Zero total hours (unverified): `bushours=[]` (or zero total weight) is accepted, then raises `IndexError` at draw time; validate in `__init__`
-- [ ] Input handling: `"24:00"` rejected with a misleading message; non-dict `Mapping`s rejected (checked); `np.int64` hours and keys rejected; duplicate weekday keys (`{"Mon": .., 0: ..}`) silently keep the last one
-- [ ] `holidays_from_exchange` (unverified): assumes Mon–Fri (`pd.bdate_range`), so Sun–Thu exchanges get every Friday as a holiday
-- [ ] Settings overwritten (unverified): `set_xscale("busday")` replaces a formatter or non-busday locator set earlier (e.g. `ConciseDateFormatter`)
-- [ ] `BusdayLocator.set_tzinfo(tz)` (found 2026-12-17, unverified): the docstring says `tz=` has no effect, but `set_tzinfo` still passes a later time zone to the base locator
-- [ ] Closing tick (unverified): session ends are excluded by `frac < e`, so there is never a tick at the close
+- [x] `MidBusdayLocator` ignores data gaps in data mode (fixed 2026-12-18, 895ca45)
+- [x] `MidBusdayLocator` with a lunch break: now the midpoint of business time (fixed 2026-12-18, 895ca45)
+- [x] `mark_gaps`: `lw=` raised with `style="broken"`/`"both"` (fixed 2026-12-18, 895ca45)
+- [ ] `mark_gaps` (unverified): a seam where intervals touch (`[(9,12),(12,17)]`); marks don't update on zoom or pan; a second call duplicates the artists
+- [x] Zero total hours: `bushours=[]` now raises `ValueError` in `__init__` (fixed 2026-12-18, 895ca45)
+- [x] Input handling: `"24:00"`, numpy hours and keys accepted; duplicate weekday keys raise (fixed 2026-12-18, 895ca45)
+- [x] `holidays_from_exchange` scans the calendar's own week (fixed 2026-12-18, da1b309)
+- [x] Settings overwritten: not a bug, as Matplotlib's own scales do the same; documented (2026-12-18, e67be10)
+- [x] `BusdayLocator.set_tzinfo(tz)` keeps UTC and warns (fixed 2026-12-18, 93a088c)
+- [x] Closing tick: a session close at the right edge of the view gets its tick (fixed 2026-12-18, 3bfcef4)
 
 #### Design cleanup
 done when: the subtasks are done and the tests pass
@@ -34,24 +48,33 @@ done when: the subtasks are done and the tests pass
 
 #### Tooling
 done when: the subtasks are done, `uv build` gives no warning and CI tests the latest matplotlib
-- [ ] Docs on Python 3.14: `mkdocs-gallery` 0.10.4 uses the removed `ast.Str`; CI works only because it pins 3.13
-- [ ] Pin `mkdocs<2` in the `doc` group (2.0 drops plugins)
-- [ ] Remove `[tool.setuptools.dynamic] version` from `pyproject.toml` (setuptools-scm warns)
+- [x] Docs on Python 3.14: solved by the move to Sphinx-Gallery (2026-12-18); the docs CI job runs on 3.14
+- [x] Pin `mkdocs<2`: done (895ca45), then mkdocs was removed with the move to Sphinx
+- [x] Remove `[tool.setuptools.dynamic] version` from `pyproject.toml` (895ca45; `uv build` gives no warning)
 - [ ] CI tests only the locked matplotlib 3.10.8: bump `uv.lock`, or add a job with the latest versions
-- [ ] Make the `plot_0`/`plot_7` save paths independent of the working directory
+- [x] Make the `plot_0`/`plot_7` save paths independent of the working directory (`tools/readme_images.py`, 895ca45)
+- [ ] `devdocs/architecture.md` names an `examples/libraries/highcharts/` folder that does not exist
+- [ ] The three bqplot thumbnails have a black plot area in headless Chrome (old and new); the charts draw correctly in a browser
 
-#### Release work (owner decisions 2026-12-17)
-done when: each subtask is done with tests, and `mkdocs build --strict` passes. Source: `tmp/adapter_review_2026-12-17/SUMMARY.md` (local).
+#### Release work
+done when: each subtask is done with tests, and `sphinx-build -W -b dirhtml docs <out>` passes. Owner decisions 2026-12-17. Source: `tmp/adapter_review_2026-12-17/SUMMARY.md` (local).
 - [x] Make `BusdayMap.knots`, `snap_to_data` and `filter_ticks` private; keep `to_busday`, `from_busday`, `ticks`, `gaps`, `with_data` and `highcharts.to_ms` public
 - [x] Unify the busdayaxis parts of the adapter signatures: `start` may be the dates array (then `end` is optional); in data mode the extent comes from the map; `freq`/`fmt` and one name for the tick limit everywhere; library vocabulary (`rangebreaks`, `tick_positions`) stays. Five rules approved and built 2026-12-17 (log).
 - [x] Fix the adapter bugs: plotly hides points at the session close, px over 1000 rows switches to WebGL; Altair method chaining drops `x()` settings, layered charts thin the ticks, reversed `start`/`end`; ECharts `axis()` crash on 6.0.0 (document 6.1 as minimum), `epoch_ms` numeric `start`/`end` in 1970; bqplot `link_zoom` outside 1678-2262 and on a `DateScale`; bqplot, plotly `tickvals` and dygraphs overwrite the axis title with the offset; pyqtgraph offset names the next day, the year is lost at the edges, offset label set during paint; plotnine `xlim()` replaces the scale silently, `date_breaks`/`date_labels` errors; seaborn `Busday((9, 17))` positional ignored
 - [x] Examples (gallery) for use cases that already work: Gantt charts in working days (plotly `px.timeline`, issue 4297), heatmap by business hour, time on the y axis, trend line in business time (plotnine `geom_smooth`), histogram per business hour (seaborn)
 - [x] Docs recipes: hover and selections as dates (plotly `customdata` + `hovertemplate`, Bokeh `CustomJSHover`, bqplot `Scatter.names`, pyqtgraph, Altair); marking where time was cut with `BusdayMap.gaps()` in each library, with an example
 - [x] Prototype ticks that follow zoom in plotly: the core's tick rules in JS, fed with the schedule as JSON, on `plotly_relayout`. Learn the cost, then decide for the other browser libraries. Built as a ladder of precomputed levels (local `tmp/zoom_ticks/`, log 2026-12-18).
-- [ ] Decide: zoom-following ticks by route A (precomputed levels, ~150 lines JS, 0.2 to 1 MB per page) or route B (port the tick rules, ~500 lines JS, a few kB), or not before the release. Table in `tmp/zoom_ticks/NOTES.md` (local). Owner: decide.
+- [x] Zoom-following ticks in plotly, route A (owner choice 2026-12-18): `busdayaxis.plotly.zoom_ticks` returns a `post_script`; it matches `BusdayMap.ticks` in node tests and in headless Chrome (681ea2f). Other browser libraries: not planned.
+- [x] Self-contained gallery examples, busdayaxis chart first (owner choice 2026-12-18; c2ae353 to f903a31)
+- [x] Docs on Sphinx and Sphinx-Gallery, gallery by library (merged into `dev` 2026-12-18, 0be041e to 026f1d9)
+- [ ] CHANGELOG: set the version heading (owner)
+- Q: Have you pushed `dev` and set the CHANGELOG version heading?
+  - why: the release needs both; only you push
+  - options: done | later | drop
+  - proposed: done, after the docs review
 
-#### After the release (owner decisions 2026-12-17)
-done when: decided again by the owner; nothing is built yet
+#### After the release
+done when: decided again by the owner; nothing is built yet. Owner decisions 2026-12-17.
 - [ ] Candlestick helpers (bar width, 12:00 centre) and candlestick examples per library
 - [ ] Live data: extend a data-mode map with new points and return new ticks (Bokeh streaming, Dash, Shiny, pyqtgraph)
 - [ ] plotly compact breaks for plotly.js 4.3.1+: two repeating breaks plus holidays, not one break per night
