@@ -4,9 +4,9 @@
 The problem: on an intraday chart, the nights and the weekend take most of
 the width, and the trading sessions are squeezed into narrow strips. Here,
 15-minute prices that move only from 09:00 to 17:00: on plotnine's
-``scale_x_datetime`` (top) the off-hours are long plateaus (shaded).
+``scale_x_datetime`` (second chart) the off-hours are long plateaus (shaded).
 
-The fix: ``scale_x_busday`` with ``bushours=(9, 17)`` (below) leaves the
+The fix: ``scale_x_busday`` with ``bushours=(9, 17)`` (first chart) leaves the
 off-hours and the weekend out.
 
 Core code:
@@ -81,5 +81,5 @@ business = (
     + labs(title="busdayaxis: scale_x_busday, 09:00-17:00")
     + theme_bw()
 )
-(calendar + theme(figure_size=(8, 3))).show()
 (business + theme(figure_size=(8, 3))).show()
+(calendar + theme(figure_size=(8, 3))).show()

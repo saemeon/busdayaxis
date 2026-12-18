@@ -4,10 +4,10 @@
 The problem: on a daily or hourly price chart, every weekend is a flat
 plateau (or a long straight line), although nothing happened. Here,
 hourly prices that do not move on Saturday and Sunday: on plotnine's
-``scale_x_datetime`` (top) each weekend takes two sevenths of the width
+``scale_x_datetime`` (second chart) each weekend takes two sevenths of the width
 (shaded).
 
-The fix: ``scale_x_busday(BusdayMap())`` (below) leaves the weekends out.
+The fix: ``scale_x_busday(BusdayMap())`` (first chart) leaves the weekends out.
 
 Core code:
 
@@ -80,5 +80,5 @@ business = (
     + labs(title="busdayaxis: scale_x_busday")
     + theme_bw()
 )
-(calendar + theme(figure_size=(8, 3))).show()
 (business + theme(figure_size=(8, 3))).show()
+(calendar + theme(figure_size=(8, 3))).show()

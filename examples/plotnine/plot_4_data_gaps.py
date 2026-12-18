@@ -5,11 +5,11 @@ The problem: when the data itself has gaps (a trading halt, missing days,
 irregular timestamps), the plot draws long straight lines across the missing
 time. Here, hourly prices from 09:00 to 17:00 on business days, and none on
 Thursday 9 January (a trading halt). On plotnine's ``scale_x_datetime``
-(top) the line crosses every night, the weekend and the halt (shaded).
+(last chart) the line crosses every night, the weekend and the halt (shaded).
 
 The fix: data mode, ``BusdayMap(data=df["time"])``, takes the gaps from the
-data; no schedule is set. ``scale_x_busday`` (middle) cuts each gap down to
-one step. With ``spacing="equal"`` (bottom) every data point gets the same
+data; no schedule is set. ``scale_x_busday`` (first chart) cuts each gap down to
+one step. With ``spacing="equal"`` (second chart) every data point gets the same
 width, and the axis keeps its date labels.
 
 Core code:
@@ -89,6 +89,6 @@ equal = panel(
     ),
     'busdayaxis: data mode, spacing="equal"',
 )
-(calendar + theme(figure_size=(8, 2.7))).show()
 (proportional + theme(figure_size=(8, 2.7))).show()
 (equal + theme(figure_size=(8, 2.7))).show()
+(calendar + theme(figure_size=(8, 2.7))).show()

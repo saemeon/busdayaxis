@@ -5,11 +5,11 @@ The problem: with the weekends left out, the exchange holidays still show
 as flat plateaus. Here, hourly prices around Christmas and New Year
 2024/25 that move only on NYSE trading days. The NYSE was closed on
 25 December, 1 January and 9 January (a national day of mourning). On
-plotnine's ``scale_x_datetime`` (top) weekends and holidays are plateaus
+plotnine's ``scale_x_datetime`` (last chart) weekends and holidays are plateaus
 (shaded); without weekends (middle) the holidays remain.
 
 The fix: ``holidays_from_exchange`` reads the holidays from the exchange
-calendar, and ``scale_x_busday`` (bottom) leaves them out as well.
+calendar, and ``scale_x_busday`` (first chart) leaves them out as well.
 
 Core code:
 
@@ -17,8 +17,9 @@ Core code:
 
     import pandas_market_calendars as mcal
 
-    holidays = busdayaxis.holidays_from_exchange(mcal.get_calendar("NYSE"), start, end)
-    busday_map = busdayaxis.BusdayMap(holidays=holidays)
+    cal = mcal.get_calendar("NYSE")
+    holidays = busdayaxis.holidays_from_exchange(cal, start, end)
+    busday_map = busdayaxis.BusdayMap(weekmask=cal.weekmask, holidays=holidays)
     ggplot(df, aes("time", "price")) + geom_line() + scale_x_busday(busday_map)
 
 
@@ -45,8 +46,9 @@ import busdayaxis
 from busdayaxis.plotnine import scale_x_busday
 
 start, end = "2024-12-16", "2025-01-17"
-holidays = busdayaxis.holidays_from_exchange(mcal.get_calendar("NYSE"), start, end)
-busday_map = busdayaxis.BusdayMap(holidays=holidays)  # Mon-Fri, without holidays
+cal = mcal.get_calendar("NYSE")
+holidays = busdayaxis.holidays_from_exchange(cal, start, end)
+busday_map = busdayaxis.BusdayMap(weekmask=cal.weekmask, holidays=holidays)
 
 time = pd.date_range(start, end, freq="h")
 pos = busday_map.to_busday(time)
@@ -99,6 +101,6 @@ weekends_only = panel(
     "busdayaxis without holidays: the holidays remain",
 )
 fixed = panel(scale_x_busday(busday_map, name=""), "busdayaxis with the NYSE holidays")
-(calendar + theme(figure_size=(8, 2.7))).show()
-(weekends_only + theme(figure_size=(8, 2.7))).show()
 (fixed + theme(figure_size=(8, 2.7))).show()
+(weekends_only + theme(figure_size=(8, 2.7))).show()
+(calendar + theme(figure_size=(8, 2.7))).show()

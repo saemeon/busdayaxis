@@ -17,7 +17,7 @@ Core code:
     import pandas_market_calendars as mcal
     cal = mcal.get_calendar("NYSE")
     holidays = busdayaxis.holidays_from_exchange(cal, "2025-01-01", "2025-01-31")
-    ax.set_xscale("busday", holidays=holidays)
+    ax.set_xscale("busday", weekmask=cal.weekmask, holidays=holidays)
 
 """
 
@@ -72,7 +72,7 @@ for h in holidays:
 
 # busday scale with exchange holidays collapsed
 ax2.plot(dates, prices.values, linewidth=1.2)
-ax2.set_xscale("busday", holidays=holidays)
+ax2.set_xscale("busday", weekmask=cal.weekmask, holidays=holidays)
 ax2.set_title(
     f"busday scale — {len(holidays)} holidays collapsed: {', '.join(holidays)}"
 )

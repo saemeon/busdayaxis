@@ -3,9 +3,10 @@
 
 Hourly prices around Christmas and New Year 2024/25. The NYSE was closed on
 25 December, 1 January and 9 January (a national day of mourning). The
-busdayaxis chart uses ``BusdayMap(holidays=...)`` with the holidays that
-``busdayaxis.holidays_from_exchange`` reads from the exchange calendar: the
-weekends and the holidays are cut out. For comparison, Altair's temporal axis
+busdayaxis chart uses ``BusdayMap(weekmask=..., holidays=...)`` with the
+exchange's trading week and the holidays that
+``busdayaxis.holidays_from_exchange`` reads from its calendar: the weekends
+and the holidays are cut out. For comparison, Altair's temporal axis
 below shows the holidays as plateaus next to the weekends (closed time
 shaded).
 
@@ -27,8 +28,9 @@ import busdayaxis
 from busdayaxis import altair as baltair
 
 start, end = "2024-12-16", "2025-01-17"
-holidays = busdayaxis.holidays_from_exchange(mcal.get_calendar("NYSE"), start, end)
-busday_map = busdayaxis.BusdayMap(holidays=holidays)
+cal = mcal.get_calendar("NYSE")
+holidays = busdayaxis.holidays_from_exchange(cal, start, end)
+busday_map = busdayaxis.BusdayMap(weekmask=cal.weekmask, holidays=holidays)
 dates = pd.date_range(start, end, freq="h")
 # A random walk that moves only in business time.
 rng = np.random.default_rng(3)

@@ -19,7 +19,7 @@ To build the list from an exchange calendar (``exchange_calendars`` or
     import exchange_calendars as xcals
     cal = xcals.get_calendar("XNYS")
     holidays = busdayaxis.holidays_from_exchange(cal, "2025-01-01", "2025-12-31")
-    ax.set_xscale("busday", holidays=holidays)
+    ax.set_xscale("busday", weekmask=cal.weekmask, holidays=holidays)
 
 """
 
