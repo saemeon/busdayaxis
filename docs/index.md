@@ -81,13 +81,13 @@ Dash, Streamlit, Panel and NiceGUI show the charts of these libraries, so busday
 
 busdayaxis is one transformation: from calendar time to business time. Everything else (the scale, the ticks, the adapters) is built on it.
 
-- Matplotlib stores dates as floating-point numbers: **days since 1970-01-01**, that is
+- Plotting libraries store dates as numbers: the time since 1970-01-01. Matplotlib counts it in days; plotly and Bokeh count it in milliseconds. In **days since 1970-01-01**:
 
     $$
-    \text{matplotlib-representation} = \frac{\text{hours since 1970-01-01}}{24\ \text{hours}}
+    \text{calendar-representation} = \frac{\text{hours since 1970-01-01}}{24\ \text{hours}}
     $$
 
-- `busdayaxis` transforms these numbers to
+- `busdayaxis` counts business hours only:
 
     $$
     \text{busdayaxis-representation} = \frac{\text{business-hours since 1970-01-01}}{24 \text{ hours}}
@@ -96,12 +96,12 @@ busdayaxis is one transformation: from calendar time to business time. Everythin
     A datetime on a non-business day or outside business hours gets the coordinate of the nearest preceding business hour. For example, with business hours 9:00 to 17:00, "1970-01-05 08:00" (Mon 08:00) gets the same coordinate as "1970-01-05 09:00" (Mon 09:00).
 
 
-- The same mapping, without Matplotlib, is `BusdayMap.to_busday`: other libraries plot these numbers, or cut out the same time with their own tools (plotly's `rangebreaks`).
+- `BusdayMap.to_busday` is this mapping. The Matplotlib scale uses it; other libraries plot these numbers, or cut out the same time with their own tools (plotly's `rangebreaks`).
 
 
 ### Example: "1970-01-05 10:00" (Mon 10:00)
 
-- Matplotlib representation (all hours counted):
+- Calendar representation (all hours counted):
 
 
           Thu 1970-01-01   24h (00:00 - 24:00)
@@ -113,9 +113,9 @@ busdayaxis is one transformation: from calendar time to business time. Everythin
         =                  106h (Total hours since epoch)
         /                  24h
         ---------------------------------------
-        =                  4.41666... (matplotlib coordinate)
+        =                  4.41666... (calendar coordinate)
 
-- busdayaxis representation (business hours only; here 9:00 to 17:00, set with `ax.set_xscale("busday", bushours=(9, 17))`):
+- busdayaxis representation (business hours only; here 9:00 to 17:00, set with `BusdayMap(bushours=(9, 17))`):
 
 
           Thu 1970-01-01   8h (9:00 - 17:00)
