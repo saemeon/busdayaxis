@@ -14,7 +14,7 @@ from urllib.parse import quote
 
 import numpy as np
 
-from busdayaxis._core import BusdayMap, _cut_out, _range
+from busdayaxis._core import BusdayMap, _cut_out, _range, _title
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -122,6 +122,7 @@ def axis(
     fmt: str | None = None,
     minticks: int = 5,
     maxticks: int | None = None,
+    title: str | None = None,
     epoch_ms: bool = False,
     js_code: Callable[[str], Any] | None = None,
 ) -> dict:
@@ -150,6 +151,10 @@ def axis(
     minticks, maxticks : int or None, optional
         Fewest and most ticks for the automatic frequency, as for
         `BusdayMap.ticks`.
+    title : str or None, optional
+        Axis title. If None, the offset text: the year or date that the
+        labels leave out. If given, the title, then the offset text after a
+        comma.
     epoch_ms : bool, optional
         If True, the break bounds and tick values are epoch milliseconds
         (UTC). If False, they are local date strings. See `breaks`.
@@ -208,6 +213,7 @@ def axis(
             "formatter": formatter if js_code is None else js_code(formatter),
         },
     }
-    if ticks.offset:
-        settings.update(name=ticks.offset, nameLocation="middle", nameGap=30)
+    text = _title(title, ticks.offset)
+    if text:
+        settings.update(name=text, nameLocation="middle", nameGap=30)
     return settings

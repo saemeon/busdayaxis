@@ -8,6 +8,7 @@ import busdayaxis
 from busdayaxis import altair as baltair
 from busdayaxis import bokeh as bbokeh
 from busdayaxis import bqplot as bbqplot
+from busdayaxis import dygraphs as bdygraphs
 from busdayaxis import echarts as becharts
 from busdayaxis import highcharts as bhighcharts
 from busdayaxis import plotly as bplotly
@@ -108,3 +109,41 @@ def test_numbers_raise_where_the_library_does_not_use_milliseconds():
         bplotly.tickvals(_bmap(), 1735894800000, 1736182800000)
     with pytest.raises(TypeError, match="not numbers"):
         _bmap().ticks(np.array([1735894800000, 1736182800000]))
+
+
+# The axis title of each function, from its result.
+TITLES = {
+    "plotly.tickvals": lambda *a, **k: (
+        bplotly.tickvals(*a, **k).get("title", {}).get("text", "")
+    ),
+    "altair.axis": lambda *a, **k: baltair.axis(*a, **k)["title"] or "",
+    "bokeh.fixed_ticker": lambda *a, **k: bbokeh.fixed_ticker(*a, **k)["axis_label"],
+    "bokeh.zoom_ticker": lambda *a, **k: bbokeh.zoom_ticker(*a, **k)["axis_label"],
+    "bqplot.axis": lambda *a, **k: bbqplot.axis(*a, **k)["label"],
+    "dygraphs.axis": lambda b, lo, hi, **k: bdygraphs.axis(
+        b, np.array([lo, hi], dtype="datetime64[m]"), **k
+    ).get("label", ""),
+    "echarts.axis": lambda *a, **k: becharts.axis(*a, **k).get("name", ""),
+    "highcharts.tick_positions": lambda *a, **k: (
+        bhighcharts.tick_positions(*a, **k).get("title", {}).get("text", "")
+    ),
+}
+
+
+@pytest.mark.parametrize("name", TITLES)
+def test_title_then_the_offset(name):
+    # Regression: the offset replaced the user's axis title. Three weeks of
+    # January 2025: the labels are day numbers, the offset is "2025-Jan".
+    get = TITLES[name]
+    weeks = ("2025-01-06 09:00", "2025-01-24 17:00")
+    assert get(_bmap(), *weeks) == "2025-Jan"
+    assert get(_bmap(), *weeks, title="Time") == "Time, 2025-Jan"
+
+
+@pytest.mark.parametrize("name", TITLES)
+def test_title_alone_without_an_offset(name):
+    # Ten years: the labels are years, which leave nothing out.
+    get = TITLES[name]
+    years = ("2015-01-02 09:00", "2024-12-31 17:00")
+    assert get(_bmap(), *years) == ""
+    assert get(_bmap(), *years, title="Time") == "Time"

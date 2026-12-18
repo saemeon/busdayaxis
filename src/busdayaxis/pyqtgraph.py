@@ -16,7 +16,14 @@ import numpy as np
 import pyqtgraph as pg
 from pyqtgraph.Qt import QtCore, QtGui
 
-from busdayaxis._core import _FIRST_DAY, _LAST_DAY, FREQ_UNIT, BusdayMap, format_ticks
+from busdayaxis._core import (
+    _FIRST_DAY,
+    _LAST_DAY,
+    FREQ_UNIT,
+    BusdayMap,
+    _title,
+    format_ticks,
+)
 
 __all__ = ["BusdayAxisItem"]
 
@@ -54,6 +61,10 @@ class BusdayAxisItem(pg.AxisItem):
         the tick labels leave out. The label row stays when there is no
         offset text, so that the plot does not move. If False, the axis label
         is left as it is.
+    title : str or None, optional
+        Axis title. If None, the offset text: the year or date that the
+        labels leave out. If given, the title, then the offset text after a
+        comma. Not used if *show_offset* is False.
     **kwargs
         Passed to ``pyqtgraph.AxisItem``.
 
@@ -85,6 +96,7 @@ class BusdayAxisItem(pg.AxisItem):
         fmt: str | None = None,
         label_spacing: float = 80.0,
         show_offset: bool = True,
+        title: str | None = None,
         **kwargs: Any,
     ) -> None:
         super().__init__(orientation, **kwargs)
@@ -95,6 +107,7 @@ class BusdayAxisItem(pg.AxisItem):
         self.fmt = fmt
         self.label_spacing = label_spacing
         self.show_offset = show_offset
+        self.title = title
         #: The offset text of the last ticks; empty if the labels say it all.
         self.offset = ""
         self._labels: dict[float, str] = {}
@@ -104,7 +117,7 @@ class BusdayAxisItem(pg.AxisItem):
             # paint, so a row that appears then would overlap the tick labels
             # in the first frame, and the plot would jump when it comes and
             # goes.
-            self.setLabel(_EMPTY)
+            self.setLabel(_title(title, "") or _EMPTY)
 
     def tickValues(  # noqa: N802
         self,
@@ -247,4 +260,4 @@ class BusdayAxisItem(pg.AxisItem):
             return
         self.offset = offset
         if self.show_offset:
-            self.setLabel(offset or _EMPTY)
+            self.setLabel(_title(self.title, offset) or _EMPTY)

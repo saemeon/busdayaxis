@@ -18,6 +18,7 @@ from busdayaxis._core import (
     BusdayMap,
     _cut_out,
     _range,
+    _title,
     _view,
     to_datetime64,
 )
@@ -222,6 +223,7 @@ def tick_positions(
     fmt: str | None = None,
     minticks: int = 5,
     maxticks: int | None = None,
+    title: str | None = None,
 ) -> dict:
     """Return Highcharts ``xAxis`` settings for the ticks of `BusdayMap.ticks`.
 
@@ -243,6 +245,10 @@ def tick_positions(
     minticks, maxticks : int or None, optional
         Fewest and most ticks for the automatic frequency, as for
         `BusdayMap.ticks`.
+    title : str or None, optional
+        Axis title. If None, the offset text: the year or date that the
+        labels leave out. If given, the title, then the offset text after a
+        comma.
 
     Returns
     -------
@@ -260,8 +266,9 @@ def tick_positions(
         "tickPositions": positions,
         "labels": {"format": _lookup(positions, ticks.labels)},
     }
-    if ticks.offset:
-        settings["title"] = {"text": ticks.offset}
+    text = _title(title, ticks.offset)
+    if text:
+        settings["title"] = {"text": text}
     return settings
 
 

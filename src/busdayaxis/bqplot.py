@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from busdayaxis._core import _FIRST_DAY, _LAST_DAY, BusdayMap, _range
+from busdayaxis._core import _FIRST_DAY, _LAST_DAY, BusdayMap, _range, _title
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -43,6 +43,7 @@ def axis(
     fmt: str | None = None,
     minticks: int = 5,
     maxticks: int | None = None,
+    title: str | None = None,
 ) -> dict[str, Any]:
     """Return ``bqplot.Axis`` settings for the ticks of `BusdayMap.ticks`.
 
@@ -63,6 +64,10 @@ def axis(
     minticks, maxticks : int or None, optional
         Fewest and most ticks for the automatic frequency, as for
         `BusdayMap.ticks`.
+    title : str or None, optional
+        Axis title. If None, the offset text: the year or date that the
+        labels leave out. If given, the title, then the offset text after a
+        comma.
 
     Returns
     -------
@@ -98,7 +103,7 @@ def axis(
             _js_key(p): label
             for p, label in zip(positions.tolist(), ticks.labels, strict=True)
         },
-        "label": ticks.offset,
+        "label": _title(title, ticks.offset),
     }
     return settings
 
@@ -113,6 +118,7 @@ def link_zoom(
     fmt: str | None = None,
     minticks: int = 5,
     maxticks: int | None = None,
+    title: str | None = None,
 ) -> Callable[[], None]:
     """Set the ticks of *axis* and recompute them when its scale's range changes.
 
@@ -140,6 +146,10 @@ def link_zoom(
     minticks, maxticks : int or None, optional
         Fewest and most ticks for the automatic frequency, as for
         `BusdayMap.ticks`.
+    title : str or None, optional
+        Axis title. If None, the offset text: the year or date that the
+        labels leave out. If given, the title, then the offset text after a
+        comma.
 
     Returns
     -------
@@ -187,6 +197,7 @@ def link_zoom(
             fmt=fmt,
             minticks=minticks,
             maxticks=maxticks,
+            title=title,
         )
         with axis.hold_sync():
             for name, value in settings.items():

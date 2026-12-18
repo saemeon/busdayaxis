@@ -177,3 +177,10 @@ def test_label_row_is_kept_from_the_start():
     axis.tickValues(_pos("2015-01-02 09:00"), _pos("2024-12-31 17:00"), 800)
     assert axis.offset == ""
     assert axis.label.isVisible()
+
+
+def test_title_stays_before_the_offset():
+    axis = BusdayAxisItem(BMAP, title="Time")
+    assert axis.labelText == "Time"
+    _view(axis, "2025-01-08 09:00", "2025-01-14 16:00", 800)
+    assert axis.labelText == "Time, 2025-Jan"

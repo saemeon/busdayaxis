@@ -17,6 +17,7 @@ import numpy as np
 from busdayaxis._core import (
     HOURLY,
     BusdayMap,
+    _title,
     format_ticks,
     parse_freq,
     to_datetime64,
@@ -70,6 +71,7 @@ def axis(
     value_fmt: str = "%Y-%m-%d %H:%M",
     zoom: bool = True,
     limit: int = 1000,
+    title: str | None = None,
 ) -> dict:
     """Return keyword arguments for ``Dygraph.axis("x", ...)``.
 
@@ -98,6 +100,10 @@ def axis(
     limit : int, optional
         Maximum number of ticks of one tick frequency over the range. Finer
         frequencies are left out, which limits the size of the page.
+    title : str or None, optional
+        Axis title. If None, the offset text of the whole range: the year or
+        date that the labels leave out. If given, the title, then the offset
+        text after a comma.
 
     Returns
     -------
@@ -166,6 +172,7 @@ def axis(
         "value_formatter": _VALUE_FORMATTER
         % (json.dumps(positions), json.dumps(labels)),
     }
-    if view.offset:
-        settings["label"] = view.offset
+    text = _title(title, view.offset)
+    if text:
+        settings["label"] = text
     return settings

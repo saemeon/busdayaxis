@@ -75,7 +75,8 @@
 - All library modules and `BusdayMap.ticks` take the range the same way:
   `start` and `end`; or the plotted dates as `start`, with no `end`; or
   nothing, for a map in data mode. Where they make ticks, they take `freq`,
-  `fmt`, `minticks` and `maxticks`, as `BusdayMap.ticks` does.
+  `fmt`, `minticks` and `maxticks`, as `BusdayMap.ticks` does. Where they
+  set an axis title, `title=` comes before the offset text.
 
 ### Changed
 

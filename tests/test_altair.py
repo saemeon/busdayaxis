@@ -132,11 +132,11 @@ def test_x_is_a_quantitative_channel_with_axis_and_scale():
     assert spec["scale"] == baltair.scale(bmap, START, END)
 
 
-def test_x_title_replaces_the_offset():
+def test_x_title_comes_before_the_offset():
     pytest.importorskip("altair")
-    spec = baltair.x(_bmap(), START, END, field="pos", title="Time").to_dict()
-    assert spec["title"] == "Time"
-    assert "title" not in spec["axis"]
+    spec = baltair.x(_bmap(), START, END, field="pos", freq="D", title="Time")
+    assert spec.to_dict()["title"] == "Time, 2025-Jan"
+    assert "title" not in spec.to_dict()["axis"]
 
 
 def test_chained_title_replaces_the_offset():

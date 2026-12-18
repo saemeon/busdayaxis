@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from busdayaxis._core import BusdayMap, _range
+from busdayaxis._core import BusdayMap, _range, _title
 
 if TYPE_CHECKING:
     import altair as alt
@@ -45,6 +45,7 @@ def axis(
     fmt: str | None = None,
     minticks: int = 5,
     maxticks: int | None = None,
+    title: str | None = None,
 ) -> dict:
     """Return Vega-Lite axis properties for the ticks of `BusdayMap.ticks`.
 
@@ -52,8 +53,8 @@ def axis(
     ``alt.X("pos:Q", axis=alt.Axis(**axis(...)))``. The tick values are the
     tick positions. ``labelExpr`` gives each tick its concise label, as on
     the Matplotlib axis. The offset text (the year or date that the labels
-    leave out) is the axis title; without an offset text, the axis has no
-    title.
+    leave out) is in the axis title; without a title or an offset text, the
+    axis has no title.
 
     The ticks are fixed. On pan or zoom (for example with
     ``chart.interactive()``), the ticks move with the data and ticks outside
@@ -74,6 +75,10 @@ def axis(
     minticks, maxticks : int or None, optional
         Fewest and most ticks for the automatic frequency, as for
         `BusdayMap.ticks`.
+    title : str or None, optional
+        Axis title. If None, the offset text: the year or date that the
+        labels leave out. If given, the title, then the offset text after a
+        comma.
 
     Returns
     -------
@@ -92,7 +97,7 @@ def axis(
         # makes Vega thin the values to its own tick count.
         "tickCount": len(values),
         "labelExpr": _label_expr(values, ticks.labels),
-        "title": ticks.offset or None,
+        "title": _title(title, ticks.offset) or None,
     }
     return properties
 
@@ -168,7 +173,9 @@ def x(
         Fewest and most ticks for the automatic frequency, as for
         `BusdayMap.ticks`.
     title : str or None, optional
-        Axis title. If None, the offset text, as in `axis`.
+        Axis title. If None, the offset text: the year or date that the
+        labels leave out. If given, the title, then the offset text after a
+        comma.
 
     Returns
     -------
@@ -195,15 +202,22 @@ def x(
 
     lo, hi = _range(busday_map, start, end)
     axis_properties = axis(
-        busday_map, lo, hi, freq=freq, fmt=fmt, minticks=minticks, maxticks=maxticks
+        busday_map,
+        lo,
+        hi,
+        freq=freq,
+        fmt=fmt,
+        minticks=minticks,
+        maxticks=maxticks,
+        title=title,
     )
-    offset = axis_properties.pop("title")
+    channel_title = axis_properties.pop("title")
     # On the channel, not the axis (where it would win): then a chained
     # ``.title(...)`` replaces it.
     channel = alt.X(
         field,
         type="quantitative",
-        title=title if title is not None else offset,
+        title=channel_title,
         axis=alt.Axis(**axis_properties),
         scale=alt.Scale(**scale(busday_map, lo, hi)),
     )

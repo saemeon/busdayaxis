@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from busdayaxis._core import RANGE_ERROR, BusdayMap, _cut_out, _range, _view
+from busdayaxis._core import RANGE_ERROR, BusdayMap, _cut_out, _range, _title, _view
 
 if TYPE_CHECKING:
     from numpy.typing import ArrayLike, NDArray
@@ -160,6 +160,7 @@ def tickvals(
     fmt: str | None = None,
     minticks: int = 5,
     maxticks: int | None = None,
+    title: str | None = None,
 ) -> dict:
     """Return plotly axis settings for the ticks of `BusdayMap.ticks`.
 
@@ -184,6 +185,10 @@ def tickvals(
     minticks, maxticks : int or None, optional
         Fewest and most ticks for the automatic frequency, as for
         `BusdayMap.ticks`.
+    title : str or None, optional
+        Axis title. If None, the offset text: the year or date that the
+        labels leave out. If given, the title, then the offset text after a
+        comma.
 
     Returns
     -------
@@ -204,6 +209,7 @@ def tickvals(
         # A day start (00:00) lies in cut-out time, where plotly hides ticks;
         # draw it where its position is, at the session open.
         settings["tickvals"] = _date_strings(busday_map.from_busday(ticks.positions))
-    if ticks.offset:
-        settings["title"] = {"text": ticks.offset}
+    text = _title(title, ticks.offset)
+    if text:
+        settings["title"] = {"text": text}
     return settings

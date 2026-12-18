@@ -1265,6 +1265,16 @@ RANGE_ERROR = (
 )
 
 
+def _title(title: str | None, offset: str) -> str:
+    """Return the axis title: *title*, then *offset* after a comma.
+
+    If *title* is None, *offset* alone. Empty if both are empty.
+    """
+    if title is None:
+        return offset
+    return f"{title}, {offset}" if offset else title
+
+
 def _from_numbers(value: ArrayLike | None, numbers: str | None) -> ArrayLike | None:
     """Return *value* as dates if it holds numbers in the unit *numbers*.
 

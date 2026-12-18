@@ -20,6 +20,7 @@ from busdayaxis._core import (
     FREQ_UNIT,
     BusdayMap,
     _range,
+    _title,
 )
 
 if TYPE_CHECKING:
@@ -102,6 +103,7 @@ def fixed_ticker(
     fmt: str | None = None,
     minticks: int = 5,
     maxticks: int | None = None,
+    title: str | None = None,
 ) -> dict:
     """Return Bokeh axis settings for the ticks of `BusdayMap.ticks`.
 
@@ -125,6 +127,10 @@ def fixed_ticker(
     minticks, maxticks : int or None, optional
         Fewest and most ticks for the automatic frequency, as for
         `BusdayMap.ticks`.
+    title : str or None, optional
+        Axis title. If None, the offset text: the year or date that the
+        labels leave out. If given, the title, then the offset text after a
+        comma.
 
     Returns
     -------
@@ -151,7 +157,7 @@ def fixed_ticker(
     settings = {
         "ticker": positions,
         "major_label_overrides": dict(zip(positions, ticks.labels, strict=True)),
-        "axis_label": ticks.offset,
+        "axis_label": _title(title, ticks.offset),
     }
     return settings
 
@@ -231,6 +237,7 @@ def zoom_ticker(
     *,
     minticks: int = 5,
     limit: int = 2000,
+    title: str | None = None,
 ) -> dict:
     """Return Bokeh axis settings with ticks that follow pan and zoom.
 
@@ -257,6 +264,10 @@ def zoom_ticker(
         Maximum number of ticks of one tick frequency over the range. Finer
         frequencies are left out, which limits the size of the page. Zoomed
         in further, the ticks stay at the finest frequency kept.
+    title : str or None, optional
+        Axis title. If None, the offset text of the whole range: the year or
+        date that the labels leave out. If given, the title, then the offset
+        text after a comma.
 
     Returns
     -------
@@ -299,6 +310,6 @@ def zoom_ticker(
     settings = {
         "ticker": ticker,
         "formatter": formatter,
-        "axis_label": busday_map.ticks(lo, hi).offset,
+        "axis_label": _title(title, busday_map.ticks(lo, hi).offset),
     }
     return settings

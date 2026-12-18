@@ -123,3 +123,15 @@ def test_link_zoom_on_a_date_scale_raises_a_clear_error():
     axis = bq.Axis(scale=bq.DateScale())
     with pytest.raises(TypeError, match="LinearScale"):
         bbqplot.link_zoom(axis, DAYS, "2025-01-08", "2025-01-15")
+
+
+def test_link_zoom_keeps_the_title_on_zoom():
+    # Regression: every pan or zoom replaced the axis label with the offset.
+    axis = _axis()
+    bbqplot.link_zoom(
+        axis, HOURS, "2025-01-08 09:00", "2025-01-14 17:00", title="Time (CET)"
+    )
+    assert axis.label == "Time (CET), 2025-Jan"
+    thu, fri = HOURS.to_busday(["2025-01-09 09:00", "2025-01-10 09:00"])
+    axis.scale.min, axis.scale.max = float(thu), float(fri)
+    assert axis.label == "Time (CET), 2025-Jan-10"
