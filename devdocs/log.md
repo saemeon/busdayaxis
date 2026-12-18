@@ -276,3 +276,9 @@ Owner wants one page with the thumbnails of all examples instead of the Examples
 
 ## [2026-12-18] decision | The default bushours stays (0, 24)
 Owner chose to keep `(0, 24)` as the default, not `None`. An empty week (`bushours=[]` or zero total weight) raises `ValueError` since 895ca45, so `None` would only rename the default and change the signature of the released API.
+
+## [2026-12-18] finding | Tests on the newest Matplotlib and numpy
+`uv run --frozen --isolated --with 'matplotlib>=3.11' --with 'numpy>=2.5' pytest -W error::DeprecationWarning -W error::PendingDeprecationWarning` (Matplotlib 3.11.2, numpy 2.5.5, pandas 3.0.1, seaborn 0.13.2): 701 passed, 4 failed, 1 skipped. All four failures are deprecation warnings from third-party code, none from busdayaxis: pandas plotting sets Matplotlib's `locs` attribute (deprecated in 3.11; 2 tests of pandas Periods), and seaborn's objects interface calls `pandas.concat(copy=...)` (deprecated in pandas 3; 2 tests). Without `-W error` the four pass.
+
+## [2026-12-18] done | Open faults checked
+`mark_gaps`: the seam where two intervals touch was a bug in `BusdayMap.gaps` (fixed, 64376e0). Marks that do not follow zoom and a second call that adds a second set are reproduced; both change released behaviour, so they wait for the owner. bqplot thumbnails: bqplot takes its colours from JupyterLab theme variables, which a standalone page lacks, so the live gallery pages were black too; the gallery tool now defines JupyterLab's light-theme values (05d1008). `devdocs/architecture.md`: the Highcharts examples note corrected (994f5ce).

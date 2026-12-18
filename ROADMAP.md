@@ -29,7 +29,13 @@ done when: each subtask is reproduced and fixed with a regression test, or close
 - [x] `MidBusdayLocator` ignores data gaps in data mode (fixed 2026-12-18, 895ca45)
 - [x] `MidBusdayLocator` with a lunch break: now the midpoint of business time (fixed 2026-12-18, 895ca45)
 - [x] `mark_gaps`: `lw=` raised with `style="broken"`/`"both"` (fixed 2026-12-18, 895ca45)
-- [ ] `mark_gaps` (unverified): a seam where intervals touch (`[(9,12),(12,17)]`); marks don't update on zoom or pan; a second call duplicates the artists
+- [x] `mark_gaps`: a mark where two intervals touch (`[(9,12),(12,17)]`) (fixed 2026-12-18, 64376e0)
+- [ ] `mark_gaps`: the marks don't update on zoom or pan (reproduced 2026-12-18: zoomed out from 3 to 10 days, the 3 marks stay)
+- [ ] `mark_gaps`: a second call adds a second set of marks (reproduced 2026-12-18)
+- Q: How should `mark_gaps` handle zoom and a second call? Both change the behaviour of the released 0.3.1.
+  - why: the marks are drawn once, for the view at the time of the call
+  - options: (a) mark the gaps of the whole data range at once, and a second call replaces the marks | (b) redraw the marks on each view change (an `xlim_changed` callback), and a second call replaces them | (c) leave it, and document both
+  - proposed: (b), as the marks then match any view
 - [x] Zero total hours: `bushours=[]` now raises `ValueError` in `__init__` (fixed 2026-12-18, 895ca45)
 - [x] Input handling: `"24:00"`, numpy hours and keys accepted; duplicate weekday keys raise (fixed 2026-12-18, 895ca45)
 - [x] `holidays_from_exchange` scans the calendar's own week (fixed 2026-12-18, da1b309)
@@ -48,10 +54,14 @@ done when: the subtasks are done, `uv build` gives no warning and CI tests the l
 - [x] Docs on Python 3.14: solved by the move to Sphinx-Gallery (2026-12-18); the docs CI job runs on 3.14
 - [x] Pin `mkdocs<2`: done (895ca45), then mkdocs was removed with the move to Sphinx
 - [x] Remove `[tool.setuptools.dynamic] version` from `pyproject.toml` (895ca45; `uv build` gives no warning)
-- [ ] CI tests only the locked matplotlib 3.10.8: bump `uv.lock`, or add a job with the latest versions
+- [ ] CI tests only the locked matplotlib 3.10.8: bump `uv.lock`, or add a job with the latest versions. On Matplotlib 3.11.2 and numpy 2.5.5: 701 pass; 4 fail only on third-party deprecation warnings (pandas plotting, seaborn objects; log 2026-12-18)
+- Q: How should CI test the newest versions?
+  - why: busdayaxis is clean on the newest versions, but `-W error` fails on four third-party warnings
+  - options: (a) a second CI job with the newest versions that ignores those two warnings | (b) bump `uv.lock` to Matplotlib 3.11 | (c) both
+  - proposed: (a), so the lock stays the tested baseline and the new job finds new deprecations early
 - [x] Make the `plot_0`/`plot_7` save paths independent of the working directory (`tools/readme_images.py`, 895ca45)
-- [ ] `devdocs/architecture.md` names an `examples/libraries/highcharts/` folder that does not exist
-- [ ] The three bqplot thumbnails have a black plot area in headless Chrome (old and new); the charts draw correctly in a browser
+- [x] `devdocs/architecture.md` named a Highcharts examples folder that does not exist (corrected 2026-12-18, 994f5ce)
+- [x] bqplot gallery pages had a black plot area: JupyterLab theme colours now defined (fixed 2026-12-18, 05d1008)
 
 #### Release work
 done when: each subtask is done with tests, and `sphinx-build -W -b dirhtml docs <out>` passes. Owner decisions 2026-12-17. Source: `tmp/adapter_review_2026-12-17/SUMMARY.md` (local).
