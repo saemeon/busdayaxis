@@ -135,7 +135,7 @@ plugins:
       # plotly, Bokeh, Altair, dygraphs, bqplot and ECharts charts go into
       # iframes, pyqtgraph windows into PNGs (tools/gallery_html.py).
       image_scrapers: ["matplotlib", "gallery_html"]
-      ignore_repr_types: "plotly|bokeh|altair|dygraphs|bqplot|ipywidgets|pyecharts|HTMLPage|GraphicsLayoutWidget"
+      ignore_repr_types: "plotly|bokeh|altair|dygraphs|bqplot|ipywidgets|pyecharts|HTMLPage|GraphicsLayoutWidget|IPython"
       # Hide the "# mkdocs_gallery_thumbnail_path" lines in the shown code.
       remove_config_comments: true
       # Helper modules of the examples start with an underscore.

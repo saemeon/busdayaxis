@@ -30,6 +30,9 @@
   end)` labels it with busdayaxis's ticks, also for a numeric axis of
   `map.to_busday(dates)` (equal spacing, `scattergl`). plotly is not a
   dependency.
+- `busdayaxis.plotly.zoom_ticks(map, start, end)`: a script for plotly's
+  `post_script` that labels the axis again after each zoom and pan, with the
+  ticks and labels of `BusdayMap.ticks`.
 - `busdayaxis.plotnine`: the same axis in plotnine.
   `scale_x_busday(map)` is a continuous x scale in business time, with the
   ticks and concise labels of `BusdayMap.ticks`; `busday_trans(map)` is the

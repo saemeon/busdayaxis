@@ -5,15 +5,17 @@ import path, and as the gallery's image scraper ``gallery_html``.
 
 The scraper takes the chart that ends a code block, as a notebook shows it:
 a plotly figure, a Bokeh layout, an Altair chart, a dygraphs chart, a
-Jupyter widget (bqplot), a pyecharts chart, or an ``HTMLPage`` (the dygraphs
-pages). It writes the chart to a standalone HTML file next to
-the gallery images and embeds the file in an iframe. A pyqtgraph widget (a Qt
+Jupyter widget (bqplot), a pyecharts chart, an ``HTMLPage`` (the dygraphs
+pages), or an ``IPython.display.HTML`` page (a plotly page with a script).
+It writes the chart to a standalone HTML file next to the gallery images and
+embeds the file in an iframe. A pyqtgraph widget (a Qt
 window, not HTML) becomes a PNG image instead; the build draws Qt offscreen.
 """
 
 from __future__ import annotations
 
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -23,7 +25,7 @@ from mkdocs.plugins import event_priority
 #: Types whose repr the gallery must not print under the chart.
 REPR_TYPES = (
     "plotly|bokeh|altair|dygraphs|bqplot|ipywidgets|pyecharts|HTMLPage"
-    "|GraphicsLayoutWidget"
+    "|GraphicsLayoutWidget|IPython"
 )
 
 # pyecharts' default host for the ECharts script had an expired certificate
@@ -66,6 +68,12 @@ def to_html(chart: object) -> tuple[str, int | None] | None:
     if type(chart).__name__ == "HTMLPage":
         return chart.html, None  # type: ignore[attr-defined]
     package = type(chart).__module__.split(".")[0]
+    if package == "IPython" and type(chart).__name__ == "HTML":
+        page = str(chart.data)  # type: ignore[attr-defined]
+        # A plotly page grows without end in an iframe that grows to its
+        # content (see below): use the figure's height.
+        found = re.search(r'"layout":\{.*?"height":(\d+)', page)
+        return page, int(found.group(1)) + 20 if found else None
     if package == "plotly" and hasattr(chart, "to_html"):
         # plotly adds a hidden SVG for text sizes that grows with the page, so
         # an iframe that grows to its content grows without end.
