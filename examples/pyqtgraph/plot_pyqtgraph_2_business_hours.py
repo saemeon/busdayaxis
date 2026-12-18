@@ -1,11 +1,9 @@
 """Business hours, with a crosshair readout
 
-The problem: on an intraday chart, the nights and the weekend take most of
-the width, and the trading hours are squeezed between them.
-
-15-minute prices that move only from 09:00 to 17:00, Monday to Friday. On
-pyqtgraph's `DateAxisItem` the nights and the weekend are plateaus that take
-most of the width. busdayaxis cuts them out; its ticks follow pan and zoom.
+15-minute prices that move only from 09:00 to 17:00, Monday to Friday.
+busdayaxis cuts the nights and the weekend out; its ticks follow pan and
+zoom. For comparison, on pyqtgraph's `DateAxisItem` below the nights and the
+weekend are plateaus (shaded) that take most of the width.
 
 The x values are business days, so a mouse position is a float, not a date.
 `BusdayAxisItem.datetime_at` turns it back into a datetime: here a crosshair
@@ -15,27 +13,35 @@ at one fixed point.
 
 # mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_pyqtgraph_2_business_hours.png"
 
+# %%
+# busdayaxis: nights and the weekend cut out
+# ------------------------------------------
+
+import os
+
+import numpy as np
 import pandas as pd
 import pyqtgraph as pg
-from _compare_pyqtgraph import (
-    busday_plot,
-    date_plot,
-    prices,
-    shade_off_time,
-    show,
-    stack,
-)
 
 import busdayaxis
+from busdayaxis.pyqtgraph import BusdayAxisItem
+
+app = pg.mkQApp()
+pg.setConfigOptions(background="w", foreground="k", antialias=True)
 
 busday_map = busdayaxis.BusdayMap(bushours=(9, 17))
 dates = pd.date_range("2025-01-08 09:00", "2025-01-14 17:00", freq="15min")
-y = prices(dates, busday_map, seed=2)
+# A random walk that moves only in business time.
+rng = np.random.default_rng(2)
+moves = np.diff(busday_map.to_busday(dates), prepend=np.nan) > 0
+y = 100 * np.cumprod(1 + np.where(moves, rng.normal(0, 0.002, len(dates)), 0))
 
-plain = date_plot("pyqtgraph DateAxisItem", dates, y)
-shade_off_time(plain, dates, busday_map)
-
-busday = busday_plot("busdayaxis: BusdayMap(bushours=(9, 17))", busday_map, dates, y)
+busday_window = pg.GraphicsLayoutWidget(show=True, size=(800, 230))
+busday = busday_window.addPlot(
+    title="busdayaxis: BusdayMap(bushours=(9, 17))",
+    axisItems={"bottom": BusdayAxisItem(busday_map)},
+)
+busday.plot(busday_map.to_busday(dates), y, pen=pg.mkPen("#1f77b4", width=1.5))
 
 # A crosshair: a vertical line and the datetime under the mouse.
 axis = busday.getAxis("bottom")
@@ -61,7 +67,37 @@ def on_mouse_moved(pos: object) -> None:
         move_crosshair(point.x(), point.y())
 
 
-window = stack([plain, busday])
-window.scene().sigMouseMoved.connect(on_mouse_moved)
+busday_window.scene().sigMouseMoved.connect(on_mouse_moved)
 move_crosshair(float(busday_map.to_busday(pd.Timestamp("2025-01-10 11:30"))), y.min())
-show(window)
+busday_window
+
+# %%
+# For comparison: pyqtgraph's DateAxisItem
+# ----------------------------------------
+
+# DateAxisItem takes seconds since 1970; utcOffset=0 shows the naive dates
+# as they are, not in local time.
+seconds = ((dates - pd.Timestamp(0)) / pd.Timedelta(seconds=1)).to_numpy()
+plain_window = pg.GraphicsLayoutWidget(show=True, size=(800, 230))
+plain = plain_window.addPlot(
+    title="pyqtgraph DateAxisItem",
+    axisItems={"bottom": pg.DateAxisItem(utcOffset=0)},
+)
+plain.plot(seconds, y, pen=pg.mkPen("#1f77b4", width=1.5))
+# Shade the time the busday axis leaves out: where the position stands still.
+flat = np.diff(busday_map.to_busday(dates)) == 0
+edges = np.flatnonzero(np.diff(np.r_[0, flat.astype(int), 0]))
+for i0, i1 in zip(edges[::2], edges[1::2], strict=True):
+    region = pg.LinearRegionItem(
+        (seconds[i0], seconds[i1]),
+        movable=False,
+        brush=(128, 128, 128, 40),
+        pen=(0, 0, 0, 0),
+    )
+    plain.addItem(region)
+
+# Run as a script, wait until the windows are closed. The docs build draws
+# offscreen (QT_QPA_PLATFORM=offscreen) and goes on at once.
+if os.environ.get("QT_QPA_PLATFORM") != "offscreen":
+    pg.exec()
+plain_window

@@ -76,7 +76,11 @@ def to_html(chart: object) -> tuple[str, int | None] | None:
         chart.js_host = ECHARTS_HOST  # type: ignore[attr-defined]
         height = int(str(chart.height).removesuffix("px")) + 20  # type: ignore[attr-defined]
         return chart.render_embed(), height  # type: ignore[attr-defined]
-    if package in ("altair", "dygraphs") and hasattr(chart, "to_html"):
+    if package == "dygraphs" and hasattr(chart, "to_html"):
+        # to_html draws 400 px high unless told: use Dygraph(..., height=...).
+        height = getattr(chart, "_height", None) or 400
+        return chart.to_html(height=height), None  # type: ignore[attr-defined]
+    if package == "altair" and hasattr(chart, "to_html"):
         return chart.to_html(), None  # type: ignore[attr-defined]
     if package in ("bqplot", "ipywidgets"):
         import io

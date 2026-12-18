@@ -1,21 +1,22 @@
 """Gaps in the data: a trading halt
 
-The problem: where the data itself has gaps (a halt, a missing day, nights
-without quotes), the chart draws long straight lines across the missing
-time.
-
-Hourly prices from 09:00 to 17:00 on weekdays, but no data on Thursday
-9 January (a halt). dygraphs draws a straight line across the missing time.
-Data mode (`BusdayMap(data=dates)`) cuts out the nights, the weekend and the
-halt, as far as the data shows them; each gap keeps one step. With
-``spacing="equal"`` every data point gets the same width.
+Where the data itself has gaps (a halt, a missing day, nights without
+quotes), the chart draws long straight lines across the missing time. The
+data: hourly prices from 09:00 to 17:00 on weekdays, but no data on Thursday
+9 January (a halt). Data mode (`BusdayMap(data=dates)`) cuts out the nights,
+the weekend and the halt, as far as the data shows them; each gap keeps one
+step. With ``spacing="equal"`` every data point gets the same width. For
+comparison, dygraphs' date axis at the end, gaps shaded.
 """
 
 # mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_dygraphs_4_data_gaps.png"
 
+# %%
+# busdayaxis: data mode
+# ---------------------
+
 import numpy as np
 import pandas as pd
-from _compare_dygraphs import COLOUR, date_chart, page, shade_gaps
 from dygraphs import Dygraph
 
 import busdayaxis
@@ -27,28 +28,45 @@ dates = stamps[
     (stamps.weekday < 5) & (stamps.hour >= 9) & (stamps.hour < 17) & (stamps.day != 9)
 ]
 y = 100 * np.cumprod(1 + rng.normal(0, 0.003, len(dates)))
-points = {"colors": [COLOUR], "draw_points": True, "point_size": 2}
+points = {"colors": ["#1f77b4"], "draw_points": True, "point_size": 2}
 
+# x values in business time, labelled by the busdayaxis ticker.
+busday_map = busdayaxis.BusdayMap(data=dates)
+chart = Dygraph(
+    {"x": busday_map.to_busday(dates).tolist(), "price": y.tolist()},
+    title="busdayaxis: BusdayMap(data=dates)",
+    height=260,
+)
+chart.options(**points).range_selector(height=25)
+chart.axis("x", **bdygraphs.axis(busday_map, dates))
+chart
 
-def busday_chart(busday_map: busdayaxis.BusdayMap) -> Dygraph:
-    """Return y over business time, labelled by the busdayaxis ticker."""
-    chart = Dygraph({"x": busday_map.to_busday(dates).tolist(), "price": y.tolist()})
-    chart.options(**points).range_selector(height=25)
-    return chart.axis("x", **bdygraphs.axis(busday_map, dates))
+# %%
+# busdayaxis: the same width for each data point
+# ----------------------------------------------
 
+busday_map = busdayaxis.BusdayMap(data=dates, spacing="equal")
+chart = Dygraph(
+    {"x": busday_map.to_busday(dates).tolist(), "price": y.tolist()},
+    title="busdayaxis: BusdayMap(data=dates, spacing='equal')",
+    height=260,
+)
+chart.options(**points).range_selector(height=25)
+chart.axis("x", **bdygraphs.axis(busday_map, dates))
+chart
 
-plain = date_chart(dates, y, draw_points=True, point_size=2)
-shade_gaps(plain, dates)
+# %%
+# For comparison: dygraphs' date axis
+# -----------------------------------
 
-charts = [
-    ("dygraphs date axis", plain),
-    (
-        "busdayaxis: BusdayMap(data=dates)",
-        busday_chart(busdayaxis.BusdayMap(data=dates)),
-    ),
-    (
-        "busdayaxis: BusdayMap(data=dates, spacing='equal')",
-        busday_chart(busdayaxis.BusdayMap(data=dates, spacing="equal")),
-    ),
-]
-page(charts)
+# A naive index and labelsUTC: a UTC index makes the dygraphs package add a
+# ticker that calls a function dygraph.js 2.2.1 does not have.
+chart = Dygraph(
+    pd.DataFrame({"price": y}, index=dates), title="dygraphs date axis", height=230
+)
+chart.options(**points, labels_utc=True)
+# Shade each step between data points that is longer than the usual step.
+steps = np.diff(dates.asi8)
+for i in np.flatnonzero(steps > np.median(steps)):
+    chart.shading(dates[i], dates[i + 1], color="rgba(128,128,128,0.15)")
+chart
