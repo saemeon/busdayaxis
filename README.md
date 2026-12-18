@@ -70,19 +70,21 @@ fig.update_xaxes(
 
 ## Supported libraries
 
-| Library | Entry point | Page |
-|---------|-------------|------|
-| Matplotlib, and seaborn, pandas, mplfinance, Prophet on top of it | `ax.set_xscale("busday")` | [Matplotlib](https://saemeon.github.io/busdayaxis/api/matplotlib/) |
-| plotly | `busdayaxis.plotly.rangebreaks`, `tickvals` | [plotly](https://saemeon.github.io/busdayaxis/api/plotly/) |
-| Altair | `busdayaxis.altair.x` | [Altair](https://saemeon.github.io/busdayaxis/api/altair/) |
-| Bokeh, hvPlot | `busdayaxis.bokeh.zoom_ticker`, `xticks` | [Bokeh and hvPlot](https://saemeon.github.io/busdayaxis/api/bokeh/) |
-| bqplot | `busdayaxis.bqplot.axis` | [bqplot](https://saemeon.github.io/busdayaxis/api/bqplot/) |
-| dygraphs | `busdayaxis.dygraphs.axis` | [dygraphs](https://saemeon.github.io/busdayaxis/api/dygraphs/) |
-| ECharts | `busdayaxis.echarts.axis` | [ECharts](https://saemeon.github.io/busdayaxis/api/echarts/) |
-| Highcharts | `busdayaxis.highcharts.breaks` | [Highcharts](https://saemeon.github.io/busdayaxis/api/highcharts/) |
-| plotnine | `busdayaxis.plotnine.scale_x_busday` | [plotnine](https://saemeon.github.io/busdayaxis/api/plotnine/) |
-| pyqtgraph | `busdayaxis.pyqtgraph.BusdayAxisItem` | [pyqtgraph](https://saemeon.github.io/busdayaxis/api/pyqtgraph/) |
-| Any other library | `busdayaxis.BusdayMap` | [BusdayMap](https://saemeon.github.io/busdayaxis/api/busdaymap/) |
+Each line assumes `busday_map = busdayaxis.BusdayMap(bushours=(9, 17))`. The library modules load on their own import, for example `from busdayaxis import plotly as bplotly`; plotnine and pyqtgraph import `scale_x_busday` and `BusdayAxisItem` by name. The pages show the whole code.
+
+| Library | Call | Page |
+|---------|------|------|
+| Matplotlib, and seaborn, pandas, mplfinance, Prophet on top of it | `ax.set_xscale("busday", bushours=(9, 17))` | [Matplotlib](https://saemeon.github.io/busdayaxis/api/matplotlib/) |
+| plotly | `fig.update_xaxes(rangebreaks=bplotly.rangebreaks(busday_map, dates), **bplotly.tickvals(busday_map, dates))` | [plotly](https://saemeon.github.io/busdayaxis/api/plotly/) |
+| Altair | `alt.Chart(df).mark_line().encode(x=baltair.x(busday_map, start, end, field="pos"), y="price")` | [Altair](https://saemeon.github.io/busdayaxis/api/altair/) |
+| Bokeh, hvPlot | `p.xaxis.update(**bbokeh.zoom_ticker(busday_map, start, end))` | [Bokeh and hvPlot](https://saemeon.github.io/busdayaxis/api/bokeh/) |
+| bqplot | `bbqplot.link_zoom(x_axis, busday_map, start, end)` | [bqplot](https://saemeon.github.io/busdayaxis/api/bqplot/) |
+| dygraphs | `chart.axis("x", **bdygraphs.axis(busday_map, dates))` | [dygraphs](https://saemeon.github.io/busdayaxis/api/dygraphs/) |
+| ECharts | `chart.set_global_opts(xaxis_opts=becharts.axis(busday_map, start, end, js_code=JsCode))` | [ECharts](https://saemeon.github.io/busdayaxis/api/echarts/) |
+| Highcharts | `{"xAxis": {"breaks": bhighcharts.breaks(busday_map, start, end)}}` | [Highcharts](https://saemeon.github.io/busdayaxis/api/highcharts/) |
+| plotnine | `ggplot(df, aes("time", "price")) + geom_line() + scale_x_busday(busday_map)` | [plotnine](https://saemeon.github.io/busdayaxis/api/plotnine/) |
+| pyqtgraph | `pg.PlotWidget(axisItems={"bottom": BusdayAxisItem(busday_map)})` | [pyqtgraph](https://saemeon.github.io/busdayaxis/api/pyqtgraph/) |
+| Any other library | `busday_map.to_busday(dates)` | [BusdayMap](https://saemeon.github.io/busdayaxis/api/busdaymap/) |
 
 Dash, Streamlit, Panel and NiceGUI show the charts of these libraries, so busdayaxis works in them too: see [Dashboards](https://saemeon.github.io/busdayaxis/dashboards/).
 

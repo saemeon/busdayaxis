@@ -59,19 +59,21 @@ fig.update_xaxes(
 
 ## Supported libraries
 
-| Library | Entry point | Page |
-|---------|-------------|------|
-| Matplotlib, and seaborn, pandas, mplfinance, Prophet on top of it | `ax.set_xscale("busday")` | [Matplotlib](api/matplotlib.md) |
-| plotly | `busdayaxis.plotly.rangebreaks`, `tickvals` | [plotly](api/plotly.md) |
-| Altair | `busdayaxis.altair.x` | [Altair](api/altair.md) |
-| Bokeh, hvPlot | `busdayaxis.bokeh.zoom_ticker`, `xticks` | [Bokeh and hvPlot](api/bokeh.md) |
-| bqplot | `busdayaxis.bqplot.axis` | [bqplot](api/bqplot.md) |
-| dygraphs | `busdayaxis.dygraphs.axis` | [dygraphs](api/dygraphs.md) |
-| ECharts | `busdayaxis.echarts.axis` | [ECharts](api/echarts.md) |
-| Highcharts | `busdayaxis.highcharts.breaks` | [Highcharts](api/highcharts.md) |
-| plotnine | `busdayaxis.plotnine.scale_x_busday` | [plotnine](api/plotnine.md) |
-| pyqtgraph | `busdayaxis.pyqtgraph.BusdayAxisItem` | [pyqtgraph](api/pyqtgraph.md) |
-| Any other library | `busdayaxis.BusdayMap` | [BusdayMap](api/busdaymap.md) |
+Each line assumes `busday_map = busdayaxis.BusdayMap(bushours=(9, 17))`. The library modules load on their own import, for example `from busdayaxis import plotly as bplotly`; plotnine and pyqtgraph import `scale_x_busday` and `BusdayAxisItem` by name. The pages show the whole code.
+
+| Library | Call | Page |
+|---------|------|------|
+| Matplotlib, and seaborn, pandas, mplfinance, Prophet on top of it | `ax.set_xscale("busday", bushours=(9, 17))` | [Matplotlib](api/matplotlib.md) |
+| plotly | `fig.update_xaxes(rangebreaks=bplotly.rangebreaks(busday_map, dates), **bplotly.tickvals(busday_map, dates))` | [plotly](api/plotly.md) |
+| Altair | `alt.Chart(df).mark_line().encode(x=baltair.x(busday_map, start, end, field="pos"), y="price")` | [Altair](api/altair.md) |
+| Bokeh, hvPlot | `p.xaxis.update(**bbokeh.zoom_ticker(busday_map, start, end))` | [Bokeh and hvPlot](api/bokeh.md) |
+| bqplot | `bbqplot.link_zoom(x_axis, busday_map, start, end)` | [bqplot](api/bqplot.md) |
+| dygraphs | `chart.axis("x", **bdygraphs.axis(busday_map, dates))` | [dygraphs](api/dygraphs.md) |
+| ECharts | `chart.set_global_opts(xaxis_opts=becharts.axis(busday_map, start, end, js_code=JsCode))` | [ECharts](api/echarts.md) |
+| Highcharts | `{"xAxis": {"breaks": bhighcharts.breaks(busday_map, start, end)}}` | [Highcharts](api/highcharts.md) |
+| plotnine | `ggplot(df, aes("time", "price")) + geom_line() + scale_x_busday(busday_map)` | [plotnine](api/plotnine.md) |
+| pyqtgraph | `pg.PlotWidget(axisItems={"bottom": BusdayAxisItem(busday_map)})` | [pyqtgraph](api/pyqtgraph.md) |
+| Any other library | `busday_map.to_busday(dates)` | [BusdayMap](api/busdaymap.md) |
 
 Dash, Streamlit, Panel and NiceGUI show the charts of these libraries, so busdayaxis works in them too: see [Dashboards](dashboards.md).
 
