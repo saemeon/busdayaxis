@@ -1,38 +1,47 @@
 """A session that opens at a half hour (09:30 to 16:00)
 
-The usual plotly recipe cuts whole hours: ``pattern="hour"`` with bounds
-``[16, 9]``, plus the weekend. It leaves an empty half hour every morning,
-before the 09:30 open. `BusdayMap(bushours=(9.5, 16))` cuts exactly the
-closed time.
+`BusdayMap(bushours=(9.5, 16))` cuts exactly the closed time. For comparison,
+the usual plotly recipe below cuts whole hours: ``pattern="hour"`` with
+bounds ``[16, 9]``, plus the weekend. It leaves an empty half hour every
+morning, before the 09:30 open.
 """
 
 # mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_plotly_5_half_hour_open.png"
 
+# %%
+# busdayaxis: 09:30 to 16:00
+# --------------------------
+
+import numpy as np
 import pandas as pd
-from _compare_plotly import compare, line, prices, shade_off_time
+import plotly.graph_objects as go
 
 import busdayaxis
 from busdayaxis import plotly as bplotly
 
 busday_map = busdayaxis.BusdayMap(bushours=(9.5, 16))
 dates = pd.date_range("2025-01-08 09:30", "2025-01-09 16:00", freq="min")
-y = prices(dates, busday_map, seed=5)
+# A random walk that moves only in business time.
+rng = np.random.default_rng(5)
+moves = np.diff(busday_map.to_busday(dates), prepend=np.nan) > 0
+y = 100 * np.cumprod(1 + np.where(moves, rng.normal(0, 0.002, len(dates)), 0))
 
-fig = compare(
-    [
-        "plotly date axis",
-        "usual recipe: rangebreaks bounds=['sat', 'mon'] and hour bounds=[16, 9]",
-        "busdayaxis: BusdayMap(bushours=(9.5, 16))",
-    ]
-)
-fig.add_trace(line(dates, y), row=1, col=1)
-shade_off_time(fig, dates, busday_map, row=1)
-
-fig.add_trace(line(dates, y, connectgaps=True), row=2, col=1)
+# plotly hides points inside a break and opens the line there: connect it.
+fig = go.Figure(go.Scatter(x=dates, y=y, mode="lines", connectgaps=True))
 fig.update_xaxes(
-    rangebreaks=[{"bounds": ["sat", "mon"]}, {"pattern": "hour", "bounds": [16, 9]}],
-    row=2,
-    col=1,
+    rangebreaks=bplotly.rangebreaks(busday_map, dates),
+    **bplotly.tickvals(busday_map, dates),
+)
+fig.update_layout(title="busdayaxis: BusdayMap(bushours=(9.5, 16))", height=300)
+fig
+
+# %%
+# For comparison: the usual recipe with whole hours
+# -------------------------------------------------
+
+fig = go.Figure(go.Scatter(x=dates, y=y, mode="lines", connectgaps=True))
+fig.update_xaxes(
+    rangebreaks=[{"bounds": ["sat", "mon"]}, {"pattern": "hour", "bounds": [16, 9]}]
 )
 # The half hour from 09:00 to 09:30 that the recipe leaves in.
 fig.add_vrect(
@@ -41,16 +50,24 @@ fig.add_vrect(
     fillcolor="grey",
     opacity=0.15,
     line_width=0,
-    row=2,
-    col=1,
 )
+fig.update_layout(
+    title="usual recipe: bounds=['sat', 'mon'] and hour bounds=[16, 9]",
+    height=300,
+)
+fig
 
-# plotly hides points inside a break and opens the line there: connect it.
-fig.add_trace(line(dates, y, connectgaps=True), row=3, col=1)
-fig.update_xaxes(
-    rangebreaks=bplotly.rangebreaks(busday_map, dates[0], dates[-1]),
-    **bplotly.tickvals(busday_map, dates[0], dates[-1]),
-    row=3,
-    col=1,
-)
+# %%
+# For comparison: plotly's date axis
+# ----------------------------------
+
+fig = go.Figure(go.Scatter(x=dates, y=y, mode="lines"))
+# Shade the time the busday axis leaves out: where the position stands still.
+flat = np.diff(busday_map.to_busday(dates)) == 0
+edges = np.flatnonzero(np.diff(np.r_[0, flat.astype(int), 0]))
+for i0, i1 in zip(edges[::2], edges[1::2], strict=True):
+    fig.add_vrect(
+        x0=dates[i0], x1=dates[i1], fillcolor="grey", opacity=0.15, line_width=0
+    )
+fig.update_layout(title="plotly date axis", height=300)
 fig
