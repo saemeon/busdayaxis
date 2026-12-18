@@ -6,8 +6,6 @@ busdayaxis provides the business-time map `BusdayMap` (numpy only) and a module 
 
 ## Why
 
-A picture says more than a thousand words.
-
 ![Remove weekend gaps](https://raw.githubusercontent.com/saemeon/busdayaxis/main/docs/assets/remove_weekend.png)
 
 Time series that change only on business days (prices, signals, operational metrics) look distorted on a calendar axis. Weekends and holidays add flat gaps that compress the active periods and skew the slopes. `busdayaxis` removes these gaps. The axis should not depend on the plotting library, so the logic sits in one place and each library gets a thin adapter.
