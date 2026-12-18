@@ -2,6 +2,147 @@
 
 The busday scale and its locators, for Matplotlib and for the libraries that draw on Matplotlib axes. For other plotting libraries, see [BusdayMap](busdaymap.md) and the library pages.
 
+## Usage
+
+There are two equivalent ways to apply the scale:
+
+### String-based
+
+Pass the registered name `"busday"` to `set_xscale` along with keyword arguments taken by {py:class}`BusdayScale <busdayaxis.BusdayScale>`. The `axis` parameter is excluded as it is automatically provided by the `ax.set_xscale()` call.
+
+```python
+import datetime
+import matplotlib.pyplot as plt
+import busdayaxis  # scale is registered automatically on import
+
+fig, ax = plt.subplots()
+ax.plot(dates, values)
+
+ax.set_xscale("busday")  # compress weekends (Mon–Fri default)
+# or
+ax.set_xscale("busday", bushours=(9, 17))           # numeric hours
+ax.set_xscale("busday", bushours=("09:00", "17:00"))  # ISO time strings
+ax.set_xscale("busday", bushours=(datetime.time(9), datetime.time(17)))  # datetime.time
+# or — multiple intervals (e.g. collapse a lunch break)
+ax.set_xscale("busday", bushours=[(9, 12), (13, 17)])
+# or
+ax.set_xscale(  # per-day business hours
+    "busday", bushours={"Mon": [(9, 12), (13, 17)], "Fri": (9, 13)}
+)
+# or
+ax.set_xscale(  # custom week mask and holidays
+    "busday",
+    weekmask="Sun Mon Tue Wed Thu",
+    holidays=["2025-01-01"]
+)
+```
+
+### Class-based
+
+Instantiate `BusdayScale` directly and pass it to `set_xscale`. The class is
+fully typed, so IDEs provide parameter completion and inline documentation.
+
+```python
+from busdayaxis import BusdayScale
+
+ax.set_xscale(BusdayScale())  # compress weekends (Mon–Fri default)
+# or
+ax.set_xscale(BusdayScale(bushours=(9, 17)))  # single session, all days
+# or
+ax.set_xscale(BusdayScale(bushours=[(9, 12), (13, 17)]))  # morning + afternoon
+# or
+ax.set_xscale(  # per-day business hours, with a lunch break on Mondays
+    BusdayScale(bushours={"Mon": [(9, 12), (13, 17)], "Fri": (9, 13)})
+)
+# or
+ax.set_xscale(  # custom week mask and holidays
+    BusdayScale(weekmask="Sun Mon Tue Wed Thu", holidays=["2025-01-01"])
+)
+```
+
+The default `BusdayScale()` is equivalent to `ax.set_xscale("busday")`: both compress Saturdays and Sundays while leaving all other time visible.
+
+### Custom tick placement
+
+The default ticks are `BusdayAutoLocator` and `BusdayConciseFormatter`. As on Matplotlib's own scales, `set_xscale` sets them: set your own locator or formatter after `set_xscale`. A formatter set before is replaced, except a `DateFormatter`. For other ticks, `busdayaxis` provides business-day-aware wrappers for every standard Matplotlib date locator. Each wrapper delegates tick placement to the underlying locator and then filters out any ticks that fall on non-business days or outside active business hours. A session close shares its place on the axis with the next open, so a tick at the close (for example `HourLocator(byhour=17)`) stays only at the right edge of the view.
+
+| `busdayaxis` locator | Wraps                       |
+|----------------------|-----------------------------|
+| `AutoDateLocator`    | `mdates.AutoDateLocator`    |
+| `WeekdayLocator`     | `mdates.WeekdayLocator`     |
+| `DayLocator`         | `mdates.DayLocator`         |
+| `HourLocator`        | `mdates.HourLocator`        |
+| `MinuteLocator`      | `mdates.MinuteLocator`      |
+| `SecondLocator`      | `mdates.SecondLocator`      |
+| `MicrosecondLocator` | `mdates.MicrosecondLocator` |
+| `MidBusdayLocator`   | *(custom — see below)*      |
+
+All locators read the `weekmask`, `holidays`, and `bushours` configuration directly from the axis, so they automatically stay in sync with the active `BusdayScale`.
+
+You can also wrap any third-party or custom locator with the base `BusdayLocator`:
+
+```python
+import matplotlib.dates as mdates
+import busdayaxis
+
+ax.set_xscale("busday", bushours=(9, 17))
+
+# Hourly ticks only within business hours
+ax.xaxis.set_major_locator(busdayaxis.HourLocator())
+
+# Every other business day
+ax.xaxis.set_major_locator(busdayaxis.DayLocator(interval=2))
+
+# Every Monday that is a business day
+ax.xaxis.set_major_locator(busdayaxis.WeekdayLocator(byweekday=mdates.MO))
+
+# Wrap a custom locator
+ax.xaxis.set_major_locator(busdayaxis.BusdayLocator(my_custom_locator))
+```
+
+#### MidBusdayLocator
+
+`MidBusdayLocator` is a special locator that places one tick at the midpoint of the business session for each business day. It is not a filter wrapper. The tick lies after half of the day's business hours, so it stays in the centre of the day on the axis, also with a lunch break or per-day schedules. In data mode, a day without data gets no tick.
+
+Its primary use is centering day labels inside each session:
+
+```python
+ax.set_xscale("busday", bushours=(9, 17))
+
+# Major ticks at session boundaries, minor ticks centred for day labels
+ax.xaxis.set_minor_locator(busdayaxis.MidBusdayLocator())
+ax.xaxis.set_minor_formatter(mdates.DateFormatter("%a"))
+```
+
+
+### Marking gap boundaries
+
+`mark_gaps` draws a visual indicator at every point where the axis collapses a gap — end of session, overnight, weekend, or holiday. Three styles are available:
+
+```python
+busdayaxis.mark_gaps(ax)                        # "vline": thin dashed vertical line (default)
+busdayaxis.mark_gaps(ax, style="broken")        # diagonal slash marks at top and bottom
+busdayaxis.mark_gaps(ax, style="both")          # vline + slash marks combined
+busdayaxis.mark_gaps(ax, color="steelblue", alpha=0.4)  # keyword args forwarded to artists
+```
+
+The marks follow the view: after a zoom or pan they are drawn again for the new view. A second call replaces the marks of the first, so each line above gives one set of marks.
+
+### Holidays from an exchange calendar
+
+`holidays_from_exchange` extracts the `holidays=` list from any `exchange_calendars` or `pandas_market_calendars` calendar object — no manual date maintenance needed:
+
+```python
+import pandas_market_calendars as mcal   # or: import exchange_calendars as xcals
+import busdayaxis
+
+cal = mcal.get_calendar("NYSE")          # or: xcals.get_calendar("XNYS")
+holidays = busdayaxis.holidays_from_exchange(cal, "2025-01-01", "2025-12-31")
+ax.set_xscale("busday", weekmask=cal.weekmask, holidays=holidays)
+```
+
+The holidays are the closed days within the exchange's own trading week (`cal.weekmask`). Pass that week to the scale too: some exchanges trade Sunday to Thursday (`XSAU`, `TASE`), and the default week is Monday to Friday.
+
 ## Scale
 ```{eval-rst}
 .. autofunction:: busdayaxis.register_scale

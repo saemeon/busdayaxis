@@ -15,9 +15,15 @@ Business-time axes for time-series plots. `busdayaxis` leaves out weekends, holi
 
 busdayaxis provides the business-time map `BusdayMap` (numpy only) and a module for each plotting library: plotly, plotnine, Altair, Bokeh, bqplot, dygraphs, ECharts, Highcharts and pyqtgraph. Matplotlib has the most support: the scale `"busday"`, with its own locators and formatters. busdayaxis was first built for Matplotlib.
 
+**Full documentation at [saemeon.github.io/busdayaxis](https://saemeon.github.io/busdayaxis/)**
+
+## Why
+
+A picture says more than a thousand words, so here is one: the same series on a calendar axis and on a business-time axis.
+
 ![Remove weekend gaps](https://raw.githubusercontent.com/saemeon/busdayaxis/main/docs/assets/remove_weekend.png)
 
-**Full documentation at [saemeon.github.io/busdayaxis](https://saemeon.github.io/busdayaxis/)**
+Time series that only evolve on business days — prices, signals, operational metrics — look distorted on a standard calendar axis. Weekends and holidays introduce flat gaps that compress active periods and visually skew slopes. `busdayaxis` removes these gaps entirely. The axis should not depend on the plotting library, so the logic sits in one place and each library gets a thin adapter.
 
 ## Installation
 
@@ -34,7 +40,7 @@ The core (`BusdayMap`) and the adapters for other plotting libraries need only n
 ```python
 import matplotlib.pyplot as plt
 import pandas as pd
-import busdayaxis  # scale is registered automatically on import
+import busdayaxis
 
 dates = pd.date_range("2026-01-01", periods=10, freq="B")
 values = range(len(dates))
@@ -64,110 +70,27 @@ fig.update_xaxes(
 
 plotly is not a dependency of `busdayaxis`; install it yourself.
 
-## Why
+## Supported libraries
 
-Time series that only evolve on business days — prices, signals, operational metrics — look distorted on a standard calendar axis. Weekends and holidays introduce flat gaps that compress active periods and visually skew slopes. `busdayaxis` removes these gaps entirely. The axis should not depend on the plotting library, so the logic sits in one place and each library gets a thin adapter.
+| Library | Entry point | Page |
+|---------|-------------|------|
+| Matplotlib, and seaborn, pandas, mplfinance, Prophet on top of it | `ax.set_xscale("busday")` | [Matplotlib](https://saemeon.github.io/busdayaxis/api/matplotlib/) |
+| plotly | `busdayaxis.plotly.rangebreaks`, `tickvals` | [plotly](https://saemeon.github.io/busdayaxis/api/plotly/) |
+| Altair | `busdayaxis.altair.x` | [Altair](https://saemeon.github.io/busdayaxis/api/altair/) |
+| Bokeh, hvPlot | `busdayaxis.bokeh.zoom_ticker`, `xticks` | [Bokeh and hvPlot](https://saemeon.github.io/busdayaxis/api/bokeh/) |
+| bqplot | `busdayaxis.bqplot.axis` | [bqplot](https://saemeon.github.io/busdayaxis/api/bqplot/) |
+| dygraphs | `busdayaxis.dygraphs.axis` | [dygraphs](https://saemeon.github.io/busdayaxis/api/dygraphs/) |
+| ECharts | `busdayaxis.echarts.axis` | [ECharts](https://saemeon.github.io/busdayaxis/api/echarts/) |
+| Highcharts | `busdayaxis.highcharts.breaks` | [Highcharts](https://saemeon.github.io/busdayaxis/api/highcharts/) |
+| plotnine | `busdayaxis.plotnine.scale_x_busday` | [plotnine](https://saemeon.github.io/busdayaxis/api/plotnine/) |
+| pyqtgraph | `busdayaxis.pyqtgraph.BusdayAxisItem` | [pyqtgraph](https://saemeon.github.io/busdayaxis/api/pyqtgraph/) |
+| Any other library | `busdayaxis.BusdayMap` | [BusdayMap](https://saemeon.github.io/busdayaxis/api/busdaymap/) |
 
-## What it provides
-
-### Matplotlib
-
-- Compress weekends, holidays, and overnight gaps by adding an `axis scale` with a single call:
-
-    ```python
-    ax.set_xscale("busday", weekmask=..., holidays=..., busdaycal=..., bushours=...)
-    ```
-
-    - `weekmask`, `holidays`, `busdaycal`: standard [`numpy.is_busday`](https://numpy.org/doc/stable/reference/generated/numpy.is_busday.html) parameters to configure which days are considered business days
-
-    - `bushours`: define uniform or weekday-specific business hours
-
-    - `data`: leave out the time without data as well (for example a trading halt). Pass the dates, or `data="auto"` to read them from the plotted artists. `spacing="equal"` gives every data point the same width.
-
-    - Implemented as a proper [`matplotlib.scale`](https://matplotlib.org/stable/users/explain/axes/axes_scales.html) — autoscaling, shared axes, and all standard artists work without any changes to your plotting code
-
-- Business-day-aware `DateLocator` wrappers for all standard [`matplotlib.dates` locators](https://matplotlib.org/stable/gallery/ticks/date_formatters_locators.html) — automatically filter out ticks on off-days and off-hours
-
-- `BusdayLocator` base class to wrap any custom or third-party date locator with the same business-day filtering logic
-
-- `MidBusdayLocator` to place a tick at the midpoint of each business session, useful for centering day labels
-
-- `mark_gaps` to draw visual indicators (vlines or broken-axis slash marks) at every session boundary on a busday axis
-
-- `holidays_from_exchange` to build the `holidays=` list automatically from any `exchange_calendars` or `pandas_market_calendars` calendar object
-
-- `BusdayAutoLocator` and `BusdayConciseFormatter` (the scale's default): ticks and concise labels that count business time, the same as `busdayaxis` gives other libraries
-
-### seaborn, pandas, mplfinance, Prophet
-
-These draw on Matplotlib axes: set the busday scale after they have drawn. For seaborn's objects interface (`so.Plot`), use the scale `busdayaxis.seaborn.Busday`. See [seaborn, pandas, mplfinance, Prophet](https://saemeon.github.io/busdayaxis/api/matplotlib/#seaborn-pandas-mplfinance-prophet) for the flags each needs.
-
-### plotly
-
-See [plotly](https://saemeon.github.io/busdayaxis/api/plotly/) for the routes and an example.
-
-- `busdayaxis.plotly.rangebreaks`: plotly `rangebreaks` that cut the off-time out of plotly's own date axis
-- `busdayaxis.plotly.tickvals`: tick values and labels from `busdayaxis`, for a date axis or for a numeric axis of business time (equal spacing, `scattergl`)
-
-### Altair
-
-See [Altair](https://saemeon.github.io/busdayaxis/api/altair/) for the route and an example.
-
-- `busdayaxis.altair.x`: an `alt.X` for a quantitative axis of business-time positions, with the ticks and labels from `busdayaxis`; `axis` and `scale` give the same as plain dicts
-
-### Bokeh and hvPlot
-
-See [Bokeh and hvPlot](https://saemeon.github.io/busdayaxis/api/bokeh/) for the routes and an example.
-
-- `busdayaxis.bokeh.fixed_ticker`: fixed ticks and labels from `busdayaxis` for a Bokeh axis of business time, as plain values
-- `busdayaxis.bokeh.zoom_ticker`: ticks and labels that follow pan and zoom (a `CustomJSTicker` fed by precomputed tick levels)
-- `busdayaxis.bokeh.xticks`: the same ticks as `(position, label)` pairs, for the `xticks` option of HoloViews and hvPlot
-
-### bqplot
-
-See [bqplot](https://saemeon.github.io/busdayaxis/api/bqplot/) for the route and examples.
-
-- `busdayaxis.bqplot.axis`: `tick_values`, `tick_labels` and `label` for a `bqplot.Axis` on a `LinearScale` of x values from `BusdayMap.to_busday`
-- `busdayaxis.bqplot.link_zoom`: sets these ticks and recomputes them when the scale's range changes (pan and zoom); a Python callback, so in a live kernel only
-
-### dygraphs
-
-See [dygraphs](https://saemeon.github.io/busdayaxis/api/dygraphs/) for the route and examples.
-
-- `busdayaxis.dygraphs.axis`: keyword arguments for `Dygraph.axis("x", ...)`, for x values from `BusdayMap.to_busday`: a JavaScript ticker with the busdayaxis ticks, which follow zoom, and the real dates in the legend
-
-### ECharts
-
-See [ECharts](https://saemeon.github.io/busdayaxis/api/echarts/) for the route and examples.
-
-- `busdayaxis.echarts.breaks`: ECharts 6 axis breaks (`gap: 0`) that cut the off-time out of a time axis, one per night, weekend, holiday, lunch break or data gap
-- `busdayaxis.echarts.axis`: the whole `xAxis` option: the breaks, hidden break marks and the busdayaxis ticks and labels
-
-### Highcharts
-
-See [Highcharts](https://saemeon.github.io/busdayaxis/api/highcharts/) for the route.
-
-- `busdayaxis.highcharts.breaks`: Highcharts `xAxis.breaks` that cut the off-time out of a datetime axis: the weekly schedule as repeating breaks, holidays and data gaps as one break each
-- `busdayaxis.highcharts.tick_positions`: tick positions and labels from `busdayaxis`, at the session open where Highcharts would drop a tick inside a break
-
-### plotnine
-
-See [plotnine](https://saemeon.github.io/busdayaxis/api/plotnine/) for the scale and examples.
-
-- `busdayaxis.plotnine.scale_x_busday`: a continuous x scale in business time, with the ticks and labels of `BusdayMap.ticks`; zoom and facets with free scales get their own ticks
-- `busdayaxis.plotnine.busday_trans`: the mizani transform under it, for `scale_x_continuous(trans=...)`
-
-### pyqtgraph
-
-See [pyqtgraph](https://saemeon.github.io/busdayaxis/api/pyqtgraph/) for the route and examples.
-
-- `busdayaxis.pyqtgraph.BusdayAxisItem`: a pyqtgraph axis for x values from `BusdayMap.to_busday`, with the busdayaxis ticks for the visible range, so they follow pan and zoom; `datetime_at` turns a mouse position back into a datetime
-
-### Any plotting library
-
-- `BusdayMap`: the business-time mapping, numpy only. `to_busday(dates)` gives axis positions, `from_busday(positions)` gives the dates back, and `ticks(start, end)` gives tick positions and labels. An adapter for another library needs only these.
+Dash, Streamlit, Panel and NiceGUI show the charts of these libraries, so busdayaxis works in them too: see [Dashboards](https://saemeon.github.io/busdayaxis/dashboards/).
 
 ## Under the Hood
+
+busdayaxis is one transformation: from calendar time to business time. Everything else (the scale, the ticks, the adapters) is built on it.
 
 - ``matplotlib`` internally handles dates as floating-point numbers representing **days since 1970-01-01**, or stated alternatively, as
 
