@@ -1,13 +1,14 @@
 """Make the gallery thumbnails of the interactive examples.
 
-mkdocs-gallery makes thumbnails from Matplotlib figures only. For the plotly,
+Sphinx-Gallery makes thumbnails from Matplotlib figures only. For the plotly,
 Bokeh, Altair, bqplot, dygraphs and ECharts examples this script takes a
 screenshot of each chart with headless Chrome and writes it to
 ``docs/assets/thumbs/<example>.png``; each example names its
-PNG in a ``# mkdocs_gallery_thumbnail_path`` comment. The pyqtgraph
+PNG in a ``# sphinx_gallery_thumbnail_path`` comment. The pyqtgraph
 examples are PNGs already (``tools/gallery_html.py``): the script copies them.
 
-Build the docs first (``mkdocs build``), as the charts come from
+Build the docs first
+(``sphinx-build -b dirhtml docs docs/_build/dirhtml``), as the charts come from
 ``docs/generated/gallery``. Run again after an example changes. Needs Google
 Chrome and a network connection (the charts load their JavaScript from CDNs).
 
@@ -61,9 +62,9 @@ def main() -> None:
     chrome = sys.argv[1] if len(sys.argv) > 1 else CHROME
     for library in LIBRARIES:
         for script in sorted((ROOT / "examples" / library).glob("plot_*.py")):
-            if "mkdocs_gallery_thumbnail_path" not in script.read_text():
+            if "sphinx_gallery_thumbnail_path" not in script.read_text():
                 continue  # a Matplotlib example: the gallery makes its thumbnail
-            image = GALLERY / library / "images" / f"mkd_glr_{script.stem}_001"
+            image = GALLERY / library / "images" / f"sphx_glr_{script.stem}_001"
             html, picture = image.with_suffix(".html"), image.with_suffix(".png")
             png = OUT / f"{script.stem}.png"
             if picture.exists():

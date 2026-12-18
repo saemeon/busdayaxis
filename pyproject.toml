@@ -67,11 +67,12 @@ test = [
 ]
 doc = [
     "matplotlib",
-    "mkdocs<2",  # mkdocs 2.0 drops plugins
-    "mkdocs-material",
-    "mkdocs-gallery",
-    "mkdocstrings[python]",
-    "mike",
+    "sphinx",
+    "pydata-sphinx-theme",
+    "myst-parser",
+    "numpydoc",
+    "sphinx-gallery",
+    "sphinx-copybutton",
     "pandas-market-calendars>=5.2.4",
     "plotly>=7.2.0",
     "seaborn>=0.13.2",

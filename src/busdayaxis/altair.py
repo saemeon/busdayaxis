@@ -184,19 +184,20 @@ def x(
 
     Examples
     --------
-    ```python
-    import altair as alt
-    import busdayaxis
-    from busdayaxis import altair as baltair
 
-    bmap = busdayaxis.BusdayMap(bushours=(9, 17))
-    df["pos"] = bmap.to_busday(df["date"])
-    alt.Chart(df).mark_line().encode(
-        x=baltair.x(bmap, df["date"], field="pos"),
-        y="price:Q",
-        tooltip=["date:T", "price:Q"],
-    ).interactive()
-    ```
+    .. code-block:: python
+
+        import altair as alt
+        import busdayaxis
+        from busdayaxis import altair as baltair
+
+        bmap = busdayaxis.BusdayMap(bushours=(9, 17))
+        df["pos"] = bmap.to_busday(df["date"])
+        alt.Chart(df).mark_line().encode(
+            x=baltair.x(bmap, df["date"], field="pos"),
+            y="price:Q",
+            tooltip=["date:T", "price:Q"],
+        ).interactive()
     """
     import altair as alt
 

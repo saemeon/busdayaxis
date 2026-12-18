@@ -25,7 +25,7 @@ chart.set_global_opts(
 
 ## Examples
 
-The [ECharts examples](../generated/gallery/index.md#echarts) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
+The [ECharts examples](../generated/gallery/echarts/index.rst) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
 ## Alternatives
 
@@ -42,9 +42,7 @@ ECharts 6 draws axis breaks itself, but each break is listed one by one (no repe
 
 ## API
 
-::: busdayaxis.echarts
-    options:
-      show_source: false
-      members:
-        - breaks
-        - axis
+```{eval-rst}
+.. automodule:: busdayaxis.echarts
+   :members: breaks, axis
+```

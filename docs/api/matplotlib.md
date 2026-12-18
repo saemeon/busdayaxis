@@ -3,45 +3,79 @@
 The busday scale and its locators, for Matplotlib and for the libraries that draw on Matplotlib axes. For other plotting libraries, see [BusdayMap](busdaymap.md) and the library pages.
 
 ## Scale
-::: busdayaxis
-    options:
-      show_source: false
-      members:
-        - register_scale
-        - BusdayScale
+```{eval-rst}
+.. autofunction:: busdayaxis.register_scale
+```
+
+```{eval-rst}
+.. autoclass:: busdayaxis.BusdayScale
+   :members:
+```
 
 ## Locators
 
-::: busdayaxis
-    options:
-      show_source: false
-      members:
-        - AutoDateLocator
-        - BusdayLocator
-        - DayLocator
-        - HourLocator
-        - MicrosecondLocator
-        - MidBusdayLocator
-        - MinuteLocator
-        - SecondLocator
-        - WeekdayLocator
+```{eval-rst}
+.. autoclass:: busdayaxis.AutoDateLocator
+   :members:
+```
+
+```{eval-rst}
+.. autoclass:: busdayaxis.BusdayLocator
+   :members:
+```
+
+```{eval-rst}
+.. autoclass:: busdayaxis.DayLocator
+   :members:
+```
+
+```{eval-rst}
+.. autoclass:: busdayaxis.HourLocator
+   :members:
+```
+
+```{eval-rst}
+.. autoclass:: busdayaxis.MicrosecondLocator
+   :members:
+```
+
+```{eval-rst}
+.. autoclass:: busdayaxis.MidBusdayLocator
+   :members:
+```
+
+```{eval-rst}
+.. autoclass:: busdayaxis.MinuteLocator
+   :members:
+```
+
+```{eval-rst}
+.. autoclass:: busdayaxis.SecondLocator
+   :members:
+```
+
+```{eval-rst}
+.. autoclass:: busdayaxis.WeekdayLocator
+   :members:
+```
 
 ## Default ticks
 
-::: busdayaxis
-    options:
-      show_source: false
-      members:
-        - BusdayAutoLocator
-        - BusdayConciseFormatter
+```{eval-rst}
+.. autoclass:: busdayaxis.BusdayAutoLocator
+   :members:
+```
+
+```{eval-rst}
+.. autoclass:: busdayaxis.BusdayConciseFormatter
+   :members:
+```
 
 ## Utilities
 
-::: busdayaxis
-    options:
-      show_source: false
-      members:
-        - mark_gaps
+```{eval-rst}
+.. autofunction:: busdayaxis.mark_gaps
+```
 
 ## seaborn, pandas, mplfinance, Prophet
 
@@ -58,7 +92,7 @@ ax.set_xscale("busday")
 
 If you set the scale first, seaborn computes in axis coordinates and maps the values back. A point at a closed boundary then returns as the next opening time (Fri 17:00 as Mon 09:00). The point is drawn at the same position.
 
-Example: [seaborn](../generated/gallery/1_other_libraries/plot_seaborn.md).
+Example: [seaborn](../generated/gallery/1_other_libraries/plot_seaborn.rst).
 
 ### seaborn.objects
 
@@ -72,12 +106,12 @@ so.Plot(df, x="time", y="price").add(so.Line()).scale(x=Busday(bushours=(9, 17))
 
 Ticks and labels are those of the busday scale: `.tick()` and `.label()` have no effect. `Busday` overrides private methods of seaborn's scales; it is tested with seaborn 0.13.2. Without the adapter, set the scale on each axes after `.plot()`: `so.Plot` sets its own x scale and drops a busday scale set before.
 
-::: busdayaxis.seaborn
-    options:
-      show_source: false
-      heading_level: 4
+```{eval-rst}
+.. automodule:: busdayaxis.seaborn
+   :members:
+```
 
-Example: [seaborn.objects](../generated/gallery/1_other_libraries/plot_seaborn_objects.md).
+Example: [seaborn.objects](../generated/gallery/1_other_libraries/plot_seaborn_objects.rst).
 
 ### pandas `.plot`
 
@@ -88,11 +122,11 @@ series.plot(ax=ax, x_compat=True)
 ax.set_xscale("busday", bushours=(9, 17))
 ```
 
-Example: [pandas](../generated/gallery/1_other_libraries/plot_pandas.md).
+Example: [pandas](../generated/gallery/1_other_libraries/plot_pandas.rst).
 
 ### mplfinance
 
-Needs a flag: `show_nontrading=True`. Without it, mplfinance plots row numbers, not dates. Pass your own axes (`ax=`, external axes) and set the scale after `mpf.plot`. If you set it before, Matplotlib gets the axis limits wrong, as for `Axes.vlines` (see [known limitations](../generated/gallery/plot_9d_known_limitations.md)). Problem shown: gaps in the data itself (a trading halt, a day without data), left out with data mode.
+Needs a flag: `show_nontrading=True`. Without it, mplfinance plots row numbers, not dates. Pass your own axes (`ax=`, external axes) and set the scale after `mpf.plot`. If you set it before, Matplotlib gets the axis limits wrong, as for `Axes.vlines` (see [known limitations](../generated/gallery/plot_9d_known_limitations.rst)). Problem shown: gaps in the data itself (a trading halt, a day without data), left out with data mode.
 
 ```python
 mpf.plot(
@@ -107,7 +141,7 @@ ax.set_xscale("busday", data="auto")
 
 mplfinance sizes candles from calendar time; give them a narrow width. Data mode reads the corners of each candle, so wide candles hide the gaps.
 
-Example: [mplfinance](../generated/gallery/1_other_libraries/plot_mplfinance.md).
+Example: [mplfinance](../generated/gallery/1_other_libraries/plot_mplfinance.rst).
 
 ### Prophet
 
@@ -121,7 +155,7 @@ fig = plot_plotly(model, forecast)
 fig.update_xaxes(rangebreaks=bplotly.rangebreaks(busdayaxis.BusdayMap()))
 ```
 
-Example: [Prophet](../generated/gallery/1_other_libraries/plot_prophet.md).
+Example: [Prophet](../generated/gallery/1_other_libraries/plot_prophet.rst).
 
 ### Ticks
 
@@ -138,4 +172,4 @@ ax.xaxis.set_major_formatter(busdayaxis.BusdayConciseFormatter())
 - mplfinance with `show_nontrading=False` (its default) does the same for candlestick charts.
 - pandas leaves weekends out for a series with `freq="B"`, but not holidays or business hours.
 - brokenaxes and break_axes cut out a few ranges that you list by hand.
-- exchange_calendars and pandas_market_calendars give trading days and hours, but no axis; they can give busdayaxis its holidays ([Holidays from Exchange Calendar](../generated/gallery/plot_1b_holidays_from_exchange.md)).
+- exchange_calendars and pandas_market_calendars give trading days and hours, but no axis; they can give busdayaxis its holidays ([Holidays from Exchange Calendar](../generated/gallery/plot_1b_holidays_from_exchange.rst)).

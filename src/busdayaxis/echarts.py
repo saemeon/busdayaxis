@@ -93,13 +93,14 @@ def breaks(
 
     Examples
     --------
-    ```python
-    import busdayaxis
-    from busdayaxis import echarts as becharts
 
-    bmap = busdayaxis.BusdayMap(bushours=(9, 17), holidays=["2025-01-01"])
-    option["xAxis"] = {"type": "time", "breaks": becharts.breaks(bmap, lo, hi)}
-    ```
+    .. code-block:: python
+
+        import busdayaxis
+        from busdayaxis import echarts as becharts
+
+        bmap = busdayaxis.BusdayMap(bushours=(9, 17), holidays=["2025-01-01"])
+        option["xAxis"] = {"type": "time", "breaks": becharts.breaks(bmap, lo, hi)}
     """
     if busday_map._spacing == "equal":
         raise ValueError(
@@ -175,20 +176,21 @@ def axis(
 
     Examples
     --------
-    ```python
-    from pyecharts import options as opts
-    from pyecharts.charts import Line
-    from pyecharts.commons.utils import JsCode
 
-    import busdayaxis
-    from busdayaxis import echarts as becharts
+    .. code-block:: python
 
-    bmap = busdayaxis.BusdayMap(bushours=(9, 17))
-    chart = Line().add_xaxis(dates).add_yaxis("price", prices)
-    chart.set_global_opts(
-        xaxis_opts=becharts.axis(bmap, dates, js_code=JsCode)
-    )
-    ```
+        from pyecharts import options as opts
+        from pyecharts.charts import Line
+        from pyecharts.commons.utils import JsCode
+
+        import busdayaxis
+        from busdayaxis import echarts as becharts
+
+        bmap = busdayaxis.BusdayMap(bushours=(9, 17))
+        chart = Line().add_xaxis(dates).add_yaxis("price", prices)
+        chart.set_global_opts(
+            xaxis_opts=becharts.axis(bmap, dates, js_code=JsCode)
+        )
     """
     lo, hi = _range(busday_map, start, end, "ms" if epoch_ms else None)
     ticks = busday_map.ticks(

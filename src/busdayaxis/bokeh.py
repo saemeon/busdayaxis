@@ -140,14 +140,15 @@ def fixed_ticker(
 
     Examples
     --------
-    ```python
-    import busdayaxis
-    from busdayaxis import bokeh as bbokeh
 
-    bmap = busdayaxis.BusdayMap(bushours=(9, 17))
-    p.line(bmap.to_busday(dates), prices)
-    p.xaxis.update(**bbokeh.fixed_ticker(bmap, dates))
-    ```
+    .. code-block:: python
+
+        import busdayaxis
+        from busdayaxis import bokeh as bbokeh
+
+        bmap = busdayaxis.BusdayMap(bushours=(9, 17))
+        p.line(bmap.to_busday(dates), prices)
+        p.xaxis.update(**bbokeh.fixed_ticker(bmap, dates))
     """
     lo, hi = _range(busday_map, start, end)
     ticks = busday_map.ticks(
@@ -281,10 +282,10 @@ def zoom_ticker(
     a tick opens the view, its label can differ from `BusdayMap.ticks` for
     the view alone. For HoloViews and hvPlot, use the result in a hook:
 
-    ```python
-    def busday_axis(plot, element):
-        plot.state.xaxis.update(**zoom_ticker(bmap, dates))
-    ```
+    .. code-block:: python
+
+        def busday_axis(plot, element):
+            plot.state.xaxis.update(**zoom_ticker(bmap, dates))
     """
     from bokeh.models import CustomJSTicker, CustomJSTickFormatter
 

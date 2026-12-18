@@ -746,11 +746,12 @@ class BusdayMap:
 
     Examples
     --------
-    ```python
-    bmap = busdayaxis.BusdayMap(bushours=(9, 17), data=dates, spacing="equal")
-    x = bmap.to_busday(dates)       # positions for any plotting library
-    bmap.from_busday(x)             # and back to datetimes
-    ```
+
+    .. code-block:: python
+
+        bmap = busdayaxis.BusdayMap(bushours=(9, 17), data=dates, spacing="equal")
+        x = bmap.to_busday(dates)       # positions for any plotting library
+        bmap.from_busday(x)             # and back to datetimes
     """
 
     def __init__(

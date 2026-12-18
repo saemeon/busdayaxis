@@ -182,16 +182,20 @@ def breaks(
 
     Examples
     --------
-    ```python
-    import busdayaxis
-    from busdayaxis import highcharts as bhighcharts
 
-    bmap = busdayaxis.BusdayMap(bushours=(9, 17), holidays=["2025-01-01"])
-    options = {
-        "xAxis": {"type": "datetime", "breaks": bhighcharts.breaks(bmap, start, end)},
-        "series": [{"data": list(zip(bhighcharts.to_ms(dates), values))}],
-    }
-    ```
+    .. code-block:: python
+
+        import busdayaxis
+        from busdayaxis import highcharts as bhighcharts
+
+        bmap = busdayaxis.BusdayMap(bushours=(9, 17), holidays=["2025-01-01"])
+        options = {
+            "xAxis": {
+                "type": "datetime",
+                "breaks": bhighcharts.breaks(bmap, start, end),
+            },
+            "series": [{"data": list(zip(bhighcharts.to_ms(dates), values))}],
+        }
     """
     if busday_map._spacing == "equal":
         raise ValueError(

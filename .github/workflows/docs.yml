@@ -20,23 +20,35 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@v6
         with:
-          python-version: "3.13"
+          python-version: "3.14"
 
       - name: Install dependencies
         run: uv sync --group doc
 
-      - name: Configure git
+      - name: Set the version
         run: |
+          if [ "${{ github.event_name }}" = "release" ]; then
+            echo "DOCS_VERSION=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_ENV"
+            echo "DOCS_LATEST=--latest" >> "$GITHUB_ENV"
+          else
+            echo "DOCS_VERSION=dev" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build docs
+        run: uv run sphinx-build -W -b dirhtml docs docs/_build/dirhtml
+
+      - name: Check out the documentation branch
+        uses: actions/checkout@v4
+        with:
+          ref: documentation
+          path: documentation
+
+      - name: Deploy docs
+        run: |
+          uv run python tools/deploy_docs.py "$DOCS_VERSION" docs/_build/dirhtml documentation $DOCS_LATEST
+          cd documentation
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-
-      - name: Deploy docs (latest)
-        if: github.event_name == 'push'
-        run: uv run mike deploy --push --update-aliases dev latest
-
-      - name: Deploy docs (release)
-        if: github.event_name == 'release'
-        run: |
-          VERSION="${GITHUB_REF#refs/tags/v}"
-          uv run mike deploy --push --update-aliases "$VERSION" latest
-          uv run mike set-default latest --push
+          git add --all
+          git commit -m "Deploy docs $DOCS_VERSION" || echo "No changes"
+          git push

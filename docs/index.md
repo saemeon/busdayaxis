@@ -163,11 +163,13 @@ Dash, Streamlit, Panel and NiceGUI show the charts of these libraries, so busday
 ## Under the Hood
 
 - ``matplotlib`` internally handles dates as floating-point numbers representing **days since 1970-01-01**, or stated alternatively, as
+
     $$
     \text{matplotlib-representation} = \frac{\text{hours since 1970-01-01}}{24\ \text{hours}}
     $$
 
 - `busdayaxis` transforms these coordinates to floating-point numbers representing
+
     $$
     \text{busdayaxis-representation} = \frac{\text{business-hours since 1970-01-01}}{24 \text{ hours}}
     $$
@@ -218,7 +220,7 @@ There are two equivalent ways to apply the scale:
 
 ### String-based
 
-Pass the registered name `"busday"` to `set_xscale` along with keyword arguments taken by [`BusdayScale`](api/matplotlib.md#busdayaxis.BusdayScale). The `axis` parameter is excluded as it is automatically provided by the `ax.set_xscale()` call.
+Pass the registered name `"busday"` to `set_xscale` along with keyword arguments taken by {py:class}`BusdayScale <busdayaxis.BusdayScale>`. The `axis` parameter is excluded as it is automatically provided by the `ax.set_xscale()` call.
 
 ```python
 import datetime
@@ -354,3 +356,12 @@ The holidays are the closed days within the exchange's own trading week (`cal.we
 ## License
 
 MIT
+
+```{toctree}
+:hidden:
+
+API <api/index>
+Dashboards <dashboards>
+Recipes <recipes>
+Examples <generated/gallery/index>
+```

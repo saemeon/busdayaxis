@@ -11,3 +11,19 @@
 - `minticks`, `maxticks`: the fewest and most ticks for the automatic frequency, as for `BusdayMap.ticks`.
 - `title`: the axis title, in the modules that set one. The offset text (the year or date that the labels leave out) follows it after a comma, for example `Time, 2025-Jan`. Without `title`, the axis title is the offset text alone.
 - `limit`: in the modules whose ticks follow zoom in the browser (Bokeh `zoom_ticker`, dygraphs), the most ticks of one frequency that go into the page.
+
+```{toctree}
+:hidden:
+
+matplotlib
+plotly
+busdaymap
+altair
+bokeh
+bqplot
+dygraphs
+echarts
+highcharts
+plotnine
+pyqtgraph
+```

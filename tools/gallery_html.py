@@ -1,37 +1,33 @@
-"""Embed interactive charts in the mkdocs-gallery pages.
+"""Embed interactive charts in the Sphinx-Gallery pages.
 
-Used twice by ``mkdocs.yml``: as a mkdocs hook, which puts this folder on the
-import path, and as the gallery's image scraper ``gallery_html``.
+A Sphinx extension (``docs/conf.py`` lists it in ``extensions``) and the
+gallery's image scraper ``gallery_html.scraper``.
 
 The scraper takes the chart that ends a code block, as a notebook shows it:
 a plotly figure, a Bokeh layout, an Altair chart, a dygraphs chart, a
 Jupyter widget (bqplot), a pyecharts chart, an ``HTMLPage`` (the dygraphs
 pages), or an ``IPython.display.HTML`` page (a plotly page with a script).
 It writes the chart to a standalone HTML file next to the gallery images and
-embeds the file in an iframe. A pyqtgraph widget (a Qt
-window, not HTML) becomes a PNG image instead; the build draws Qt offscreen.
+embeds the file in an iframe. A pyqtgraph widget (a Qt window, not HTML)
+becomes a PNG image instead; ``docs/conf.py`` draws Qt offscreen.
+
+Sphinx copies only the images that a page shows, so the extension copies the
+HTML files to the build when the build ends.
 """
 
 from __future__ import annotations
 
-import os
 import re
-import sys
+import shutil
 from pathlib import Path
 from typing import Any
-
-from mkdocs.plugins import event_priority
-
-#: Types whose repr the gallery must not print under the chart.
-REPR_TYPES = (
-    "plotly|bokeh|altair|dygraphs|bqplot|ipywidgets|pyecharts|HTMLPage"
-    "|GraphicsLayoutWidget|IPython"
-)
 
 # pyecharts' default host for the ECharts script had an expired certificate
 # (2026-12-17); jsDelivr serves the same ECharts 6 build.
 ECHARTS_HOST = "https://cdn.jsdelivr.net/npm/echarts@6/dist/"
 
+# The dirhtml builder puts each example page in its own folder, one level
+# below the gallery's images folder.
 # An iframe of the chart's own height, when the chart knows it.
 IFRAME_FIXED = (
     '<iframe src="../{src}" width="100%" height="{height}" style="border: none">'
@@ -46,18 +42,7 @@ IFRAME = (
     '.observe(f.contentDocument.body)"></iframe>'
 )
 
-# A PNG of a Qt window, drawn at twice its size for sharp text.
-IMG = '<img src="../{src}" width="{width}" alt="pyqtgraph window">'
-
-
-@event_priority(100)
-def on_config(config: Any) -> None:
-    """Make this module importable before the gallery plugin loads its scrapers."""
-    folder = str(Path(__file__).parent)
-    if folder not in sys.path:
-        sys.path.insert(0, folder)
-    # The pyqtgraph examples draw Qt windows: no screen needed, none opens.
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+RAW = "\n.. raw:: html\n\n    {}\n\n"
 
 
 def to_html(chart: object) -> tuple[str, int | None] | None:
@@ -113,52 +98,68 @@ def is_pyqtgraph(chart: object) -> bool:
     return package == "pyqtgraph" and hasattr(chart, "scene")
 
 
-def to_png(chart: Any, path: Path) -> int:
-    """Write the pyqtgraph widget *chart* to *path*; return its width in pixels."""
+def to_png(chart: Any, path: Path) -> None:
+    """Write the pyqtgraph widget *chart* to *path*, at twice its size."""
     from pyqtgraph import exporters
     from pyqtgraph.Qt import QtWidgets
 
     # Let the layout settle (axis labels set while drawing move the plots).
     for _ in range(3):
         QtWidgets.QApplication.processEvents()
-    width = int(chart.width())
     exporter = exporters.ImageExporter(chart.scene())
-    exporter.parameters()["width"] = 2 * width
+    exporter.parameters()["width"] = 2 * int(chart.width())
     exporter.export(str(path))
-    return width
 
 
-def gallery_html(block: tuple, script: Any, **kwargs: Any) -> str:
-    """Write the chart that ends *block* to an HTML file and return its iframe."""
-    chart = script.run_vars.example_globals.get("___")
-    # Keep the charts themselves, not their ids, which Python reuses.
-    shown = script.gallery_conf.setdefault("_gallery_html_shown", {})
-    charts = shown.setdefault(str(script.src_py_file), [])
-    if any(chart is c for c in charts):
+# The charts shown so far, per example: a chart that ends two code blocks
+# shows once. Keep the charts themselves, not their ids, which Python reuses.
+_shown: dict[str, list[object]] = {}
+
+
+def scraper(block: Any, block_vars: dict[str, Any], gallery_conf: Any) -> str:
+    """Return the reST that shows the chart that ends *block*."""
+    from sphinx_gallery.scrapers import figure_rst
+
+    chart = block_vars["example_globals"].get("___")
+    charts = _shown.setdefault(block_vars["src_file"], [])
+    if chart is None or any(chart is c for c in charts):
         return ""
-    images = script.gallery.generated_dir / "images"
-    stem = Path(script.src_py_file).stem
     if is_pyqtgraph(chart):
         charts.append(chart)
-        images.mkdir(parents=True, exist_ok=True)
-        path = images / f"mkd_glr_{stem}_{len(charts):03d}.png"
-        width = to_png(chart, path)
-        src = path.relative_to(script.gallery.generated_dir).as_posix()
-        return IMG.format(src=src, width=width)
+        path = Path(next(block_vars["image_path_iterator"]))
+        to_png(chart, path)
+        return figure_rst([str(path)], gallery_conf["src_dir"])
     page = to_html(chart)
     if page is None:
         return ""
     html, height = page
     charts.append(chart)
-    images.mkdir(parents=True, exist_ok=True)
-    path = images / f"mkd_glr_{stem}_{len(charts):03d}.html"
+    images = Path(block_vars["image_path_iterator"].image_path).parent
+    stem = Path(block_vars["src_file"]).stem
+    path = images / f"sphx_glr_{stem}_{len(charts):03d}.html"
     path.write_text(html, encoding="utf-8")
-    src = path.relative_to(script.gallery.generated_dir).as_posix()
+    src = f"images/{path.name}"
     if height is None:
-        return IFRAME.format(src=src)
-    return IFRAME_FIXED.format(src=src, height=height)
+        return RAW.format(IFRAME.format(src=src))
+    return RAW.format(IFRAME_FIXED.format(src=src, height=height))
 
 
-def _get_sg_image_scraper() -> Any:
-    """Return the scraper; mkdocs-gallery calls this to load it by name."""
-    return gallery_html
+def copy_pages(app: Any, exception: Exception | None) -> None:
+    """Copy the chart pages of the gallery to the build."""
+    if exception is not None:
+        return
+    source = Path(app.srcdir)
+    galleries = app.config.sphinx_gallery_conf["gallery_dirs"]
+    if isinstance(galleries, str):
+        galleries = [galleries]
+    for gallery in galleries:
+        for page in (source / gallery).rglob("images/sphx_glr_*.html"):
+            target = Path(app.outdir) / page.relative_to(source)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(page, target)
+
+
+def setup(app: Any) -> dict[str, Any]:
+    """Register the copy of the chart pages with Sphinx."""
+    app.connect("build-finished", copy_pages)
+    return {"parallel_read_safe": True}

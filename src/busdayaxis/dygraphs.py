@@ -120,16 +120,17 @@ def axis(
 
     Examples
     --------
-    ```python
-    from dygraphs import Dygraph
 
-    import busdayaxis
-    from busdayaxis import dygraphs as bdygraphs
+    .. code-block:: python
 
-    bmap = busdayaxis.BusdayMap(bushours=(9, 17))
-    chart = Dygraph({"x": bmap.to_busday(dates).tolist(), "price": prices})
-    chart.axis("x", **bdygraphs.axis(bmap, dates))
-    ```
+        from dygraphs import Dygraph
+
+        import busdayaxis
+        from busdayaxis import dygraphs as bdygraphs
+
+        bmap = busdayaxis.BusdayMap(bushours=(9, 17))
+        chart = Dygraph({"x": bmap.to_busday(dates).tolist(), "price": prices})
+        chart.axis("x", **bdygraphs.axis(bmap, dates))
     """
     d = to_datetime64(dates).ravel()
     valid = d[~np.isnat(d)]

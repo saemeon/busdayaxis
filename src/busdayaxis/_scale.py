@@ -146,7 +146,7 @@ class BusdayScale(mscale.ScaleBase):
         A start or end is an int or float (hours since midnight, ``9.5`` is
         09:30), an ISO time string such as ``"09:30"``, or a
         ``datetime.time``. A weekday key is an int ``0..6`` or a name
-        ``"Mon"``..``"Sun"``.
+        ``"Mon"`` to ``"Sun"``.
 
         Two forms:
 
@@ -158,37 +158,39 @@ class BusdayScale(mscale.ScaleBase):
 
             Example:
 
-            ```python
-            bushours=(9, 17)                    # numeric hours
-            bushours=("09:00", "17:00")         # ISO time strings
-            bushours=(dt.time(9), dt.time(17))  # datetime.time objects
-            ```
+            .. code-block:: python
+
+                bushours=(9, 17)                    # numeric hours
+                bushours=("09:00", "17:00")         # ISO time strings
+                bushours=(dt.time(9), dt.time(17))  # datetime.time objects
 
             Several intervals, to collapse a lunch break:
 
-            ```python
-            bushours=[(9, 12), (13, 17)]
-            ```
+            .. code-block:: python
+
+                bushours=[(9, 12), (13, 17)]
 
             To include weekends:
 
-            ```python
-            bushours=(9, 17), weekmask="1111111"  # Mon–Sun
-            ```
+            .. code-block:: python
+
+                bushours=(9, 17), weekmask="1111111"  # Mon–Sun
 
         - ``{weekday: (start, end) | [(start, end), ...]}``:
             One schedule per weekday. Each value is one ``(start, end)``
             tuple or a list of tuples. Weekdays not in the dict get:
 
-            | Day  | Key  | Hours        |
-            |------|------|--------------|
-            | Mon  | 0    | `[(0, 24)]`  |
-            | Tue  | 1    | `[(0, 24)]`  |
-            | Wed  | 2    | `[(0, 24)]`  |
-            | Thu  | 3    | `[(0, 24)]`  |
-            | Fri  | 4    | `[(0, 24)]`  |
-            | Sat  | 5    | `[]`         |
-            | Sun  | 6    | `[]`         |
+            ====  ===  ===============
+            Day   Key  Hours
+            ====  ===  ===============
+            Mon   0    ``[(0, 24)]``
+            Tue   1    ``[(0, 24)]``
+            Wed   2    ``[(0, 24)]``
+            Thu   3    ``[(0, 24)]``
+            Fri   4    ``[(0, 24)]``
+            Sat   5    ``[]``
+            Sun   6    ``[]``
+            ====  ===  ===============
 
             If *weekmask* is None, the days with at least one interval are
             the business days. So ``{"Sun": (10, 18)}`` includes Sundays
@@ -196,25 +198,25 @@ class BusdayScale(mscale.ScaleBase):
 
             Example:
 
-            ```python
-            bushours={"Sun": (10, 18)}  # Sundays with custom hours, weekdays 00-24
-            ```
+            .. code-block:: python
+
+                bushours={"Sun": (10, 18)}  # Sundays with custom hours, weekdays 00-24
 
             Lunch break on Monday, early Friday close:
 
-            ```python
-            bushours={"Mon": [(9, 12), (13, 17)], "Fri": (9, 13)}
-            ```
+            .. code-block:: python
+
+                bushours={"Mon": [(9, 12), (13, 17)], "Fri": (9, 13)}
 
             FX trading hours:
 
-            ```python
-            bushours={
-                "Sun": (22, 24),
-                # Monday - Thursday 00:00-24:00
-                "Fri": (0, 22),
-            }
-            ```
+            .. code-block:: python
+
+                bushours={
+                    "Sun": (22, 24),
+                    # Monday - Thursday 00:00-24:00
+                    "Fri": (0, 22),
+                }
 
     weekmask : str, array-like or None, optional
         Which weekdays are business days, as for `numpy.is_busday`
@@ -229,21 +231,21 @@ class BusdayScale(mscale.ScaleBase):
         separated by spaces, or any other form that `numpy.is_busday`
         accepts:
 
-        ```python
-        weekmask="1111100"              # Mon–Fri
-        weekmask="Mon Tue Wed Thu Fri"  # the same
-        weekmask="Sun Mon Tue Wed Thu"  # Middle-Eastern work week
-        weekmask="1111111"              # every day is a business day
-        ```
+        .. code-block:: python
+
+            weekmask="1111100"              # Mon–Fri
+            weekmask="Mon Tue Wed Thu Fri"  # the same
+            weekmask="Sun Mon Tue Wed Thu"  # Middle-Eastern work week
+            weekmask="1111111"              # every day is a business day
 
     holidays : array-like or None, optional
         Dates that are not business days, whatever the *weekmask*. They
         take no space on the axis, as weekends do. ISO strings,
         ``datetime.date``, ``numpy.datetime64`` or ``pandas.Timestamp``.
 
-        ```python
-        holidays=["2025-01-01", "2025-12-25"]
-        ```
+        .. code-block:: python
+
+            holidays=["2025-01-01", "2025-12-25"]
 
     busdaycal : numpy.busdaycalendar or None, optional
         Calendar of business days. If given, *weekmask* and *holidays* are
@@ -252,11 +254,11 @@ class BusdayScale(mscale.ScaleBase):
         *busdaycal* sets which days are business days only; *bushours* sets
         the hours. The two are independent.
 
-        ```python
-        cal = np.busdaycalendar(weekmask="Mon Tue Wed Thu Fri",
-                                holidays=["2025-01-01"])
-        ax.set_xscale("busday", busdaycal=cal)
-        ```
+        .. code-block:: python
+
+            cal = np.busdaycalendar(weekmask="Mon Tue Wed Thu Fri",
+                                    holidays=["2025-01-01"])
+            ax.set_xscale("busday", busdaycal=cal)
 
     data : array-like, "auto" or None, optional
         Data mode: the data whose gaps the axis leaves out. A step between
@@ -277,11 +279,11 @@ class BusdayScale(mscale.ScaleBase):
         *bushours*, *weekmask*, *holidays* and *busdaycal* collapse their
         off-times first; the data mode then shrinks the gaps that remain.
 
-        ```python
-        ax.plot(dates, values)
-        ax.set_xscale("busday", data="auto")
-        ax.set_xscale("busday", data=dates, spacing="equal")
-        ```
+        .. code-block:: python
+
+            ax.plot(dates, values)
+            ax.set_xscale("busday", data="auto")
+            ax.set_xscale("busday", data=dates, spacing="equal")
 
     spacing : {"time", "equal"}, optional
         Width of a step between two data points in data mode.
@@ -320,9 +322,9 @@ class BusdayScale(mscale.ScaleBase):
       business hours, convert to the market's time zone and remove the
       time zone before you plot:
 
-      ```python
-      dates = dates_utc.tz_convert("America/New_York").tz_localize(None)
-      ```
+      .. code-block:: python
+
+          dates = dates_utc.tz_convert("America/New_York").tz_localize(None)
 
       ``rcParams["timezone"]`` does not change the scale or the busdayaxis
       locators. The default formatter labels in wall-clock time too; if you
@@ -341,64 +343,64 @@ class BusdayScale(mscale.ScaleBase):
     --------
     Collapse weekends only (Monday to Friday):
 
-    ```python
-    ax.set_xscale("busday")
-    ```
+    .. code-block:: python
+
+        ax.set_xscale("busday")
 
     Collapse nights and weekends:
 
-    ```python
-    ax.set_xscale("busday", bushours=(9, 17))
-    ```
+    .. code-block:: python
+
+        ax.set_xscale("busday", bushours=(9, 17))
 
     Collapse a lunch break (12:00–13:00), nights and weekends:
 
-    ```python
-    ax.set_xscale("busday", bushours=[(9, 12), (13, 17)])
-    ```
+    .. code-block:: python
+
+        ax.set_xscale("busday", bushours=[(9, 12), (13, 17)])
 
     Hours per weekday: early close on Friday, lunch break on Monday:
 
-    ```python
-    ax.set_xscale("busday", bushours={"Mon": [(9, 12), (13, 17)], "Fri": (9, 13)})
-    ```
+    .. code-block:: python
+
+        ax.set_xscale("busday", bushours={"Mon": [(9, 12), (13, 17)], "Fri": (9, 13)})
 
     Sundays with their own hours; the weekmask follows *bushours*
     (Saturday off):
 
-    ```python
-    ax.set_xscale("busday", bushours={"Sun": (10, 18)})
-    ```
+    .. code-block:: python
+
+        ax.set_xscale("busday", bushours={"Sun": (10, 18)})
 
     FX session: opens Sunday 22:00, closes Friday 22:00, full days between:
 
-    ```python
-    ax.set_xscale("busday", bushours={"Sun": (22, 24), "Fri": (0, 22)})
-    ```
+    .. code-block:: python
+
+        ax.set_xscale("busday", bushours={"Sun": (22, 24), "Fri": (0, 22)})
 
     Middle-Eastern work week (Sunday to Thursday) with a holiday:
 
-    ```python
-    ax.set_xscale("busday", weekmask="Sun Mon Tue Wed Thu",
-                  holidays=["2025-01-01"])
-    ```
+    .. code-block:: python
+
+        ax.set_xscale("busday", weekmask="Sun Mon Tue Wed Thu",
+                      holidays=["2025-01-01"])
 
     A `numpy.busdaycalendar`:
 
-    ```python
-    cal = np.busdaycalendar(weekmask="1111100", holidays=["2025-12-25"])
-    ax.set_xscale("busday", busdaycal=cal)
-    ```
+    .. code-block:: python
+
+        cal = np.busdaycalendar(weekmask="1111100", holidays=["2025-12-25"])
+        ax.set_xscale("busday", busdaycal=cal)
 
     Ticks of your choice with `BusdayLocator`:
 
-    ```python
-    import matplotlib.dates as mdates
-    ax.set_xscale("busday", bushours=(9, 17))
-    ax.xaxis.set_major_locator(
-        BusdayLocator(mdates.HourLocator(byhour=range(9, 18)))
-    )
-    ```
+    .. code-block:: python
+
+        import matplotlib.dates as mdates
+        ax.set_xscale("busday", bushours=(9, 17))
+        ax.xaxis.set_major_locator(
+            BusdayLocator(mdates.HourLocator(byhour=range(9, 18)))
+        )
     """
 
     name = "busday"
@@ -540,22 +542,23 @@ def register_scale() -> None:
 
     After registration, ``ax.set_xscale("busday", ...)`` is available for the
     rest of the Python session. ``set_xscale`` passes its keyword arguments
-    to [`busdayaxis.BusdayScale`](https://saemeon.github.io/busdayaxis/api/matplotlib/#busdayaxis.BusdayScale).
+    to `busdayaxis.BusdayScale`.
 
     Examples
     --------
-    ```python
-    import busdayaxis          # registers the scale
-    import matplotlib.pyplot as plt
-    import pandas as pd
 
-    dates = pd.date_range("2025-01-01", periods=10, freq="D")
-    values = range(10)
+    .. code-block:: python
 
-    fig, ax = plt.subplots()
-    ax.plot(dates, values)
-    ax.set_xscale("busday", bushours=(9, 17))  # keywords go to BusdayScale
-    plt.show()
-    ```
+        import busdayaxis          # registers the scale
+        import matplotlib.pyplot as plt
+        import pandas as pd
+
+        dates = pd.date_range("2025-01-01", periods=10, freq="D")
+        values = range(10)
+
+        fig, ax = plt.subplots()
+        ax.plot(dates, values)
+        ax.set_xscale("busday", bushours=(9, 17))  # keywords go to BusdayScale
+        plt.show()
     """
     mscale.register_scale(BusdayScale)

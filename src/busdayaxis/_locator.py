@@ -103,18 +103,18 @@ class BusdayLocator(mdates.DateLocator):
     --------
     Hourly ticks during business hours (9–17):
 
-    ```python
-    ax.set_xscale("busday", bushours=(9, 17))
-    ax.xaxis.set_major_locator(
-        BusdayLocator(mdates.HourLocator())
-    )
-    ```
+    .. code-block:: python
+
+        ax.set_xscale("busday", bushours=(9, 17))
+        ax.xaxis.set_major_locator(
+            BusdayLocator(mdates.HourLocator())
+        )
 
     Daily ticks on business days only:
 
-    ```python
-    ax.xaxis.set_major_locator(BusdayLocator(mdates.DayLocator()))
-    ```
+    .. code-block:: python
+
+        ax.xaxis.set_major_locator(BusdayLocator(mdates.DayLocator()))
     """
 
     def __init__(
@@ -483,11 +483,11 @@ class MidBusdayLocator(mdates.DateLocator):
     --------
     Centre day labels as minor ticks:
 
-    ```python
-    ax.set_xscale("busday", bushours=(9, 17))
-    ax.xaxis.set_minor_locator(busdayaxis.MidBusdayLocator())
-    ax.xaxis.set_minor_formatter(mdates.DateFormatter("%a"))
-    ```
+    .. code-block:: python
+
+        ax.set_xscale("busday", bushours=(9, 17))
+        ax.xaxis.set_minor_locator(busdayaxis.MidBusdayLocator())
+        ax.xaxis.set_minor_formatter(mdates.DateFormatter("%a"))
     """
 
     def __call__(self) -> Sequence[float]:
@@ -602,11 +602,12 @@ class BusdayAutoLocator(mticker.Locator):
 
     Examples
     --------
-    ```python
-    ax.set_xscale("busday", bushours=(9, 17))
-    ax.xaxis.set_major_locator(busdayaxis.BusdayAutoLocator())
-    ax.xaxis.set_major_formatter(busdayaxis.BusdayConciseFormatter())
-    ```
+
+    .. code-block:: python
+
+        ax.set_xscale("busday", bushours=(9, 17))
+        ax.xaxis.set_major_locator(busdayaxis.BusdayAutoLocator())
+        ax.xaxis.set_major_formatter(busdayaxis.BusdayConciseFormatter())
     """
 
     def __init__(

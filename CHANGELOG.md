@@ -88,6 +88,10 @@
 
 ### Changed
 
+- The documentation is built with Sphinx, Sphinx-Gallery and the pydata theme
+  instead of mkdocs. Page URLs stay the same; a version menu replaces mike's.
+  Docstrings are reST (numpydoc), so `help()` shows `.. code-block::` where it
+  showed Markdown fences.
 - Matplotlib is an optional dependency: `pip install "busdayaxis[matplotlib]"`
   for the scale. `BusdayMap`, `holidays_from_exchange` and the adapters for
   other libraries need numpy only. Without Matplotlib, the Matplotlib names

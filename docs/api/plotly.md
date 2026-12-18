@@ -24,7 +24,7 @@ The script picks the tick frequency for the view as `BusdayMap.ticks` does, and 
 
 ## Examples
 
-The [plotly examples](../generated/gallery/index.md#plotly) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
+The [plotly examples](../generated/gallery/2_plotly/index.rst) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
 ## Alternatives
 
@@ -39,10 +39,7 @@ plotly's own `rangebreaks` cut weekends, hours and listed dates out of a date ax
 
 ## API
 
-::: busdayaxis.plotly
-    options:
-      show_source: false
-      members:
-        - rangebreaks
-        - tickvals
-        - zoom_ticks
+```{eval-rst}
+.. automodule:: busdayaxis.plotly
+   :members: rangebreaks, tickvals, zoom_ticks
+```

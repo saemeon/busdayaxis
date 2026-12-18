@@ -59,12 +59,13 @@ def mark_gaps(
 
     Examples
     --------
-    ```python
-    ax.set_xscale("busday", bushours=(9, 17))
-    busdayaxis.mark_gaps(ax)                          # thin dashed vlines
-    busdayaxis.mark_gaps(ax, style="broken")          # slash marks only
-    busdayaxis.mark_gaps(ax, style="both", color="steelblue", alpha=0.4)
-    ```
+
+    .. code-block:: python
+
+        ax.set_xscale("busday", bushours=(9, 17))
+        busdayaxis.mark_gaps(ax)                          # thin dashed vlines
+        busdayaxis.mark_gaps(ax, style="broken")          # slash marks only
+        busdayaxis.mark_gaps(ax, style="both", color="steelblue", alpha=0.4)
     """
     from ._scale import BusdayScale
 

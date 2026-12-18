@@ -10,7 +10,7 @@ Vega-Lite has no time axis that leaves out time. The route of `busdayaxis`:
 
 ## Examples
 
-The [Altair examples](../generated/gallery/index.md#altair) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
+The [Altair examples](../generated/gallery/altair/index.rst) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
 ## Alternatives
 
@@ -24,10 +24,7 @@ Vega-Lite has no time scale that leaves time out; its scales for dates are `time
 
 ## API
 
-::: busdayaxis.altair
-    options:
-      show_source: false
-      members:
-        - x
-        - axis
-        - scale
+```{eval-rst}
+.. automodule:: busdayaxis.altair
+   :members: x, axis, scale
+```

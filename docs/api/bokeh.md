@@ -11,7 +11,7 @@ For the real date in the hover, add a column of dates to the data source and sho
 
 ## Examples
 
-The [Bokeh and hvPlot examples](../generated/gallery/index.md#bokeh-and-hvplot) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
+The [Bokeh and hvPlot examples](../generated/gallery/bokeh/index.rst) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
 ## Alternatives
 
@@ -27,10 +27,7 @@ Bokeh has no axis that leaves time out. Its documentation plots against the row 
 
 ## API
 
-::: busdayaxis.bokeh
-    options:
-      show_source: false
-      members:
-        - fixed_ticker
-        - zoom_ticker
-        - xticks
+```{eval-rst}
+.. automodule:: busdayaxis.bokeh
+   :members: fixed_ticker, zoom_ticker, xticks
+```

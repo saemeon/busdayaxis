@@ -22,7 +22,7 @@ The ticks follow zoom. `axis` computes the ticks of the full range at several fr
 
 ## Examples
 
-The [dygraphs examples](../generated/gallery/index.md#dygraphs) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
+The [dygraphs examples](../generated/gallery/dygraphs/index.rst) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
 ## Alternatives
 
@@ -37,8 +37,7 @@ dygraphs has no axis that leaves time out; it can shade weekends, not remove the
 
 ## API
 
-::: busdayaxis.dygraphs
-    options:
-      show_source: false
-      members:
-        - axis
+```{eval-rst}
+.. automodule:: busdayaxis.dygraphs
+   :members: axis
+```

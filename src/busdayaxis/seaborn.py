@@ -64,17 +64,18 @@ class Busday(Temporal):
 
     Examples
     --------
-    ```python
-    import seaborn.objects as so
 
-    from busdayaxis.seaborn import Busday
+    .. code-block:: python
 
-    (
-        so.Plot(df, x="time", y="price")
-        .add(so.Line())
-        .scale(x=Busday(bushours=(9, 17)))
-    )
-    ```
+        import seaborn.objects as so
+
+        from busdayaxis.seaborn import Busday
+
+        (
+            so.Plot(df, x="time", y="price")
+            .add(so.Line())
+            .scale(x=Busday(bushours=(9, 17)))
+        )
     """
 
     # Fields of so.Temporal, for semantic scales: not used by a coordinate

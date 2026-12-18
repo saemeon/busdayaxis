@@ -51,10 +51,7 @@ Highcharts Stock covers most cases itself: its ordinal axis leaves out time with
 
 ## API
 
-::: busdayaxis.highcharts
-    options:
-      show_source: false
-      members:
-        - breaks
-        - tick_positions
-        - to_ms
+```{eval-rst}
+.. automodule:: busdayaxis.highcharts
+   :members: breaks, tick_positions, to_ms
+```

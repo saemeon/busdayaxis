@@ -56,25 +56,25 @@ def holidays_from_exchange(
     --------
     With ``exchange_calendars``:
 
-    ```python
-    import exchange_calendars as xcals
-    import busdayaxis
+    .. code-block:: python
 
-    cal = xcals.get_calendar("XNYS")
-    holidays = busdayaxis.holidays_from_exchange(cal, "2025-01-01", "2025-12-31")
-    ax.set_xscale("busday", weekmask=cal.weekmask, holidays=holidays)
-    ```
+        import exchange_calendars as xcals
+        import busdayaxis
+
+        cal = xcals.get_calendar("XNYS")
+        holidays = busdayaxis.holidays_from_exchange(cal, "2025-01-01", "2025-12-31")
+        ax.set_xscale("busday", weekmask=cal.weekmask, holidays=holidays)
 
     With ``pandas_market_calendars``:
 
-    ```python
-    import pandas_market_calendars as mcal
-    import busdayaxis
+    .. code-block:: python
 
-    cal = mcal.get_calendar("NYSE")
-    holidays = busdayaxis.holidays_from_exchange(cal, "2025-01-01", "2025-12-31")
-    ax.set_xscale("busday", weekmask=cal.weekmask, holidays=holidays)
-    ```
+        import pandas_market_calendars as mcal
+        import busdayaxis
+
+        cal = mcal.get_calendar("NYSE")
+        holidays = busdayaxis.holidays_from_exchange(cal, "2025-01-01", "2025-12-31")
+        ax.set_xscale("busday", weekmask=cal.weekmask, holidays=holidays)
     """
     import numpy as np
     import pandas as pd

@@ -79,18 +79,19 @@ def axis(
 
     Examples
     --------
-    ```python
-    import bqplot as bq
 
-    import busdayaxis
-    from busdayaxis import bqplot as bbqplot
+    .. code-block:: python
 
-    bmap = busdayaxis.BusdayMap(bushours=(9, 17))
-    x_scale = bq.LinearScale()
-    line = bq.Lines(x=bmap.to_busday(dates), y=prices,
-                    scales={"x": x_scale, "y": bq.LinearScale()})
-    x_axis = bq.Axis(scale=x_scale, **bbqplot.axis(bmap, dates))
-    ```
+        import bqplot as bq
+
+        import busdayaxis
+        from busdayaxis import bqplot as bbqplot
+
+        bmap = busdayaxis.BusdayMap(bushours=(9, 17))
+        x_scale = bq.LinearScale()
+        line = bq.Lines(x=bmap.to_busday(dates), y=prices,
+                        scales={"x": x_scale, "y": bq.LinearScale()})
+        x_axis = bq.Axis(scale=x_scale, **bbqplot.axis(bmap, dates))
     """
     lo, hi = _range(busday_map, start, end)
     ticks = busday_map.ticks(
@@ -164,12 +165,13 @@ def link_zoom(
 
     Examples
     --------
-    ```python
-    x_axis = bq.Axis(scale=x_scale)
-    bbqplot.link_zoom(x_axis, bmap, dates)
-    fig = bq.Figure(marks=[line], axes=[x_axis, y_axis],
-                    interaction=bq.interacts.PanZoom(scales={"x": [x_scale]}))
-    ```
+
+    .. code-block:: python
+
+        x_axis = bq.Axis(scale=x_scale)
+        bbqplot.link_zoom(x_axis, bmap, dates)
+        fig = bq.Figure(marks=[line], axes=[x_axis, y_axis],
+                        interaction=bq.interacts.PanZoom(scales={"x": [x_scale]}))
     """
     scale = axis.scale
     if type(scale).__name__ != "LinearScale":

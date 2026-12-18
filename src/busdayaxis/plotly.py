@@ -140,13 +140,14 @@ def rangebreaks(
 
     Examples
     --------
-    ```python
-    import busdayaxis
-    from busdayaxis import plotly as bplotly
 
-    bmap = busdayaxis.BusdayMap(bushours=(9, 17), holidays=["2025-01-01"])
-    fig.update_xaxes(rangebreaks=bplotly.rangebreaks(bmap, dates[0], dates[-1]))
-    ```
+    .. code-block:: python
+
+        import busdayaxis
+        from busdayaxis import plotly as bplotly
+
+        bmap = busdayaxis.BusdayMap(bushours=(9, 17), holidays=["2025-01-01"])
+        fig.update_xaxes(rangebreaks=bplotly.rangebreaks(bmap, dates[0], dates[-1]))
     """
     if busday_map._spacing == "equal":
         raise ValueError(
@@ -306,15 +307,16 @@ def zoom_ticks(
 
     Examples
     --------
-    ```python
-    from busdayaxis import plotly as bplotly
 
-    fig.update_xaxes(
-        rangebreaks=bplotly.rangebreaks(busday_map, dates),
-        **bplotly.tickvals(busday_map, dates),
-    )
-    fig.show(post_script=bplotly.zoom_ticks(busday_map, dates))
-    ```
+    .. code-block:: python
+
+        from busdayaxis import plotly as bplotly
+
+        fig.update_xaxes(
+            rangebreaks=bplotly.rangebreaks(busday_map, dates),
+            **bplotly.tickvals(busday_map, dates),
+        )
+        fig.show(post_script=bplotly.zoom_ticks(busday_map, dates))
     """
     lo, hi = _range(busday_map, start, end)
     data: dict[str, object] = {

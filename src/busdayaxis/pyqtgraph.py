@@ -75,16 +75,17 @@ class BusdayAxisItem(pg.AxisItem):
 
     Examples
     --------
-    ```python
-    import pyqtgraph as pg
 
-    import busdayaxis
-    from busdayaxis.pyqtgraph import BusdayAxisItem
+    .. code-block:: python
 
-    bmap = busdayaxis.BusdayMap(bushours=(9, 17))
-    plot = pg.PlotWidget(axisItems={"bottom": BusdayAxisItem(bmap)})
-    plot.plot(bmap.to_busday(dates), prices)
-    ```
+        import pyqtgraph as pg
+
+        import busdayaxis
+        from busdayaxis.pyqtgraph import BusdayAxisItem
+
+        bmap = busdayaxis.BusdayMap(bushours=(9, 17))
+        plot = pg.PlotWidget(axisItems={"bottom": BusdayAxisItem(bmap)})
+        plot.plot(bmap.to_busday(dates), prices)
     """
 
     def __init__(

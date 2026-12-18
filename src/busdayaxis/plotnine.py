@@ -186,14 +186,15 @@ def scale_x_busday(
 
     Examples
     --------
-    ```python
-    import busdayaxis
-    from busdayaxis.plotnine import scale_x_busday
-    from plotnine import aes, geom_line, ggplot
 
-    bmap = busdayaxis.BusdayMap(bushours=(9, 17), holidays=["2025-01-01"])
-    ggplot(df, aes("time", "price")) + geom_line() + scale_x_busday(bmap)
-    ```
+    .. code-block:: python
+
+        import busdayaxis
+        from busdayaxis.plotnine import scale_x_busday
+        from plotnine import aes, geom_line, ggplot
+
+        bmap = busdayaxis.BusdayMap(bushours=(9, 17), holidays=["2025-01-01"])
+        ggplot(df, aes("time", "price")) + geom_line() + scale_x_busday(bmap)
     """
     from plotnine import scale_x_continuous
 

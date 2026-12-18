@@ -183,4 +183,4 @@ for x in gap_pos:
 
 ECharts and Highcharts keep a date axis: give the line the date of the close, as epoch milliseconds (`busdayaxis.highcharts.to_ms(gaps)`), in a `markLine` (ECharts) or in `plotLines` (Highcharts).
 
-The gallery example [Mark where time is left out](generated/gallery/3_use_cases/plot_gap_marks.md) shows these lines in plotly.
+The gallery example [Mark where time is left out](generated/gallery/3_use_cases/plot_gap_marks.rst) shows these lines in plotly.
