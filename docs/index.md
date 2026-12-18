@@ -363,5 +363,5 @@ MIT
 API <api/index>
 Dashboards <dashboards>
 Recipes <recipes>
-Examples <generated/gallery/index>
+Examples <examples>
 ```

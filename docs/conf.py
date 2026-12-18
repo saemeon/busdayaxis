@@ -48,8 +48,35 @@ numpydoc_class_members_toctree = False
 
 # Gallery
 sphinx_gallery_conf = {
-    "examples_dirs": "../examples",
-    "gallery_dirs": "generated/gallery",
+    # Three galleries, each with one level of folders: Sphinx-Gallery finds
+    # folders one level deep only. docs/examples.md joins them.
+    "examples_dirs": [
+        "../examples/matplotlib",
+        "../examples/libraries",
+        "../examples/use_cases",
+    ],
+    "gallery_dirs": [
+        "generated/gallery/matplotlib",
+        "generated/gallery/libraries",
+        "generated/gallery/use_cases",
+    ],
+    "subsection_order": [
+        "../examples/matplotlib/weekends_holidays",
+        "../examples/matplotlib/business_hours",
+        "../examples/matplotlib/ticks",
+        "../examples/matplotlib/data_gaps",
+        "../examples/matplotlib/financial",
+        "../examples/matplotlib/other_libraries",
+        "../examples/matplotlib/internals",
+        "../examples/libraries/plotly",
+        "../examples/libraries/altair",
+        "../examples/libraries/bokeh",
+        "../examples/libraries/bqplot",
+        "../examples/libraries/dygraphs",
+        "../examples/libraries/echarts",
+        "../examples/libraries/plotnine",
+        "../examples/libraries/pyqtgraph",
+    ],
     "within_subsection_order": "FileNameSortKey",
     "filename_pattern": "/plot_",
     # Helper modules of the examples start with an underscore.

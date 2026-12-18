@@ -25,7 +25,7 @@ chart.set_global_opts(
 
 ## Examples
 
-The [ECharts examples](../generated/gallery/echarts/index.rst) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
+The [ECharts examples](../generated/gallery/libraries/echarts/index.rst) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
 ## Alternatives
 

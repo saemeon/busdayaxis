@@ -24,16 +24,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GALLERY = ROOT / "docs" / "generated" / "gallery"
 OUT = ROOT / "docs" / "assets" / "thumbs"
-LIBRARIES = [
-    "altair",
-    "bokeh",
-    "bqplot",
-    "dygraphs",
-    "echarts",
-    "2_plotly",
-    "3_use_cases",
-    "pyqtgraph",
-]
+# The gallery folders mirror the example folders.
+FOLDERS = ["libraries", "use_cases"]
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
@@ -60,11 +52,12 @@ def snapshot(chrome: str, html: Path, png: Path) -> None:
 def main() -> None:
     """Take a screenshot of the first chart of every interactive example."""
     chrome = sys.argv[1] if len(sys.argv) > 1 else CHROME
-    for library in LIBRARIES:
-        for script in sorted((ROOT / "examples" / library).glob("plot_*.py")):
+    for folder in FOLDERS:
+        for script in sorted((ROOT / "examples" / folder).rglob("plot_*.py")):
             if "sphinx_gallery_thumbnail_path" not in script.read_text():
                 continue  # a Matplotlib example: the gallery makes its thumbnail
-            image = GALLERY / library / "images" / f"sphx_glr_{script.stem}_001"
+            parent = script.parent.relative_to(ROOT / "examples")
+            image = GALLERY / parent / "images" / f"sphx_glr_{script.stem}_001"
             html, picture = image.with_suffix(".html"), image.with_suffix(".png")
             png = OUT / f"{script.stem}.png"
             if picture.exists():

@@ -1,2 +1,0 @@
-Matplotlib: financial plots
-===========================

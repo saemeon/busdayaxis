@@ -24,7 +24,7 @@ The script picks the tick frequency for the view as `BusdayMap.ticks` does, and 
 
 ## Examples
 
-The [plotly examples](../generated/gallery/2_plotly/index.rst) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
+The [plotly examples](../generated/gallery/libraries/plotly/index.rst) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
 ## Alternatives
 
