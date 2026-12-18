@@ -76,9 +76,9 @@ class BusdayLocator(mdates.DateLocator):
     and outside *bushours*. A session close (17:00 for ``(9, 17)``) shares
     its axis position with the next open, so it gets a tick only at the
     right edge of the view, where no open follows. In data mode, ticks
-    inside a data gap are dropped or move to the next data point. The locator reads *bushours*
-    and the business days from the axis, which `BusdayScale` sets, so it
-    follows the scale.
+    inside a data gap are dropped or move to the next data point. The
+    locator reads *bushours* and the business days from the axis, which
+    `BusdayScale` sets, so it follows the scale.
 
     The scale's default locator is `BusdayAutoLocator`; set a
     `BusdayLocator` to choose the ticks yourself. The axis must use the
