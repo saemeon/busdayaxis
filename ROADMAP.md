@@ -24,10 +24,7 @@ done when: the owner has reviewed PR 5 (branch `dev`) on GitHub and the plotly e
 
 #### Bugs from the 2026-10 review
 done when: each subtask is reproduced and fixed with a regression test, or closed as not a bug in `devdocs/log.md`
-- Q: Should the default `bushours` stay `(0, 24)`, or become `None`?
-  - why: an empty week now raises; `None` would only rename the default
-  - options: keep `(0, 24)` | `None`
-  - proposed: keep `(0, 24)`, as it changes nothing for users of 0.3.1
+- The default `bushours` stays `(0, 24)` (owner choice 2026-12-18).
 - [x] Auto tick spacing (fixed 2026-12-17: the default ticks are now `BusdayAutoLocator`, which measures business time; comparison `tmp/ticks_default_vs_busdaymap.png`): the default `AutoDateLocator` picks its interval from the calendar span, not the business-time span; short sessions can get zero ticks or uneven spacing (2/4/2/6 business days)
 - [x] `MidBusdayLocator` ignores data gaps in data mode (fixed 2026-12-18, 895ca45)
 - [x] `MidBusdayLocator` with a lunch break: now the midpoint of business time (fixed 2026-12-18, 895ca45)

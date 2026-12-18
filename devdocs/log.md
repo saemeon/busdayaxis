@@ -273,3 +273,6 @@ Owner wants one page with the thumbnails of all examples instead of the Examples
 
 ## [2026-12-18] done | Gallery thumbnails in the shape of the thumbnail box
 `tools/snapshot_thumbnails.py` trims the white margin and pads each thumbnail to 10:7, the shape of Sphinx-Gallery's thumbnail box. plotly and dygraphs charts fill the page width: the script draws them again in a window of 10:7 (at least 560 px wide, so titles stay whole). Altair, Bokeh, bqplot and ECharts charts have a fixed width: a narrow window cuts them off, so they keep the wide screenshot. Sphinx-Gallery copies a thumbnail again only when the example changes: move `docs/generated` aside before the build. bqplot charts show a black plot area without axes in headless Chrome (also in the old thumbnails); the browser draws them correctly.
+
+## [2026-12-18] decision | The default bushours stays (0, 24)
+Owner chose to keep `(0, 24)` as the default, not `None`. An empty week (`bushours=[]` or zero total weight) raises `ValueError` since 895ca45, so `None` would only rename the default and change the signature of the released API.
