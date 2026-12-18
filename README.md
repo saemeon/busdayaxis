@@ -100,7 +100,7 @@ busdayaxis is one transformation: from calendar time to business time. Everythin
 
     $$\text{busdayaxis-representation} = \frac{\text{business-hours since 1970-01-01}}{24 \text{ hours}}$$
 
-    A datetime on a non-business day or outside business hours gets the coordinate of the nearest preceding business hour. For example, with business hours 9:00 to 17:00, "1970-01-05 08:00" (Mon 08:00) gets the same coordinate as "1970-01-05 09:00" (Mon 09:00).
+    Time outside business hours takes no space: a datetime on a non-business day or outside business hours gets the coordinate of the previous close, which is also the coordinate of the next open. For example, with business hours 9:00 to 17:00, "1970-01-05 08:00" (Mon 08:00) gets the same coordinate as "1970-01-02 17:00" (Fri 17:00) and "1970-01-05 09:00" (Mon 09:00).
 
 
 - `BusdayMap.to_busday` is this mapping. The Matplotlib scale uses it; other libraries plot these numbers, or cut out the same time with their own tools (plotly's `rangebreaks`).

@@ -7,7 +7,6 @@ Matplotlib scale that compresses non-business days and off-hours, with business-
 ## Review
 - [ ] [Neutral core, ticks and plotly adapter](#neutral-core-ticks-and-plotly-adapter) (owner)
 ## Ideas
-- README wording: "nearest *preceding* business hour" contradicts its own Mon 08:00 → 09:00 example
 - `examples/plotnine/plot_trend_line_plotnine.py` waits on a Matplotlib window when run as a script without `MPLBACKEND=Agg` (the docs build is not affected)
 - plotly zoom ticks for Dash: a `relayoutData` callback that calls `tickvals` (documented, not built)
 
