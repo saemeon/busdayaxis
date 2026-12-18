@@ -2,8 +2,7 @@
 ========================================
 
 A list of ``(start, end)`` tuples in ``bushours`` sets several sessions per
-day. The axis collapses the gaps between sessions, such as a lunch break, as it
-collapses nights and weekends.
+day. The axis collapses the gaps between them, such as a lunch break.
 
 Core code:
 

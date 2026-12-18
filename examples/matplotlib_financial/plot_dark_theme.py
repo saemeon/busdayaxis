@@ -12,7 +12,6 @@ import pandas as pd
 
 import busdayaxis
 
-# Use dark theme
 plt.style.use("dark_background")
 n = 75
 rng = np.random.default_rng(42)
@@ -29,12 +28,10 @@ while len(all_times) < n:
 
 bar_idx = pd.DatetimeIndex(all_times[:n])
 
-# Price data
 returns = rng.normal(0.0005, 0.005, n)
 trend = np.linspace(0, 0.05, n)
 close = 100 * (1 + trend + pd.Series(returns).cumsum()).values
 
-# OHLC
 open_ = np.roll(close, 1)
 open_[0] = close[0]
 high = np.maximum(open_, close) + rng.uniform(0.05, 0.15, n)
@@ -45,10 +42,8 @@ colors = ["#00ff00" if c >= o else "#ff0000" for c, o in zip(close, open_, stric
 body_bottom = np.minimum(open_, close)
 body_height = np.abs(close - open_)
 
-# SMA
 sma = pd.Series(close).rolling(20).mean()
 
-# Plot
 fig, ax = plt.subplots(figsize=(8, 5))
 fig.patch.set_facecolor("#1e1e1e")
 ax.set_facecolor("#1e1e1e")

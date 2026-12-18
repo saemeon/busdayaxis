@@ -1,9 +1,8 @@
 """Uniform Business Hours For All Busdays
 ======================================
 
-If the business hours are the same every day, pass a ``bushours`` tuple. The
-axis collapses all other hours, such as nights and pre- and post-market time.
-The default Mon–Fri ``weekmask`` still applies, so weekends stay collapsed.
+A ``bushours`` tuple sets the same business hours for every day. The axis
+collapses all other hours; the default ``weekmask`` still collapses weekends.
 
 Boundaries can be hours, ISO time strings or ``datetime.time`` objects. These
 are equivalent:

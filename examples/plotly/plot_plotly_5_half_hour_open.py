@@ -1,10 +1,9 @@
 """A session that opens at a half hour (09:30 to 16:00)
 ====================================================
 
-``BusdayMap(bushours=(9.5, 16))`` cuts exactly the closed time. For comparison,
-the usual plotly recipe below cuts whole hours: ``pattern="hour"`` with
-bounds ``[16, 9]``, plus the weekend. It leaves an empty half hour every
-morning, before the 09:30 open.
+``BusdayMap(bushours=(9.5, 16))`` cuts exactly the closed time. The usual
+plotly recipe (``pattern="hour"`` with bounds ``[16, 9]``) cuts whole hours
+only: it leaves an empty half hour before each 09:30 open.
 """
 
 # %%

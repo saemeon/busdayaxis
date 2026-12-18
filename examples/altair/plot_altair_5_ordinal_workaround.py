@@ -1,14 +1,11 @@
 """Equal width per data point, with pan and zoom
 =============================================
 
-People want every data point to take the same width, as on a category axis,
-so the gaps vanish. The busdayaxis chart uses
-``BusdayMap(data=dates, spacing="equal")`` on a quantitative axis: equal
-width, sparse date labels, and pan and zoom. For comparison, Altair's
-temporal axis cannot leave out time (gaps shaded). The usual workaround is an
-ordinal axis of date strings: the gaps are gone, but every entry is a label,
-and pan and zoom no longer work, because scale bindings need a continuous
-scale.
+On a category axis every data point takes the same width, so the gaps vanish.
+``BusdayMap(data=dates, spacing="equal")`` gives this on a quantitative axis,
+with sparse date labels, pan and zoom. Altair's temporal axis cannot leave out
+time. The usual workaround, an ordinal axis of date strings, makes every entry
+a label and stops pan and zoom: scale bindings need a continuous scale.
 """
 
 # %%

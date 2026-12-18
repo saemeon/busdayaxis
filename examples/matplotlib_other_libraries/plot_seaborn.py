@@ -1,12 +1,11 @@
 """seaborn: weekends in a daily price chart
 ========================================
 
-The problem: daily closes exist only on weekdays, but a date axis keeps the
-weekends. seaborn draws a long straight line across each weekend (top,
-shaded), which looks like a price move that never happened.
+On a date axis, seaborn draws a straight line across each weekend of daily
+data, which looks like a price move that never happened. Set the busday scale
+after seaborn has drawn: weekends take no width.
 
-The fix: set the busday scale after seaborn has drawn. Weekends take no width
-and each trading day gets the same width (bottom).
+Daily closes of two stocks, weekdays only.
 
 .. code-block:: python
 

@@ -1,15 +1,14 @@
 """Histogram of events in business time (seaborn)
 ==============================================
 
-The problem: the times of support tickets over one week, all within office
-hours (08:00 to 18:00). ``sns.histplot`` makes bins of equal calendar time,
-so most bins cover nights or the weekend and stay empty, and the bars of the
-office hours are thin (top).
+``sns.histplot`` makes bins of equal calendar time, so most bins cover nights
+or the weekend and stay empty. Set the busday scale before ``histplot``:
+seaborn computes the bins on the axis scale, so every bin covers the same
+business time. Set after ``histplot``, the scale only squeezes the empty bins
+to zero width.
 
-The fix: set the busday scale before ``histplot``. seaborn computes the bins
-on the axis scale, so every bin covers the same business time: 50 bins of
-one business hour each (bottom). Set after ``histplot``, the scale would only
-squeeze the empty bins to zero width.
+Times of support tickets over one week, all within office hours (08:00 to
+18:00); 50 bins of one business hour each.
 
 .. code-block:: python
 

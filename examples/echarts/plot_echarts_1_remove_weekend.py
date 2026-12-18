@@ -1,10 +1,9 @@
 """Remove weekends
 ===============
 
-Hourly prices that do not move on Saturday and Sunday. ECharts 6 can cut the
-weekends out with axis breaks, but only from a list of intervals that you write
-yourself. ``breaks(BusdayMap(), start, end)`` writes that list. For comparison,
-ECharts' plain time axis below shows each weekend as a flat plateau (shaded).
+ECharts 6 can cut the weekends out with axis breaks, but only from a list of
+intervals that you write yourself. ``breaks(BusdayMap(), start, end)`` writes
+that list. Hourly prices that do not move on Saturday and Sunday.
 """
 
 # %%

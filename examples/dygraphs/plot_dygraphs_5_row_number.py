@@ -2,11 +2,10 @@
 =====================================================
 
 A common way to cut off-time is to plot against the row number and label the
-axis with the date of each row. The gaps are gone, but the ticks fall on
-round row numbers, so their times shift from day to day (14:00, then 11:00
-and 16:00 the next day) and no tick marks where a day starts. busdayaxis puts
-its ticks on day starts and round hours, and they follow zoom. For
-comparison, the row-number workaround below.
+axis with the date of each row. The gaps are gone, but the ticks fall on round
+row numbers: their times shift from day to day (14:00, then 11:00 and 16:00 the
+next day), and no tick marks a day start. busdayaxis puts its ticks on day
+starts and round hours, and they follow zoom.
 """
 
 # %%

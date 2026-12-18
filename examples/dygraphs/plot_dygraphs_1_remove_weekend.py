@@ -4,8 +4,7 @@
 On a daily or hourly price chart, every weekend shows as a flat plateau or a
 long straight line. With busdayaxis the x values are
 ``BusdayMap().to_busday(dates)``, and ``busdayaxis.dygraphs.axis`` labels them:
-the weekends are gone. For comparison, the same hourly prices on dygraphs'
-date axis below, weekends shaded.
+the weekends are gone.
 """
 
 # %%

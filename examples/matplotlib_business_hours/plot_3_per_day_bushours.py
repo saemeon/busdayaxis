@@ -1,13 +1,10 @@
 """Per-Day Business Hours
 ======================
 
-To give each weekday its own business hours, pass a ``bushours`` dict that
-maps a weekday name to ``(start, end)``. The width of a day is proportional to
-its business hours, so a short day is narrower.
-
-Boundaries can be hours, ISO time strings or ``datetime.time`` objects:
-``(9, 17)``, ``("09:00", "17:00")`` and ``(datetime.time(9), datetime.time(17))``
-are equivalent.
+A ``bushours`` dict that maps a weekday name to ``(start, end)`` gives each
+weekday its own business hours. The width of a day is proportional to its
+business hours. Boundaries can be hours, ISO time strings or
+``datetime.time`` objects.
 
 Core code:
 

@@ -1,15 +1,12 @@
 """Gaps in the data, and equal width per data point
 ================================================
 
-Gaps in the data itself (nights, a weekend, a trading halt) are drawn as long
-straight lines. People also want every data point to get the same width, as
-on a category axis, and keep pan, zoom and date labels. The data: prices
-every 30 minutes in the morning and every hour in the afternoon, with no data
-on Thursday 9 January. Data mode (``BusdayMap(data=dates)``) leaves out the
-gaps the data shows; each keeps one step. With ``spacing="equal"`` every data
-point gets the same width, so the busier mornings get more room; pan and zoom
-work, and the ticks follow. For comparison, Bokeh's date axis at the end,
-gaps shaded.
+Gaps in the data (nights, a weekend, a trading halt) show as long straight
+lines. Data mode (``BusdayMap(data=dates)``) leaves out the gaps the data
+shows; each keeps one step. With ``spacing="equal"`` every data point gets the
+same width, as on a category axis, so the busier mornings get more room; pan
+and zoom work, and the ticks follow. Prices every 30 minutes in the morning and
+every hour in the afternoon; no data on Thursday 9 January.
 """
 
 # %%

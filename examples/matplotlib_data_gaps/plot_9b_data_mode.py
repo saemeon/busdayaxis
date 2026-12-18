@@ -1,19 +1,19 @@
 """Leave Out the Time Without Data
 ===============================
 
-In data mode, the axis takes the collapsed time from the data, not from
-settings. Each step between two data points that is clearly larger than the
-typical step is a gap: the axis cuts it down to one typical step.
+In data mode, the axis takes the time to collapse from the data, not from
+settings. A step between two data points that is clearly larger than the
+typical step is a gap: the axis cuts it to one typical step.
 
 - ``data="auto"`` reads the x values of the artists on the axes. Set the
   scale after you plot.
 - ``spacing="time"`` (default) keeps the steps proportional to time.
-- ``spacing="equal"`` gives every entry the same width: one entry after the
-  other, as on a discontinuous time axis.
+- ``spacing="equal"`` gives every entry the same width, as on a
+  discontinuous time axis.
 
-The data below has 30-minute prices in the morning, hourly prices in the
-afternoon, no data at lunch, a half day on Wednesday and an outage on
-Thursday. No ``bushours``, ``weekmask`` or ``holidays`` are set.
+30-minute prices in the morning, hourly in the afternoon, none at lunch; a
+half day on Wednesday, an outage on Thursday. No ``bushours``, ``weekmask`` or
+``holidays`` are set.
 
 Core code:
 
@@ -71,11 +71,10 @@ _ = plt.tight_layout()
 # Combine with explicit settings
 # ------------------------------
 #
-# The explicit settings apply first, then the data mode cuts the gaps that
-# remain. Here ``bushours=[(9, 12), (13, 17)]`` collapses the nights and the
-# lunch break by rule; the data mode removes only Thursday's outage, which no
-# rule knows about. ``maxgap`` sets the smallest step that counts as a gap,
-# in business time.
+# The explicit settings apply first; the data mode then cuts the gaps that
+# remain. Here ``bushours`` collapses the nights and the lunch break; the data
+# mode removes only Thursday's outage. ``maxgap`` sets the smallest step that
+# counts as a gap, in business time.
 
 fig, ax = plt.subplots(figsize=(9, 3.5))
 ax.plot(dates, prices, marker=".", linewidth=1)

@@ -1,11 +1,9 @@
 """A lunch break, a holiday and a half-hour open
 =============================================
 
-Trading from 09:30 to 12:00 and 13:30 to 17:00; Monday 20 January is a
-holiday. ECharts breaks have no weekmask, no repeat and no holiday calendar;
-busdayaxis writes one break per pause, and its ticks skip the holiday. For
-comparison, on ECharts' plain time axis below the lunch breaks, nights,
-weekend and holiday are plateaus (shaded).
+ECharts breaks have no weekmask, no repeat and no holiday calendar; busdayaxis
+writes one break per pause, and its ticks skip the holiday. Trading from 09:30
+to 12:00 and 13:30 to 17:00; Monday 20 January is a holiday.
 """
 
 # %%

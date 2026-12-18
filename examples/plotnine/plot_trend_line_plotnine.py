@@ -1,15 +1,13 @@
 """Trend line in business time
 ===========================
 
-The problem: a price that rises during trading hours and stands still at
-night and over the weekend. ``geom_smooth(method="lm")`` on a date axis fits
-a straight line in calendar time. The nights and the weekend weigh as much as
-the trading hours, so the line runs above the data in some sessions and
-below it in others (second chart).
-
-The fix: ``scale_x_busday``. plotnine transforms x before the statistics, so
-the line is fitted in business time and follows the data (first chart). Its slope
-is per business hour.
+A price rises during trading hours and stands still at night and over the
+weekend. On a date axis, ``geom_smooth(method="lm")`` fits a straight line in
+calendar time: the nights and the weekend weigh as much as the trading hours,
+so the line runs above the data in some sessions and below it in others.
+plotnine transforms x before the statistics, so with ``scale_x_busday`` the
+line is fitted in business time and follows the data. Its slope is per business
+hour.
 
 .. code-block:: python
 

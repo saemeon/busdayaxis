@@ -2,10 +2,8 @@
 ================
 
 A ``weekmask`` string sets the business days, in the format of
-``np.is_busday``.
-
-Here the work week is Sun–Thu, as in parts of the Middle East: Friday and
-Saturday collapse, and Sunday is a business day.
+``np.is_busday``. Here the work week is Sun–Thu, as in parts of the Middle
+East.
 
 Core code:
 

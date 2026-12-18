@@ -13,11 +13,9 @@ import busdayaxis
 rng = np.random.default_rng(42)
 n = 100
 
-# Generate ~30 days of hourly data (excluding weekends)
 hours = list(range(9, 17))  # 9am-4pm
 start_date = pd.Timestamp("2025-01-06")
 
-# Create business days and hours
 all_times = []
 current = start_date
 while len(all_times) < n:
@@ -28,23 +26,19 @@ while len(all_times) < n:
 
 bar_idx = pd.DatetimeIndex(all_times[:n])
 
-# Generate price data with trend
 returns = rng.normal(0.0005, 0.005, n)
 trend = np.linspace(0, 0.1, n)  # slight upward trend
 close = 100 * (1 + trend + pd.Series(returns).cumsum()).values
 
-# Create OHLC
 open_ = np.roll(close, 1)
 open_[0] = close[0]
 high = np.maximum(open_, close) + rng.uniform(0.05, 0.2, n)
 low = np.minimum(open_, close) - rng.uniform(0.05, 0.2, n)
 
-# Colours
 colors = ["green" if c >= o else "red" for c, o in zip(close, open_, strict=True)]
 body_bottom = np.minimum(open_, close)
 body_height = np.abs(close - open_)
 
-# Volume
 volume = rng.integers(500, 3000, n)
 
 # Moving Averages

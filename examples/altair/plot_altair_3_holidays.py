@@ -1,17 +1,13 @@
 """Holidays next to the weekends
 =============================
 
-Hourly prices around Christmas and New Year 2024/25. The NYSE was closed on
-25 December, 1 January and 9 January (a national day of mourning). The
-busdayaxis chart uses ``BusdayMap(weekmask=..., holidays=...)`` with the
-exchange's trading week and the holidays that
-``busdayaxis.holidays_from_exchange`` reads from its calendar: the weekends
-and the holidays are cut out. For comparison, Altair's temporal axis
-below shows the holidays as plateaus next to the weekends (closed time
-shaded).
+``busdayaxis.holidays_from_exchange`` reads the holidays from an exchange
+calendar; ``BusdayMap(weekmask=..., holidays=...)`` with the exchange's trading
+week cuts out the weekends and the holidays. Hourly prices around Christmas and
+New Year 2024/25; the NYSE was closed on 25 December, 1 January and 9 January
+(a national day of mourning).
 
-This example needs ``pandas_market_calendars`` (``exchange_calendars`` works
-too).
+Needs ``pandas_market_calendars`` (``exchange_calendars`` works too).
 """
 
 # %%

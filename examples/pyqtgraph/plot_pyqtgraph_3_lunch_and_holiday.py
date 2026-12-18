@@ -1,10 +1,9 @@
 """A lunch break and a holiday
 ===========================
 
-Trading from 09:00 to 12:00 and 13:30 to 17:00; Monday 20 January is a
-holiday. busdayaxis cuts the lunch breaks, nights, weekend and holiday out,
-and its ticks skip the holiday. For comparison, on pyqtgraph's ``DateAxisItem``
-below all of them are plateaus (shaded).
+busdayaxis cuts the lunch breaks, nights, weekend and holiday out; its ticks
+skip the holiday. Trading from 09:00 to 12:00 and 13:30 to 17:00; Monday 20
+January is a holiday.
 """
 
 # %%

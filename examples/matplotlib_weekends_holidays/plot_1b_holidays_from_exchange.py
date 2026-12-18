@@ -1,14 +1,9 @@
 """Holidays from Exchange Calendar
 ===============================
 
-``busdayaxis.holidays_from_exchange`` builds the ``holidays=`` list from an
-exchange calendar, so you do not keep the dates by hand. It takes a calendar
-of ``pandas_market_calendars`` or ``exchange_calendars`` (duck-typed).
-
-!!! note "Optional dependency"
-    This example needs ``pandas_market_calendars``::
-
-        pip install pandas_market_calendars
+``busdayaxis.holidays_from_exchange`` builds the ``holidays`` list from a
+calendar of ``pandas_market_calendars`` or ``exchange_calendars``
+(duck-typed). Needs ``pandas_market_calendars``.
 
 Core code:
 
@@ -31,13 +26,12 @@ import pandas_market_calendars as mcal
 import busdayaxis
 
 # %%
-# Build the holiday list from the NYSE calendar.
-# January 2025 has two NYSE holidays: New Year's Day (Jan 1) and MLK Day (Jan 20).
+# January 2025 has two NYSE holidays: New Year's Day (1 Jan) and MLK Day (20 Jan).
 cal = mcal.get_calendar("NYSE")
 holidays = busdayaxis.holidays_from_exchange(cal, "2025-01-01", "2025-01-31")
 
 # %%
-# Prepare dummy price data for January 2025
+# Hourly prices, January 2025.
 dates = pd.date_range("2025-01-01", "2025-01-31", freq="h")
 returns = np.random.normal(0, 0.002, len(dates))
 returns[~np.is_busday(np.array(dates, dtype="datetime64[D]"), holidays=holidays)] = 0.0

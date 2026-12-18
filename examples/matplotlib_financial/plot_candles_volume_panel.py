@@ -41,9 +41,7 @@ fig.suptitle("Candlestick Chart — Daily", fontsize=14)
 
 
 def _draw(ax_price, ax_vol):
-    ax_price.vlines(
-        draw_times, low, high, linewidth=1, color="black", zorder=3
-    )  # problem here
+    ax_price.vlines(draw_times, low, high, linewidth=1, color="black", zorder=3)
     ax_price.bar(
         draw_times,
         body_height,

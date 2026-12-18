@@ -1,11 +1,10 @@
 """Remove weekends
 ===============
 
-On a price chart, every weekend shows as a flat plateau (or a long straight
-line) that takes two sevenths of the width. busdayaxis plots the business
-time ``BusdayMap().to_busday(dates)`` on a linear axis: the weekends are
-gone, and the ticks follow zoom (``zoom_ticker``). For comparison, the same
-hourly prices on Bokeh's date axis below, weekends shaded.
+On a price chart, every weekend is a flat plateau (or a long straight line)
+that takes two sevenths of the width. busdayaxis plots the business time
+``BusdayMap().to_busday(dates)`` on a linear axis: the weekends are gone, and
+the ticks follow zoom (``zoom_ticker``).
 """
 
 # %%

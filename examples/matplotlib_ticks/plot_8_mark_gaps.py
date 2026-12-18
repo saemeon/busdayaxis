@@ -1,14 +1,12 @@
 """Mark Gap Boundaries
 ===================
 
-``busdayaxis.mark_gaps`` draws a mark at every gap that the axis collapses:
-between sessions, overnight, at a weekend or a holiday. The mark tells the
-reader that time is left out.
+``busdayaxis.mark_gaps`` marks every gap that the axis collapses (between
+sessions, nights, weekends, holidays), so the reader sees that time is left
+out. Styles:
 
-Three styles:
-
-- ``"vline"``: a thin dashed vertical line at each gap (default)
-- ``"broken"``: diagonal slash marks at the top and bottom of the axes
+- ``"vline"``: a thin dashed vertical line (default)
+- ``"broken"``: slash marks at the top and bottom of the axes
 - ``"both"``: both marks
 
 Core code:
@@ -30,7 +28,7 @@ import pandas as pd
 import busdayaxis
 
 # %%
-# Prepare dummy intraday data (Mon–Fri, 09:00–17:00)
+# Minute prices, Mon–Fri, 09:00–17:00.
 num_days = 5
 dates = pd.date_range("2025-01-06", periods=num_days * 24 * 60, freq="min")
 returns = np.random.normal(0, 0.0002, len(dates))
@@ -39,7 +37,6 @@ returns[(dates.hour < 9) | (dates.hour >= 17)] = 0.0
 prices = (1 + pd.Series(returns, index=dates)).cumprod()
 
 # %%
-# Compare the three styles
 fig, axes = plt.subplots(3, 1, figsize=(10, 9), sharey=True)
 fig.suptitle("mark_gaps styles", fontsize=14)
 

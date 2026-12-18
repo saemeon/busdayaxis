@@ -1,11 +1,9 @@
 """Weekends as flat plateaus
 =========================
 
-Hourly prices that do not move on Saturday and Sunday. The busdayaxis chart
-plots ``BusdayMap().to_busday(dates)`` on a quantitative axis, labelled by
-``busdayaxis.altair.x``: the weekends are cut out. Drag to pan, scroll to
-zoom. For comparison, Altair's temporal axis below shows each weekend as a
-flat plateau (shaded) that takes two days of width.
+busdayaxis plots ``BusdayMap().to_busday(dates)`` on a quantitative axis,
+labelled by ``busdayaxis.altair.x``: the weekends are cut out. Hourly prices
+that do not move on Saturday and Sunday. Drag to pan, scroll to zoom.
 """
 
 # %%

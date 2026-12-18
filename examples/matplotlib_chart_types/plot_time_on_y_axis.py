@@ -1,12 +1,11 @@
 """Time on the y axis
 ==================
 
-The problem: an order log of three trading venues, with time going down the
-page, as in a log viewer. On a date axis, the nights take most of the height
-and the orders of one day crowd into a thin band (left).
+With time going down the page, as in a log viewer, a date axis gives most of
+the height to the nights, and the orders of one day crowd into a thin band.
+The busday scale on the y axis gives each trading day the same height.
 
-The fix: the busday scale on the y axis, ``ax.set_yscale("busday", ...)``.
-Each trading day gets the same height (right).
+Orders on three trading venues over three days.
 
 .. code-block:: python
 

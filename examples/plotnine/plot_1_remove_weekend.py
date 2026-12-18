@@ -1,13 +1,10 @@
 """Problem: Weekends Show as Flat Plateaus
 =======================================
 
-The problem: on a daily or hourly price chart, every weekend is a flat
-plateau (or a long straight line), although nothing happened. Here,
-hourly prices that do not move on Saturday and Sunday: on plotnine's
-``scale_x_datetime`` (second chart) each weekend takes two sevenths of the width
-(shaded).
-
-The fix: ``scale_x_busday(BusdayMap())`` (first chart) leaves the weekends out.
+On a daily or hourly price chart, every weekend is a flat plateau (or a long
+straight line) that takes two sevenths of the width, although nothing happened.
+``scale_x_busday(BusdayMap())`` leaves the weekends out. Hourly prices that do
+not move on Saturday and Sunday.
 
 Core code:
 

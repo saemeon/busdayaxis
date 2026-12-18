@@ -1,11 +1,9 @@
 """A lunch break and a holiday
 ===========================
 
-Once the weekends are gone, the holidays of the exchange calendar (and the
-lunch break) still show as plateaus. Trading here is from 09:00 to 12:00 and
-13:30 to 17:00; Monday 20 January is a holiday. busdayaxis cuts all of them
-out, and its ticks skip the holiday. For comparison, dygraphs' date axis
-below, pauses shaded.
+Without the weekends, the exchange holidays and the lunch break still show as
+plateaus. busdayaxis cuts them out; its ticks skip the holiday. Trading from
+09:00 to 12:00 and 13:30 to 17:00; Monday 20 January is a holiday.
 """
 
 # %%

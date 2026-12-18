@@ -1,10 +1,7 @@
 """Locator Showcase
 ================
 
-The business-day locators side by side: each subplot shows the same intraday
-data with a different locator.
-
-Locators shown (top to bottom):
+The busdayaxis locators on the same data:
 
 - ``AutoDateLocator`` — automatic tick spacing
 - ``DayLocator`` — one tick per day (midnight)
@@ -23,7 +20,7 @@ import pandas as pd
 import busdayaxis
 
 # %%
-# Prepare dummy intraday data (Mon–Fri, 09:00–17:00)
+# Minute prices, Mon–Fri, 09:00–17:00.
 OPEN, CLOSE = 9, 17
 num_days = 5
 dates = pd.date_range("2025-01-06", periods=num_days * 24 * 60, freq="min")
@@ -33,7 +30,6 @@ returns[(dates.hour < OPEN) | (dates.hour >= CLOSE)] = 0.0
 prices = (1 + pd.Series(returns, index=dates)).cumprod()
 
 # %%
-# Build the figure — one subplot per locator
 locators = [
     ("AutoDateLocator", busdayaxis.AutoDateLocator()),
     ("DayLocator", busdayaxis.DayLocator()),

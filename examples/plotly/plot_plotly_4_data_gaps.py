@@ -1,12 +1,11 @@
 """Gaps in the data: a trading halt
 ================================
 
-Hourly prices from 09:00 to 17:00 on weekdays, but no data on Thursday
-9 January (a halt). Data mode (``BusdayMap(data=dates)``) cuts out the nights,
-the weekend and the halt, as far as the data shows them; each gap keeps one
-step. With ``spacing="equal"`` every data point gets the same width, on a
-numeric axis. For comparison, plotly's date axis below draws a straight line
-across the missing time.
+Data mode (``BusdayMap(data=dates)``) cuts out the nights, the weekend and the
+halt, as far as the data shows them; each gap keeps one step. With
+``spacing="equal"`` every data point gets the same width, on a numeric axis.
+Hourly prices, 09:00 to 17:00 on weekdays; no data on Thursday 9 January (a
+halt).
 """
 
 # %%

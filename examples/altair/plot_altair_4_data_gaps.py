@@ -1,11 +1,9 @@
 """Gaps in the data drawn as long lines
 ====================================
 
-Hourly prices with no data at night, at the weekend and on Thursday
-9 January (a trading halt). The busdayaxis chart uses data mode,
-``BusdayMap(data=dates)``, which cuts out what the data leaves out; each gap
-keeps one step. For comparison, Altair's temporal axis below draws long
-straight lines across the missing time (shaded).
+Data mode, ``BusdayMap(data=dates)``, cuts out what the data leaves out; each
+gap keeps one step. Hourly prices; no data at night, at the weekend and on
+Thursday 9 January (a trading halt).
 """
 
 # %%

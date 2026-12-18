@@ -1,15 +1,11 @@
 """Mark where time is left out
 ===========================
 
-A busday axis joins Friday's close to Monday's open. A reader may not see
-that time is left out there. ``busday_map.gaps(start, end)`` gives the date
-of each join: each session close and, in data mode, the middle of each data
-gap. A dotted line marks each join.
-
-On the date axis with ``rangebreaks`` (top), the lines go at the dates. On
-the numeric axis (bottom), they go at the positions,
-``busday_map.to_busday(gaps)``; the hover text shows the dates, kept in
-``customdata``.
+A busday axis joins Friday's close to Monday's open; a reader may not see that
+time is left out there. ``busday_map.gaps(start, end)`` gives the date of each
+join: each session close and, in data mode, the middle of each data gap. A
+dotted line marks each join: on a date axis with ``rangebreaks`` at the date,
+on a numeric axis at the position, ``busday_map.to_busday(gaps)``.
 
 .. code-block:: python
 

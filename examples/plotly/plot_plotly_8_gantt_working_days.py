@@ -1,11 +1,10 @@
 """Gantt chart in working days
 ===========================
 
-A project plan counts working days. ``rangebreaks`` cut the weekends and the
-holiday on Monday 20 January out of the axis of plotly's ``px.timeline``, so
-each bar is as long as its working days. For comparison, on the calendar axis
-below a task of five working days that crosses a weekend is drawn seven days
-long, and the holiday stretches the tasks around it.
+On a calendar axis, a task of five working days that crosses a weekend is drawn
+seven days long. ``rangebreaks`` cut the weekends and the holiday (Monday 20
+January) out of the axis of ``px.timeline``, so each bar is as long as its
+working days.
 
 .. code-block:: python
 

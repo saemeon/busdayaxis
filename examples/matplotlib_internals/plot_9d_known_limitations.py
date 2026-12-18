@@ -1,11 +1,10 @@
 """Problem with Non-Linear Scales and vlines
 =========================================
 
-If a non-linear x scale (``"busday"`` or ``"log"``, for example) is set
-*before* ``Axes.vlines``, Matplotlib can expand the axis limits too far and
-try to make a very large number of ticks. The cause seems to be how
-autoscaling handles the ``LineCollection`` of ``vlines``; it is not specific
-to ``busday``.
+If a non-linear x scale (such as ``"busday"`` or ``"log"``) is set *before*
+``Axes.vlines``, Matplotlib can expand the axis limits too far and try to make
+a very large number of ticks. The cause seems to be the autoscaling of the
+``LineCollection`` of ``vlines``; it is not specific to ``busday``.
 
 Workarounds
 -----------

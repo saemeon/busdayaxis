@@ -1,10 +1,9 @@
 """Remove weekends
 ===============
 
-Hourly prices that do not move on Saturday and Sunday. With busdayaxis the x
-values are ``BusdayMap().to_busday(dates)`` on a ``LinearScale``, and
-``busdayaxis.bqplot`` labels them. For comparison, bqplot's ``DateScale`` below
-shows each weekend as a flat plateau (shaded).
+busdayaxis puts ``BusdayMap().to_busday(dates)`` on a ``LinearScale`` as x, and
+``busdayaxis.bqplot`` labels the axis: the weekends are cut out. Hourly prices
+that do not move on Saturday and Sunday.
 """
 
 # %%

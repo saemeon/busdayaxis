@@ -25,12 +25,10 @@ while len(all_times) < n:
 bar_idx = pd.DatetimeIndex(all_times[:n])
 n = len(bar_idx)
 
-# Price data
 returns = rng.normal(0.0005, 0.005, n)
 trend = np.linspace(0, 0.08, n)
 close = 100 * (1 + trend + pd.Series(returns).cumsum()).values
 
-# OHLC
 open_ = np.roll(close, 1)
 open_[0] = close[0]
 high = np.maximum(open_, close) + rng.uniform(0.05, 0.15, n)
@@ -46,7 +44,6 @@ highest_high = pd.Series(high).rolling(14).max()
 stoch_k = 100 * (close - lowest_low) / (highest_high - lowest_low)
 stoch_d = stoch_k.rolling(3).mean()
 
-# Layout
 fig = plt.figure(figsize=(12, 8))
 gs = fig.add_gridspec(2, 1, height_ratios=[3, 1], hspace=0.05)
 

@@ -1,11 +1,9 @@
 """Business hours
 ==============
 
-On an intraday chart, the nights and the weekend take most of the width, and
-the trading hours are squeezed in between. Here, 15-minute prices, trading
-09:00 to 17:00: busdayaxis leaves the off-hours out. Zoom in to see hourly ticks.
-For comparison, the same prices on Bokeh's date axis below, off-hours
-shaded.
+On an intraday chart, the nights and the weekend take most of the width.
+busdayaxis leaves the off-hours out. 15-minute prices, trading 09:00 to 17:00.
+Zoom in to see hourly ticks.
 """
 
 # %%

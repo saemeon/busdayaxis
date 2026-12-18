@@ -1,17 +1,17 @@
 """Data Mode with Bars and Unknown Holidays
 ========================================
 
-Daily data often misses days that no calendar setting names: a local
-holiday, a closed exchange, a missing delivery. With the default busday
-scale, each of these days is an empty slot. In data mode the slot is gone.
+Daily data often misses days that no calendar setting names, such as a local
+holiday. On the default busday scale, each such day is an empty slot; in data
+mode, the slot is gone.
 
-Bars and scatter points count too: ``data="auto"`` reads bars by their
-centre. Half a typical step next to each data point stays to scale, so a bar
-next to a gap keeps its shape.
+``data="auto"`` also reads bars (by their centre) and scatter points. Half a
+typical step next to each data point stays to scale, so a bar next to a gap
+keeps its shape. To keep other artists (reference lines, spans) from
+counting, pass the data yourself: ``ax.set_xscale("busday", data=dates)``.
 
-You can also pass the data yourself, for example when the axes show other
-artists (reference lines, spans) that should not count:
-``ax.set_xscale("busday", data=dates)``.
+Daily flows; no data on 18 April, 21 April and 1 May, which are not passed as
+``holidays``.
 
 Core code:
 

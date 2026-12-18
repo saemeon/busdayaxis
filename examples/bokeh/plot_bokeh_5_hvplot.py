@@ -1,14 +1,11 @@
 """hvPlot: skip the missing data
 =============================
 
-hvPlot draws gaps in the data (nights, a weekend, a trading halt) as long
-lines, and has no option to skip them (people ask for a
-``skip_missing_data=True``). With busdayaxis, plot a column of business time
-from ``BusdayMap(data=dates, spacing="equal")`` as x: every data point gets
-the same width. The first plot takes fixed ticks from the ``xticks`` option;
-the second sets ticks that follow zoom in a hook. ``hover_cols=["date"]``
-shows the real date. For comparison, hvPlot's date axis at the end, gaps
-shaded with ``hv.VSpan``.
+hvPlot draws gaps in the data (nights, a weekend, a trading halt) as long lines
+and has no option to skip them (people ask for a ``skip_missing_data=True``).
+With busdayaxis, plot a column of business time from
+``BusdayMap(data=dates, spacing="equal")`` as x: every data point gets the
+same width. ``hover_cols=["date"]`` shows the real date.
 """
 
 # %%

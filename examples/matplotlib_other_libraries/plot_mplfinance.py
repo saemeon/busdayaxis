@@ -1,18 +1,21 @@
 """mplfinance: gaps in the data itself
 ===================================
 
-The problem: hourly candles with gaps that no calendar knows about: a
-trading halt on Thursday from 11:00 to 14:00, and a Monday with no data. With
-dates on the axis (``show_nontrading=True``), each gap is an empty stretch
-(top, shaded), next to the nights and the weekend.
+With ``data="auto"``, the busday scale takes the times from the plotted
+candles and leaves out every stretch without data, also gaps that no calendar
+knows about. Each gap keeps the width of one candle.
 
-The fix: data mode, ``data="auto"``. The busday scale takes the times from
-the plotted candles and leaves out every stretch without data, so each gap
-keeps the width of one candle (bottom). Set the scale after ``mpf.plot``: the
-candles must already be on the axes, and Matplotlib autoscales collections
-badly on a non-linear scale set before (see the known limitations). Give the
-candles a narrow width: mplfinance sizes them from calendar time, and data
-mode reads the corners of each candle, which must stay close to its time.
+- Set the scale after ``mpf.plot``: the candles must already be on the axes,
+  and Matplotlib autoscales collections badly on a non-linear scale set before
+  (see the known limitations).
+- Give the candles a narrow width: mplfinance sizes them from calendar time,
+  and data mode reads the corners of each candle, which must stay close to its
+  time.
+- Pass ``show_nontrading=True``: without it, mplfinance plots row numbers, not
+  dates, and the busday scale does not apply.
+
+Hourly candles, 09:00 to 17:00; a trading halt on Thursday from 11:00 to
+14:00, and no data on Monday.
 
 .. code-block:: python
 
@@ -25,9 +28,6 @@ mode reads the corners of each candle, which must stay close to its time.
     )
     ax.set_xscale("busday", data="auto")
 
-
-Without ``show_nontrading=True`` mplfinance plots row numbers, not dates, and
-the busday scale does not apply.
 """
 
 # %%

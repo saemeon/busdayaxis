@@ -1,9 +1,8 @@
 """Remove Weekends
 ===============
 
-By default, the busday scale collapses weekends (Sat–Sun) to zero width.
-The price line goes from Friday 24:00 straight to Monday 00:00, without the
-flat segments of the calendar axis.
+By default, the busday scale collapses weekends (Sat–Sun) to zero width:
+Friday 24:00 meets Monday 00:00.
 
 Core code:
 

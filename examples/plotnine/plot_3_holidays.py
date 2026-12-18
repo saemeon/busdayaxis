@@ -1,15 +1,11 @@
 """Problem: Holidays Still Show Next to the Weekends
 =================================================
 
-The problem: with the weekends left out, the exchange holidays still show
-as flat plateaus. Here, hourly prices around Christmas and New Year
-2024/25 that move only on NYSE trading days. The NYSE was closed on
-25 December, 1 January and 9 January (a national day of mourning). On
-plotnine's ``scale_x_datetime`` (last chart) weekends and holidays are plateaus
-(shaded); without weekends (middle) the holidays remain.
-
-The fix: ``holidays_from_exchange`` reads the holidays from the exchange
-calendar, and ``scale_x_busday`` (first chart) leaves them out as well.
+With the weekends left out, the exchange holidays still show as flat plateaus.
+``holidays_from_exchange`` reads the holidays from the exchange calendar, and
+``scale_x_busday`` leaves them out as well. Hourly prices that move only on
+NYSE trading days, around Christmas and New Year 2024/25; the NYSE was closed
+on 25 December, 1 January and 9 January (a national day of mourning).
 
 Core code:
 
@@ -22,9 +18,7 @@ Core code:
     busday_map = busdayaxis.BusdayMap(weekmask=cal.weekmask, holidays=holidays)
     ggplot(df, aes("time", "price")) + geom_line() + scale_x_busday(busday_map)
 
-
-This example needs ``pandas_market_calendars`` (``exchange_calendars`` works
-too).
+Needs ``pandas_market_calendars`` (``exchange_calendars`` works too).
 """
 
 # %%

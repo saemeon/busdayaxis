@@ -2,12 +2,11 @@
 ===================================
 
 The usual way to drop the gaps in Bokeh is to plot against the row number and
-write the dates into the labels. Bokeh then puts ticks at round row numbers
-(0, 20, 40, ...), so the labels land on arbitrary times (Wed 13:45) instead
-of day starts and round hours, and zoomed in, ticks between two rows show
-bare numbers. busdayaxis, on the same 15-minute prices from 09:00 to 17:00,
-puts ticks at day starts and round business hours that follow zoom
-(``zoom_ticker``). For comparison, the row-number workaround below.
+write the dates into the labels. Bokeh then puts ticks at round row numbers (0,
+20, 40, ...), so the labels land on arbitrary times (Wed 13:45), and zoomed in,
+ticks between two rows show bare numbers. busdayaxis puts ticks at day starts
+and round business hours that follow zoom (``zoom_ticker``). 15-minute prices,
+09:00 to 17:00.
 """
 
 # %%

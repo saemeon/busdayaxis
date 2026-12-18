@@ -1,15 +1,12 @@
 """Prophet: a forecast drawn across weekends
 =========================================
 
-The problem: daily sales on weekdays only, and a Prophet forecast for the
-next weeks, also on weekdays only. ``model.plot`` draws on a date axis, so
-the forecast and its band run straight across every weekend (top, shaded),
-where there is neither data nor forecast.
+``model.plot`` draws on a date axis, so a forecast of weekday data runs
+straight across every weekend. ``model.plot`` returns a Matplotlib figure, or
+draws on the axes you pass: set the busday scale on them. For the plotly
+figure of ``prophet.plot.plot_plotly``, use ``busdayaxis.plotly.rangebreaks``.
 
-The fix: ``model.plot`` returns a Matplotlib figure, or draws on the axes you
-pass. Set the busday scale on them (bottom). For the plotly figure of
-``prophet.plot.plot_plotly``, cut out the same time with
-``busdayaxis.plotly.rangebreaks``.
+Daily sales on weekdays, with a forecast for the next three weeks.
 
 .. code-block:: python
 
@@ -17,6 +14,8 @@ pass. Set the busday scale on them (bottom). For the plotly figure of
     ax.set_xscale("busday")
 
     # plotly
+    from busdayaxis import plotly as bplotly
+
     fig = plot_plotly(model, forecast)
     fig.update_xaxes(rangebreaks=bplotly.rangebreaks(busdayaxis.BusdayMap()))
 

@@ -18,14 +18,12 @@ dates = pd.bdate_range("2025-01-02", periods=5)
 times = [d + pd.Timedelta(hours=h) for d in dates for h in hours]
 bar_idx = pd.DatetimeIndex(times)
 
-# Generate OHLC with random walk
 returns = rng.normal(0, 0.002, len(bar_idx))
 close = 100 * (1 + pd.Series(returns, index=bar_idx)).cumprod()
 open_ = close.shift(1).fillna(100)
 high = np.maximum(open_.values, close.values) + rng.uniform(0.01, 0.15, len(bar_idx))
 low = np.minimum(open_.values, close.values) - rng.uniform(0.01, 0.15, len(bar_idx))
 
-# Colours from close vs open
 colors = [
     "green" if c >= o else "red"
     for c, o in zip(close.values, open_.values, strict=True)
@@ -33,7 +31,6 @@ colors = [
 body_bottom = np.minimum(open_.values, close.values)
 body_height = np.abs(close.values - open_.values)
 
-# Volume (random, scaled)
 volume = rng.integers(1000, 5000, len(bar_idx))
 
 # SMA indicator

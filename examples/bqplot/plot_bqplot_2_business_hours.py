@@ -1,9 +1,8 @@
 """Business hours
 ==============
 
-15-minute prices that move only from 09:00 to 17:00, Monday to Friday.
-busdayaxis cuts out the nights and the weekend. For comparison, on bqplot's
-``DateScale`` below they are plateaus (shaded) that take most of the width.
+busdayaxis cuts out the nights and the weekend. 15-minute prices that move only
+from 09:00 to 17:00, Monday to Friday.
 """
 
 # %%

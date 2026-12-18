@@ -1,13 +1,11 @@
 """Heatmap by business hour
 ========================
 
-The problem: a heatmap of trading volume per half hour, for five stocks over
-two weeks. On a date axis, the nights and the weekend take three quarters of
-the width and stay empty (top).
+In a heatmap on a date axis, the nights and the weekend take three quarters
+of the width and stay empty. The busday scale with ``bushours=(9, 17)`` gives
+every half hour of trading the same width.
 
-The fix: the busday scale with ``bushours=(9, 17)``. Every half hour of
-trading gets the same width, and ``mark_gaps`` marks where the nights and the
-weekend were (bottom).
+Trading volume per half hour, five stocks, two weeks.
 
 .. code-block:: python
 
