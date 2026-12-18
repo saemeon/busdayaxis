@@ -1,4 +1,5 @@
-"""# Centering Day Labels with MidBusdayLocator
+"""Centering Day Labels with MidBusdayLocator
+==========================================
 
 ``MidBusdayLocator`` places one tick at the midpoint of each business session.
 This is useful for day labels on the minor axis: the label sits visually
@@ -6,10 +7,11 @@ centered inside the session rather than at 12:00.
 
 Core code:
 
-```python
-ax.xaxis.set_minor_locator(busdayaxis.MidBusdayLocator())
-ax.xaxis.set_minor_formatter(mdates.DateFormatter("%a"))
-```
+.. code-block:: python
+
+    ax.xaxis.set_minor_locator(busdayaxis.MidBusdayLocator())
+    ax.xaxis.set_minor_formatter(mdates.DateFormatter("%a"))
+
 """
 
 # %%

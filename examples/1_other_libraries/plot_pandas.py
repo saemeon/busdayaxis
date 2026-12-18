@@ -1,4 +1,5 @@
-"""# pandas .plot: nights in an intraday chart
+"""pandas .plot: nights in an intraday chart
+=========================================
 
 The problem: an hourly price that moves only from 09:00 to 17:00 on weekdays.
 On a date axis, nights and the weekend take most of the width and show as
@@ -7,10 +8,11 @@ flat plateaus (top, shaded); the trading hours are squeezed.
 The fix: set the busday scale with the business hours (bottom). Each trading
 hour gets the same width.
 
-```python
-series.plot(ax=ax, x_compat=True)
-ax.set_xscale("busday", bushours=(9, 17))
-```
+.. code-block:: python
+
+    series.plot(ax=ax, x_compat=True)
+    ax.set_xscale("busday", bushours=(9, 17))
+
 
 Pass ``x_compat=True``. For a regular index (business days or hourly data,
 with or without ``index.freq``) pandas plots periods instead of dates, and the

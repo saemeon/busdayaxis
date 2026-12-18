@@ -1,11 +1,12 @@
 """Remove weekends
+===============
 
-Hourly prices that do not move on Saturday and Sunday. `rangebreaks` from a
-`BusdayMap` cut the weekends out of plotly's date axis. For comparison, the
+Hourly prices that do not move on Saturday and Sunday. ``rangebreaks`` from a
+``BusdayMap`` cut the weekends out of plotly's date axis. For comparison, the
 plain date axis below shows each weekend as a flat plateau (shaded).
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_plotly_1_remove_weekend.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_plotly_1_remove_weekend.png"
 
 # %%
 # busdayaxis: weekends cut out

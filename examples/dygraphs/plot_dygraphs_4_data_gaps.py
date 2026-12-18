@@ -1,15 +1,16 @@
 """Gaps in the data: a trading halt
+================================
 
 Where the data itself has gaps (a halt, a missing day, nights without
 quotes), the chart draws long straight lines across the missing time. The
 data: hourly prices from 09:00 to 17:00 on weekdays, but no data on Thursday
-9 January (a halt). Data mode (`BusdayMap(data=dates)`) cuts out the nights,
+9 January (a halt). Data mode (``BusdayMap(data=dates)``) cuts out the nights,
 the weekend and the halt, as far as the data shows them; each gap keeps one
 step. With ``spacing="equal"`` every data point gets the same width. For
 comparison, dygraphs' date axis at the end, gaps shaded.
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_dygraphs_4_data_gaps.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_dygraphs_4_data_gaps.png"
 
 # %%
 # busdayaxis: data mode

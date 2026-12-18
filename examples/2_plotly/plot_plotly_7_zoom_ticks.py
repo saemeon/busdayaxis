@@ -1,15 +1,16 @@
 """Ticks that follow zoom and pan
+==============================
 
-`tickvals` labels the axis once. When you zoom in, plotly keeps those ticks:
-a day view still shows only the weekly ticks. `zoom_ticks` gives a script
+``tickvals`` labels the axis once. When you zoom in, plotly keeps those ticks:
+a day view still shows only the weekly ticks. ``zoom_ticks`` gives a script
 that labels the axis again after each zoom and pan, with the ticks that
-`BusdayMap.ticks` gives the new view: months, days, hours or minutes.
+``BusdayMap.ticks`` gives the new view: months, days, hours or minutes.
 
 Zoom into the chart below (drag over a few days, then over an hour), or pan
 it. Double-click to go back.
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_plotly_7_zoom_ticks.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_plotly_7_zoom_ticks.png"
 
 # %%
 # busdayaxis: ticks for each zoom

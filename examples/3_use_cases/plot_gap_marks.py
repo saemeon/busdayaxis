@@ -1,4 +1,5 @@
-"""# Mark where time is left out (plotly)
+"""Mark where time is left out (plotly)
+====================================
 
 A busday axis joins Friday's close to Monday's open. A reader may not see
 that time was left out there. ``busday_map.gaps(start, end)`` gives the date
@@ -10,14 +11,15 @@ the numeric axis (bottom), they go at the positions,
 ``busday_map.to_busday(gaps)``; the hover text shows the dates, kept in
 ``customdata``.
 
-```python
-gaps = busday_map.gaps(start, end)
-for x in busday_map.to_busday(gaps):
-    fig.add_vline(x=x, line={"dash": "dot", "width": 1, "color": "grey"})
-```
+.. code-block:: python
+
+    gaps = busday_map.gaps(start, end)
+    for x in busday_map.to_busday(gaps):
+        fig.add_vline(x=x, line={"dash": "dot", "width": 1, "color": "grey"})
+
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_gap_marks.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_gap_marks.png"
 
 # %%
 import numpy as np

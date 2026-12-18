@@ -1,4 +1,5 @@
 """A lunch break and a holiday
+===========================
 
 Trading from 09:00 to 12:00 and 13:30 to 17:00; Monday 20 January is a
 holiday. busdayaxis cuts the lunch breaks, nights, weekend and holiday out of
@@ -6,7 +7,7 @@ plotly's date axis, and its ticks skip the holiday. For comparison, on the
 plain date axis below all of them are plateaus.
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_plotly_3_lunch_and_holiday.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_plotly_3_lunch_and_holiday.png"
 
 # %%
 # busdayaxis: lunch break and holiday cut out

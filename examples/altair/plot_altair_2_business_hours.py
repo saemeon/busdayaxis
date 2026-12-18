@@ -1,4 +1,5 @@
 """Nights take most of the width
+=============================
 
 Intraday prices with trading hours from 09:00 to 17:00. The busdayaxis chart
 uses ``BusdayMap(bushours=(9, 17))``: the nights and the weekend are cut out,
@@ -7,7 +8,7 @@ axis below gives most of the width to the nights and the weekend (shaded);
 the trading hours are squeezed between flat plateaus.
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_altair_2_business_hours.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_altair_2_business_hours.png"
 
 # %%
 # busdayaxis: nights and weekend cut out

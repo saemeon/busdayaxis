@@ -1,17 +1,18 @@
 """Business hours, with a crosshair readout
+========================================
 
 15-minute prices that move only from 09:00 to 17:00, Monday to Friday.
 busdayaxis cuts the nights and the weekend out; its ticks follow pan and
-zoom. For comparison, on pyqtgraph's `DateAxisItem` below the nights and the
+zoom. For comparison, on pyqtgraph's ``DateAxisItem`` below the nights and the
 weekend are plateaus (shaded) that take most of the width.
 
 The x values are business days, so a mouse position is a float, not a date.
-`BusdayAxisItem.datetime_at` turns it back into a datetime: here a crosshair
+``BusdayAxisItem.datetime_at`` turns it back into a datetime: here a crosshair
 that shows the time under the mouse. In the docs picture the crosshair sits
 at one fixed point.
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_pyqtgraph_2_business_hours.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_pyqtgraph_2_business_hours.png"
 
 # %%
 # busdayaxis: nights and the weekend cut out

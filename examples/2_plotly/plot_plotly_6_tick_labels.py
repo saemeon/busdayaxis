@@ -1,13 +1,14 @@
 """Tick labels on an axis with the weekends and holidays cut out
+=============================================================
 
-`tickvals` puts the ticks on business days only, evenly spaced. For
+``tickvals`` puts the ticks on business days only, evenly spaced. For
 comparison: with rangebreaks alone, plotly still places its ticks in calendar
 time. Ticks on a cut-out day (a weekend or holiday) move to the edge of the
 break, where they crowd their neighbours and name dates that are not on the
 axis.
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_plotly_6_tick_labels.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_plotly_6_tick_labels.png"
 
 # %%
 # busdayaxis: rangebreaks and tickvals

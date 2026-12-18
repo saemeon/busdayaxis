@@ -1,4 +1,5 @@
-"""# Multiple Intervals Per Day (Lunch Break)
+"""Multiple Intervals Per Day (Lunch Break)
+========================================
 
 ``bushours`` accepts a list of ``(start, end)`` tuples to define multiple active
 sessions per day. Gaps between intervals — such as a lunch break — are collapsed
@@ -6,9 +7,10 @@ on the axis just like overnight gaps or weekends.
 
 Core code:
 
-```python
-ax.set_xscale("busday", bushours=[(9, 12), (13, 17)])
-```
+.. code-block:: python
+
+    ax.set_xscale("busday", bushours=[(9, 12), (13, 17)])
+
 """
 
 # %%

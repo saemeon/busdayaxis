@@ -1,13 +1,14 @@
 """A quarter of intraday data: tick labels
+=======================================
 
 Half-hourly prices for three months, with a lunch break: 125 breaks. ECharts
 labels both edges of every break, and with this many breaks the labels pile
-up into a black band. `axis` hides the break marks and puts the busdayaxis
+up into a black band. ``axis`` hides the break marks and puts the busdayaxis
 ticks on the axis instead (``customValues`` with a JavaScript formatter). For
 comparison, the chart below has the same breaks with ECharts' own labels.
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_echarts_5_many_breaks.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_echarts_5_many_breaks.png"
 
 # %%
 # busdayaxis: breaks and busdayaxis ticks

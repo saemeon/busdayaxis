@@ -1,14 +1,15 @@
 """A holiday next to the weekend, and a lunch break
+================================================
 
 A chart cleaned of weekends still shows exchange holidays, and an intraday
 chart shows the lunch break. Trading here is from 09:00 to 12:00 and 13:30 to
 17:00, and Monday 20 January is a holiday. busdayaxis leaves out the holiday
 together with the weekend, and the lunch breaks. Here the ticks are fixed
-(`fixed_ticker`, plain values): they do not change when you zoom. For
+(``fixed_ticker``, plain values): they do not change when you zoom. For
 comparison, the same prices on Bokeh's date axis below, pauses shaded.
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_bokeh_3_lunch_and_holiday.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_bokeh_3_lunch_and_holiday.png"
 
 # %%
 # busdayaxis: lunch break and holiday left out

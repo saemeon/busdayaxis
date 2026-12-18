@@ -1,12 +1,13 @@
 """Remove weekends
+===============
 
 Hourly prices that do not move on Saturday and Sunday. With busdayaxis the x
-values are ``BusdayMap().to_busday(dates)``, and `BusdayAxisItem` labels
-them: the weekends are cut out. For comparison, on pyqtgraph's `DateAxisItem`
+values are ``BusdayMap().to_busday(dates)``, and ``BusdayAxisItem`` labels
+them: the weekends are cut out. For comparison, on pyqtgraph's ``DateAxisItem``
 below each weekend is a flat plateau (shaded).
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_pyqtgraph_1_remove_weekend.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_pyqtgraph_1_remove_weekend.png"
 
 # %%
 # busdayaxis: weekends cut out

@@ -138,10 +138,10 @@ ignore = ["E203", "D100", "D104", "D107", "RUF001", "RUF002", "RUF003", "ANN401"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["ANN", "D"]
-# Gallery titles are Markdown headings, without a full stop; the gallery shows
-# the chart that ends a code block (B018).
+# Gallery titles are reST titles: underlined (D205), without a full stop (D400);
+# the gallery shows the chart that ends a code block (B018).
 # Example code stays short to read: no annotations, plain loops.
-"examples/**" = ["D400", "B018", "ANN", "PERF401"]
+"examples/**" = ["D205", "D400", "B018", "ANN", "PERF401"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"

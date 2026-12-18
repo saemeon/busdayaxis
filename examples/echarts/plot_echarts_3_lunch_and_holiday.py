@@ -1,4 +1,5 @@
 """A lunch break, a holiday and a half-hour open
+=============================================
 
 Trading from 09:30 to 12:00 and 13:30 to 17:00; Monday 20 January is a
 holiday. ECharts breaks have no weekmask, no repeat and no holiday calendar;
@@ -7,11 +8,11 @@ comparison, on ECharts' plain time axis below the lunch breaks, nights,
 weekend and holiday are plateaus (shaded).
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_echarts_3_lunch_and_holiday.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_echarts_3_lunch_and_holiday.png"
 
 # %%
 # busdayaxis: lunch break, holiday and the 09:30 open cut out
-# ------------------------------------------------------------
+# -----------------------------------------------------------
 
 import numpy as np
 import pandas as pd

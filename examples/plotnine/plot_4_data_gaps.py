@@ -1,4 +1,5 @@
-"""# Problem: Gaps in the Data Drawn as Long Lines
+"""Problem: Gaps in the Data Drawn as Long Lines
+=============================================
 
 The problem: when the data itself has gaps (a trading halt, missing days,
 irregular timestamps), the plot draws long straight lines across the missing
@@ -13,10 +14,11 @@ width, and the axis keeps its date labels.
 
 Core code:
 
-```python
-busday_map = busdayaxis.BusdayMap(data=df["time"])  # or spacing="equal"
-ggplot(df, aes("time", "price")) + geom_line() + scale_x_busday(busday_map)
-```
+.. code-block:: python
+
+    busday_map = busdayaxis.BusdayMap(data=df["time"])  # or spacing="equal"
+    ggplot(df, aes("time", "price")) + geom_line() + scale_x_busday(busday_map)
+
 """
 
 # %%

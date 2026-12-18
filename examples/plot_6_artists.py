@@ -1,4 +1,5 @@
-"""# Multiple Different Artists
+"""Multiple Different Artists
+==========================
 
 Most standard Matplotlib artists work on the busday scale.
 """

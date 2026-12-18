@@ -1,4 +1,6 @@
-"""# Multi-Panel Financial Chart"""
+"""Multi-Panel Financial Chart
+===========================
+"""
 
 # %%
 import matplotlib.dates as mdates

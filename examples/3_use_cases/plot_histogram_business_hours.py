@@ -1,4 +1,5 @@
-"""# Histogram of events in business time (seaborn)
+"""Histogram of events in business time (seaborn)
+==============================================
 
 The problem: the times of support tickets over one week, all within office
 hours (08:00 to 18:00). ``sns.histplot`` makes bins of equal calendar time,
@@ -10,10 +11,11 @@ on the axis scale, so every bin covers the same business time: 50 bins of
 one business hour each (bottom). Set after ``histplot``, the scale would only
 squeeze the empty bins to zero width.
 
-```python
-ax.set_xscale("busday", bushours=(8, 18))
-sns.histplot(x=times, bins=50, ax=ax)
-```
+.. code-block:: python
+
+    ax.set_xscale("busday", bushours=(8, 18))
+    sns.histplot(x=times, bins=50, ax=ax)
+
 """
 
 # %%

@@ -1,4 +1,5 @@
 """Plot against the row number: tick labels at odd times
+=====================================================
 
 A common way to cut off-time is to plot against the row number and label the
 axis with the date of each row. The gaps are gone, but the ticks fall on
@@ -8,7 +9,7 @@ its ticks on day starts and round hours, and they follow zoom. For
 comparison, the row-number workaround below.
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_dygraphs_5_row_number.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_dygraphs_5_row_number.png"
 
 # %%
 # busdayaxis: ticks at day starts and round hours

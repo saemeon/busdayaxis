@@ -1,4 +1,5 @@
 """A lunch break and a holiday
+===========================
 
 Once the weekends are gone, the holidays of the exchange calendar (and the
 lunch break) still show as plateaus. Trading here is from 09:00 to 12:00 and
@@ -7,11 +8,11 @@ out, and its ticks skip the holiday. For comparison, dygraphs' date axis
 below, pauses shaded.
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_dygraphs_3_lunch_and_holiday.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_dygraphs_3_lunch_and_holiday.png"
 
 # %%
 # busdayaxis: lunch break and holiday cut out
-# --------------------------------------------
+# -------------------------------------------
 
 import numpy as np
 import pandas as pd

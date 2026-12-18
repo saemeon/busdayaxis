@@ -1,4 +1,5 @@
-"""# Per-Day Business Hours
+"""Per-Day Business Hours
+======================
 
 Each weekday can be configured to have different bushours. To do so, pass a ``bushours``
 dict where each key is a weekday name and the value is a tuple of
@@ -11,15 +12,16 @@ are all equivalent.
 
 Core code:
 
-```python
-ax.set_xscale("busday", bushours={
-    "Mon": (9, 17),
-    "Tue": (9, 17),
-    "Wed": (9, 12),
-    "Thu": (9, 22),
-    "Fri": (9, 12),
-})
-```
+.. code-block:: python
+
+    ax.set_xscale("busday", bushours={
+        "Mon": (9, 17),
+        "Tue": (9, 17),
+        "Wed": (9, 12),
+        "Thu": (9, 22),
+        "Fri": (9, 12),
+    })
+
 """
 
 # %%

@@ -1,4 +1,5 @@
-"""# Mark Gap Boundaries
+"""Mark Gap Boundaries
+===================
 
 ``busdayaxis.mark_gaps`` draws visual indicators at every point where the axis
 collapses a gap — end of session, overnight, weekend, or holiday. This signals to
@@ -12,11 +13,12 @@ Three styles are available:
 
 Core code:
 
-```python
-busdayaxis.mark_gaps(ax)                        # vline (default)
-busdayaxis.mark_gaps(ax, style="broken")        # slash marks only
-busdayaxis.mark_gaps(ax, style="both")          # combined
-```
+.. code-block:: python
+
+    busdayaxis.mark_gaps(ax)                        # vline (default)
+    busdayaxis.mark_gaps(ax, style="broken")        # slash marks only
+    busdayaxis.mark_gaps(ax, style="both")          # combined
+
 """
 
 # %%

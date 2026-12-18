@@ -1,4 +1,5 @@
-"""# Problem: Holidays Still Show Next to the Weekends
+"""Problem: Holidays Still Show Next to the Weekends
+=================================================
 
 The problem: with the weekends left out, the exchange holidays still show
 as flat plateaus. Here, hourly prices around Christmas and New Year
@@ -12,13 +13,14 @@ calendar, and ``scale_x_busday`` (bottom) leaves them out as well.
 
 Core code:
 
-```python
-import pandas_market_calendars as mcal
+.. code-block:: python
 
-holidays = busdayaxis.holidays_from_exchange(mcal.get_calendar("NYSE"), start, end)
-busday_map = busdayaxis.BusdayMap(holidays=holidays)
-ggplot(df, aes("time", "price")) + geom_line() + scale_x_busday(busday_map)
-```
+    import pandas_market_calendars as mcal
+
+    holidays = busdayaxis.holidays_from_exchange(mcal.get_calendar("NYSE"), start, end)
+    busday_map = busdayaxis.BusdayMap(holidays=holidays)
+    ggplot(df, aes("time", "price")) + geom_line() + scale_x_busday(busday_map)
+
 
 This example needs ``pandas_market_calendars`` (``exchange_calendars`` works
 too).

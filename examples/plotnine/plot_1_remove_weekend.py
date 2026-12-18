@@ -1,4 +1,5 @@
-"""# Problem: Weekends Show as Flat Plateaus
+"""Problem: Weekends Show as Flat Plateaus
+=======================================
 
 The problem: on a daily or hourly price chart, every weekend is a flat
 plateau (or a long straight line), although nothing happened. Here,
@@ -10,9 +11,10 @@ The fix: ``scale_x_busday(BusdayMap())`` (below) leaves the weekends out.
 
 Core code:
 
-```python
-ggplot(df, aes("time", "price")) + geom_line() + scale_x_busday(BusdayMap())
-```
+.. code-block:: python
+
+    ggplot(df, aes("time", "price")) + geom_line() + scale_x_busday(BusdayMap())
+
 """
 
 # %%

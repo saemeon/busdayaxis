@@ -1,4 +1,5 @@
-"""# seaborn: weekends in a daily price chart
+"""seaborn: weekends in a daily price chart
+========================================
 
 The problem: daily closes exist only on weekdays, but a date axis keeps the
 weekends. seaborn draws a long straight line across each weekend (top,
@@ -7,10 +8,11 @@ shaded), which looks like a price move that never happened.
 The fix: set the busday scale after seaborn has drawn. Weekends take no width
 and each trading day gets the same width (bottom).
 
-```python
-sns.lineplot(data=df, x="date", y="close", hue="stock", ax=ax)
-ax.set_xscale("busday")
-```
+.. code-block:: python
+
+    sns.lineplot(data=df, x="date", y="close", hue="stock", ax=ax)
+    ax.set_xscale("busday")
+
 """
 
 # %%

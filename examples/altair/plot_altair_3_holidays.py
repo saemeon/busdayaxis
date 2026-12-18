@@ -1,4 +1,5 @@
 """Holidays next to the weekends
+=============================
 
 Hourly prices around Christmas and New Year 2024/25. The NYSE was closed on
 25 December, 1 January and 9 January (a national day of mourning). The
@@ -12,7 +13,7 @@ This example needs ``pandas_market_calendars`` (``exchange_calendars`` works
 too).
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_altair_3_holidays.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_altair_3_holidays.png"
 
 # %%
 # busdayaxis: weekends and holidays cut out

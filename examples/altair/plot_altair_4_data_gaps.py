@@ -1,4 +1,5 @@
 """Gaps in the data drawn as long lines
+====================================
 
 Hourly prices with no data at night, at the weekend and on Thursday
 9 January (a trading halt). The busdayaxis chart uses data mode,
@@ -7,7 +8,7 @@ keeps one step. For comparison, Altair's temporal axis below draws long
 straight lines across the missing time (shaded).
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_altair_4_data_gaps.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_altair_4_data_gaps.png"
 
 # %%
 # busdayaxis: data mode

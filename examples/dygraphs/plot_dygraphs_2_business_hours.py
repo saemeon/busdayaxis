@@ -1,4 +1,5 @@
 """Business hours
+==============
 
 On an intraday chart, the nights and the weekend take most of the width, and
 the trading hours are squeezed between them. busdayaxis cuts them out of
@@ -7,11 +8,11 @@ ticks follow zoom. For comparison, dygraphs' date axis below, where the
 nights and the weekend are plateaus (shaded).
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_dygraphs_2_business_hours.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_dygraphs_2_business_hours.png"
 
 # %%
 # busdayaxis: nights and weekend left out
-# ----------------------------------------
+# ---------------------------------------
 
 import numpy as np
 import pandas as pd

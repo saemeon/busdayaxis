@@ -1,21 +1,22 @@
 """A lunch break and a holiday
+===========================
 
 The problem: once the weekends are gone, the holidays of the exchange
 calendar (and the lunch break) still show as plateaus.
 
 Trading from 09:00 to 12:00 and 13:30 to 17:00; Monday 20 January is a
 holiday. busdayaxis cuts out the lunch breaks, nights, weekend and holiday,
-and its ticks skip the holiday. For comparison, on bqplot's `DateScale` below
+and its ticks skip the holiday. For comparison, on bqplot's ``DateScale`` below
 they are plateaus (shaded).
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_bqplot_3_lunch_and_holiday.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_bqplot_3_lunch_and_holiday.png"
 
 # %%
 # busdayaxis: lunch break and holiday cut out
 # -------------------------------------------
 #
-# `busdayaxis.bqplot.link_zoom` recomputes the ticks on pan and zoom when a
+# ``busdayaxis.bqplot.link_zoom`` recomputes the ticks on pan and zoom when a
 # kernel runs. In the static page of the docs they stay fixed.
 
 import warnings

@@ -1,18 +1,20 @@
-"""# seaborn.objects: nights and a weekend in an intraday chart
+"""seaborn.objects: nights and a weekend in an intraday chart
+==========================================================
 
 The problem: an hourly price, traded from 09:00 to 17:00 on weekdays. On a
-date axis, `so.Plot` draws long straight lines across each night and the
+date axis, ``so.Plot`` draws long straight lines across each night and the
 weekend (top, shaded).
 
-The fix: the scale `busdayaxis.seaborn.Busday`, set like `so.Temporal`
+The fix: the scale ``busdayaxis.seaborn.Busday``, set like ``so.Temporal``
 (bottom). seaborn sets the busday scale on the axes, and each trading hour
 gets the same width.
 
-```python
-from busdayaxis.seaborn import Busday
+.. code-block:: python
 
-so.Plot(df, x="time", y="price").add(so.Line()).scale(x=Busday(bushours=(9, 17)))
-```
+    from busdayaxis.seaborn import Busday
+
+    so.Plot(df, x="time", y="price").add(so.Line()).scale(x=Busday(bushours=(9, 17)))
+
 """
 
 # %%

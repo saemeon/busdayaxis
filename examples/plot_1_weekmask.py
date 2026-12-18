@@ -1,4 +1,5 @@
-"""# Custom Work Week
+"""Custom Work Week
+================
 
 A ``weekmask`` string defines which days are business days.
 The string must be compatible with ``np.is_busday``.
@@ -8,9 +9,10 @@ are collapsed, while Sunday is treated as a normal business day.
 
 Core code:
 
-```python
-ax.set_xscale("busday", weekmask="Sun Mon Tue Wed Thu")
-```
+.. code-block:: python
+
+    ax.set_xscale("busday", weekmask="Sun Mon Tue Wed Thu")
+
 """
 
 # %%

@@ -1,4 +1,5 @@
-"""# Problem: Nights Take Most of the Width
+"""Problem: Nights Take Most of the Width
+======================================
 
 The problem: on an intraday chart, the nights and the weekend take most of
 the width, and the trading sessions are squeezed into narrow strips. Here,
@@ -10,10 +11,11 @@ off-hours and the weekend out.
 
 Core code:
 
-```python
-busday_map = busdayaxis.BusdayMap(bushours=(9, 17))
-ggplot(df, aes("time", "price")) + geom_line() + scale_x_busday(busday_map)
-```
+.. code-block:: python
+
+    busday_map = busdayaxis.BusdayMap(bushours=(9, 17))
+    ggplot(df, aes("time", "price")) + geom_line() + scale_x_busday(busday_map)
+
 """
 
 # %%

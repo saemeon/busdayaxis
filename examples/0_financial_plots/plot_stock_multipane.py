@@ -1,4 +1,6 @@
-"""# Multi-Pane Stock Chart"""
+"""Multi-Pane Stock Chart
+======================
+"""
 
 # %%
 import matplotlib.dates as mdates

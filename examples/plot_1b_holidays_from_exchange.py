@@ -1,4 +1,5 @@
-"""# Holidays from Exchange Calendar
+"""Holidays from Exchange Calendar
+===============================
 
 ``busdayaxis.holidays_from_exchange`` builds the ``holidays=`` list automatically
 from a real exchange calendar, so you don't have to maintain the dates by hand.
@@ -17,12 +18,13 @@ function duck-types the calendar object and picks the right calling convention.
 
 Core code:
 
-```python
-import pandas_market_calendars as mcal
-cal = mcal.get_calendar("NYSE")
-holidays = busdayaxis.holidays_from_exchange(cal, "2025-01-01", "2025-01-31")
-ax.set_xscale("busday", holidays=holidays)
-```
+.. code-block:: python
+
+    import pandas_market_calendars as mcal
+    cal = mcal.get_calendar("NYSE")
+    holidays = busdayaxis.holidays_from_exchange(cal, "2025-01-01", "2025-01-31")
+    ax.set_xscale("busday", holidays=holidays)
+
 """
 
 # %%

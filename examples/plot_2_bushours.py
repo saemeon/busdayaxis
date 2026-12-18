@@ -1,4 +1,5 @@
-"""# Uniform Business Hours For All Busdays
+"""Uniform Business Hours For All Busdays
+======================================
 
 If the business of interest is only active during the same hours each day, such as with
 overnight gaps and pre/post-market time, pass a ``bushours`` tuple to collapse all
@@ -9,17 +10,19 @@ off-hours.
 - Boundaries accept numeric hours, ISO time strings, or ``datetime.time`` objects —
   the following are all equivalent:
 
-```python
-bushours=(9, 17)
-bushours=("09:00", "17:00")
-bushours=(datetime.time(9), datetime.time(17))
-```
+.. code-block:: python
+
+    bushours=(9, 17)
+    bushours=("09:00", "17:00")
+    bushours=(datetime.time(9), datetime.time(17))
+
 
 Core code:
 
-```python
-ax.set_xscale("busday", bushours=(9, 17))
-```
+.. code-block:: python
+
+    ax.set_xscale("busday", bushours=(9, 17))
+
 """
 
 # %%

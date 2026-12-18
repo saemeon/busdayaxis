@@ -1,15 +1,17 @@
-"""# Under the Hood
+"""Under the Hood
+==============
 
-Matplotlib represents dates as floats — days since 1970-01-01. `busdayaxis`
+Matplotlib represents dates as floats — days since 1970-01-01. ``busdayaxis``
 applies the same idea but counts only active time: the internal value is
 cumulative business hours divided by 24, so each unit still corresponds to one
 full day's worth of open-market time.
 
 Core code:
 
-```python
-ax.set_xscale("busday", bushours=(9, 17))
-```
+.. code-block:: python
+
+    ax.set_xscale("busday", bushours=(9, 17))
+
 """
 
 # %%

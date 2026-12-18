@@ -1,4 +1,5 @@
-"""# Heatmap by business hour (Matplotlib)
+"""Heatmap by business hour (Matplotlib)
+=====================================
 
 The problem: a heatmap of trading volume per half hour, for five stocks over
 two weeks. On a date axis, the nights and the weekend take three quarters of
@@ -8,10 +9,11 @@ The fix: the busday scale with ``bushours=(9, 17)``. Every half hour of
 trading gets the same width, and ``mark_gaps`` marks where the nights and the
 weekend were (bottom).
 
-```python
-ax.pcolormesh(edges, stocks, volume)
-ax.set_xscale("busday", bushours=(9, 17))
-```
+.. code-block:: python
+
+    ax.pcolormesh(edges, stocks, volume)
+    ax.set_xscale("busday", bushours=(9, 17))
+
 """
 
 # %%

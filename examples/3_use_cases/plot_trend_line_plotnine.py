@@ -1,4 +1,5 @@
-"""# Trend line in business time (plotnine)
+"""Trend line in business time (plotnine)
+======================================
 
 The problem: a price that rises during trading hours and stands still at
 night and over the weekend. ``geom_smooth(method="lm")`` on a date axis fits
@@ -10,10 +11,11 @@ The fix: ``scale_x_busday``. plotnine transforms x before the statistics, so
 the line is fitted in business time and follows the data (bottom). Its slope
 is per business hour.
 
-```python
-ggplot(df, aes("time", "price")) + geom_point() + geom_smooth(method="lm")
-+ scale_x_busday(busdayaxis.BusdayMap(bushours=(9, 17)))
-```
+.. code-block:: python
+
+    ggplot(df, aes("time", "price")) + geom_point() + geom_smooth(method="lm")
+    + scale_x_busday(busdayaxis.BusdayMap(bushours=(9, 17)))
+
 """
 
 # %%

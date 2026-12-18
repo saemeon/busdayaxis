@@ -1,4 +1,5 @@
-"""# Prophet: a forecast drawn across weekends
+"""Prophet: a forecast drawn across weekends
+=========================================
 
 The problem: daily sales on weekdays only, and a Prophet forecast for the
 next weeks, also on weekdays only. ``model.plot`` draws on a date axis, so
@@ -10,14 +11,15 @@ pass. Set the busday scale on them (bottom). For the plotly figure of
 ``prophet.plot.plot_plotly``, cut out the same time with
 ``busdayaxis.plotly.rangebreaks``.
 
-```python
-model.plot(forecast, ax=ax)
-ax.set_xscale("busday")
+.. code-block:: python
 
-# plotly
-fig = plot_plotly(model, forecast)
-fig.update_xaxes(rangebreaks=bplotly.rangebreaks(busdayaxis.BusdayMap()))
-```
+    model.plot(forecast, ax=ax)
+    ax.set_xscale("busday")
+
+    # plotly
+    fig = plot_plotly(model, forecast)
+    fig.update_xaxes(rangebreaks=bplotly.rangebreaks(busdayaxis.BusdayMap()))
+
 """
 
 # %%

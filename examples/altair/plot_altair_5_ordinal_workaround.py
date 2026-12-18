@@ -1,4 +1,5 @@
 """Equal width per data point, with pan and zoom
+=============================================
 
 People want every data point to take the same width, as on a category axis,
 so the gaps vanish. The busdayaxis chart uses
@@ -10,7 +11,7 @@ and pan and zoom no longer work, because scale bindings need a continuous
 scale.
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_altair_5_ordinal_workaround.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_altair_5_ordinal_workaround.png"
 
 # %%
 # busdayaxis: equal spacing, with pan and zoom

@@ -1,4 +1,5 @@
-"""# Locator Showcase
+"""Locator Showcase
+================
 
 All business-day-aware locators side by side. Each subplot uses the same
 intraday data but a different locator, so the tick-placement differences are

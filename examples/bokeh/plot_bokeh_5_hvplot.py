@@ -1,4 +1,5 @@
 """hvPlot: skip the missing data
+=============================
 
 hvPlot draws gaps in the data (nights, a weekend, a trading halt) as long
 lines, and has no option to skip them (people ask for a
@@ -10,7 +11,7 @@ shows the real date. For comparison, hvPlot's date axis at the end, gaps
 shaded with ``hv.VSpan``.
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_bokeh_5_hvplot.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_bokeh_5_hvplot.png"
 
 # %%
 # busdayaxis: fixed ticks from the xticks option

@@ -1,20 +1,22 @@
-"""# MidBusdayLocator with Mixed Bushours
+"""MidBusdayLocator with Mixed Bushours
+====================================
 
 This example shows how to use the MidBusdayLocator to mark the middle of each business
 day when using mixed bushours (different hours for different weekdays).
 
 Core code:
 
-```python
-ax.set_xscale("busday", bushours={
-    "Mon": (9, 17),
-    "Tue": (9, 17),
-    "Wed": (9, 12),
-    "Thu": (9, 22),
-    "Fri": (9, 12),
-})
-ax.xaxis.set_minor_locator(busdayaxis.MidBusdayLocator())
-```
+.. code-block:: python
+
+    ax.set_xscale("busday", bushours={
+        "Mon": (9, 17),
+        "Tue": (9, 17),
+        "Wed": (9, 12),
+        "Thu": (9, 22),
+        "Fri": (9, 12),
+    })
+    ax.xaxis.set_minor_locator(busdayaxis.MidBusdayLocator())
+
 """
 
 # %%

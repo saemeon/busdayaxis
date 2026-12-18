@@ -1,4 +1,5 @@
-"""# Problem with Non-Linear Scales and vlines
+"""Problem with Non-Linear Scales and vlines
+=========================================
 
 If a non-linear x-scale (e.g. ``"busday"`` or ``"log"``) is set *before*
 calling ``Axes.vlines``, Matplotlib may expand the axis limits excessively
@@ -8,6 +9,7 @@ by ``vlines`` and is not specific to ``busday``.
 
 Workarounds
 -----------
+
 - Add ``vlines`` before setting the scale, or
 - Set the x-limits explicitly before calling ``vlines``.
 

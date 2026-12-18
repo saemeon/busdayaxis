@@ -1,4 +1,5 @@
-"""# Gantt chart in working days (plotly)
+"""Gantt chart in working days (plotly)
+====================================
 
 A project plan counts working days. ``rangebreaks`` cut the weekends and the
 holiday on Monday 20 January out of the axis of plotly's ``px.timeline``, so
@@ -6,16 +7,17 @@ each bar is as long as its working days. For comparison, on the calendar axis
 below a task of five working days that crosses a weekend is drawn seven days
 long, and the holiday stretches the tasks around it.
 
-```python
-busday_map = busdayaxis.BusdayMap(holidays=["2025-01-20"])
-fig.update_xaxes(
-    rangebreaks=bplotly.rangebreaks(busday_map, start, end),
-    **bplotly.tickvals(busday_map, start, end),
-)
-```
+.. code-block:: python
+
+    busday_map = busdayaxis.BusdayMap(holidays=["2025-01-20"])
+    fig.update_xaxes(
+        rangebreaks=bplotly.rangebreaks(busday_map, start, end),
+        **bplotly.tickvals(busday_map, start, end),
+    )
+
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_gantt_working_days.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_gantt_working_days.png"
 
 # %%
 # busdayaxis: weekends and the holiday cut out
@@ -70,7 +72,7 @@ fig
 
 # %%
 # For comparison: plotly's calendar axis
-# ---------------------------------------
+# --------------------------------------
 
 fig = timeline("plotly: px.timeline on a calendar axis")
 fig

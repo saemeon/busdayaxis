@@ -1,13 +1,14 @@
 """Business hours
+==============
 
 15-minute prices that move only from 09:00 to 17:00, Monday to Friday.
-`axis(BusdayMap(bushours=(9, 17)), start, end)` cuts out the nights and the
+``axis(BusdayMap(bushours=(9, 17)), start, end)`` cuts out the nights and the
 weekend with ECharts 6 axis breaks and labels the axis with the busdayaxis
 ticks. For comparison, on ECharts' plain time axis below the nights and the
 weekend are plateaus (shaded) that take most of the width.
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_echarts_2_business_hours.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_echarts_2_business_hours.png"
 
 # %%
 # busdayaxis: nights and weekend cut out

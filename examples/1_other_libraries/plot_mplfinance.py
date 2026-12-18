@@ -1,4 +1,5 @@
-"""# mplfinance: gaps in the data itself
+"""mplfinance: gaps in the data itself
+===================================
 
 The problem: hourly candles with gaps that no calendar knows about: a
 trading halt on Thursday from 11:00 to 14:00, and a Monday with no data. With
@@ -13,16 +14,17 @@ badly on a non-linear scale set before (see the known limitations). Give the
 candles a narrow width: mplfinance sizes them from calendar time, and data
 mode reads the corners of each candle, which must stay close to its time.
 
-```python
-mpf.plot(
-    df,
-    type="candle",
-    ax=ax,
-    show_nontrading=True,
-    update_width_config={"candle_width": 0.6 / 24},  # in days
-)
-ax.set_xscale("busday", data="auto")
-```
+.. code-block:: python
+
+    mpf.plot(
+        df,
+        type="candle",
+        ax=ax,
+        show_nontrading=True,
+        update_width_config={"candle_width": 0.6 / 24},  # in days
+    )
+    ax.set_xscale("busday", data="auto")
+
 
 Without ``show_nontrading=True`` mplfinance plots row numbers, not dates, and
 the busday scale does not apply.

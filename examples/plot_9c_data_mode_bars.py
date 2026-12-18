@@ -1,4 +1,5 @@
-"""# Data Mode with Bars and Unknown Holidays
+"""Data Mode with Bars and Unknown Holidays
+========================================
 
 Daily data often misses days that no calendar setting names: a local
 holiday, a closed exchange, a missing delivery. With the default busday
@@ -14,10 +15,11 @@ artists (reference lines, spans) that should not count:
 
 Core code:
 
-```python
-ax.bar(dates, values)
-ax.set_xscale("busday", data="auto")
-```
+.. code-block:: python
+
+    ax.bar(dates, values)
+    ax.set_xscale("busday", data="auto")
+
 """
 
 # %%

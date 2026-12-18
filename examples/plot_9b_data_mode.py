@@ -1,4 +1,5 @@
-"""# Leave Out the Time Without Data
+"""Leave Out the Time Without Data
+===============================
 
 In data mode, the axis takes the collapsed time from the data, not from
 settings. Each step between two data points that is clearly larger than the
@@ -16,11 +17,12 @@ Thursday. No ``bushours``, ``weekmask`` or ``holidays`` are set.
 
 Core code:
 
-```python
-ax.plot(dates, prices)
-ax.set_xscale("busday", data="auto")                   # proportional to time
-ax.set_xscale("busday", data="auto", spacing="equal")  # one entry after the other
-```
+.. code-block:: python
+
+    ax.plot(dates, prices)
+    ax.set_xscale("busday", data="auto")                   # proportional to time
+    ax.set_xscale("busday", data="auto", spacing="equal")  # one entry after the other
+
 """
 
 # %%
@@ -66,7 +68,8 @@ for ax in axes:
 _ = plt.tight_layout()
 
 # %%
-# ## Combine with explicit settings
+# Combine with explicit settings
+# ------------------------------
 #
 # The explicit settings apply first, then the data mode cuts the gaps that
 # remain. Here ``bushours=[(9, 12), (13, 17)]`` collapses the nights and the

@@ -1,4 +1,5 @@
-"""# Time on the y axis (Matplotlib)
+"""Time on the y axis (Matplotlib)
+===============================
 
 The problem: an order log of three trading venues, with time going down the
 page, as in a log viewer. On a date axis, the nights take most of the height
@@ -7,10 +8,11 @@ and the orders of one day crowd into a thin band (left).
 The fix: the busday scale on the y axis, ``ax.set_yscale("busday", ...)``.
 Each trading day gets the same height (right).
 
-```python
-ax.set_yscale("busday", bushours=(9, 17.5))
-ax.invert_yaxis()
-```
+.. code-block:: python
+
+    ax.set_yscale("busday", bushours=(9, 17.5))
+    ax.invert_yaxis()
+
 """
 
 # %%

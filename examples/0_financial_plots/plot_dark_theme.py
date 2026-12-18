@@ -1,4 +1,5 @@
-"""# Dark Theme Example
+"""Dark Theme Example
+==================
 
 A candlestick chart with dark background - typical of trading platforms.
 """

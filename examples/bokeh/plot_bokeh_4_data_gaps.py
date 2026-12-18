@@ -1,4 +1,5 @@
 """Gaps in the data, and equal width per data point
+================================================
 
 Gaps in the data itself (nights, a weekend, a trading halt) are drawn as long
 straight lines; and people want every data point to get the same width, as
@@ -11,7 +12,7 @@ work, and the ticks follow. For comparison, Bokeh's date axis at the end,
 gaps shaded.
 """
 
-# mkdocs_gallery_thumbnail_path = "assets/thumbs/plot_bokeh_4_data_gaps.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_bokeh_4_data_gaps.png"
 
 # %%
 # busdayaxis: data mode
