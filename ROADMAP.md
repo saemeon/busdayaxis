@@ -66,6 +66,7 @@ done when: each subtask is done with tests, and `sphinx-build -W -b dirhtml docs
 - [x] Self-contained gallery examples, busdayaxis chart first (owner choice 2026-12-18; c2ae353 to f903a31)
 - [x] Docs on Sphinx and Sphinx-Gallery, gallery by library (merged into `dev` 2026-12-18, 0be041e to 026f1d9)
 - [x] CHANGELOG: version heading 0.4.0 (9fe93e9, 2026-12-18)
+- [x] Examples instead of features for four dropped ideas (owner choice 2026-12-18): weekly and monthly candles, new data in data mode, linked charts with one map, plotly candlesticks
 - [ ] Release 0.4.0: push `dev`, merge PR 5 into `main`, publish the GitHub release `v0.4.0` (it runs `publish.yml` and the docs deploy) (owner)
 - Q: Have you reviewed the docs, pushed `dev` and published the release?
   - why: only you push and release
