@@ -1,5 +1,5 @@
-"""Time on the y axis (Matplotlib)
-===============================
+"""Time on the y axis
+==================
 
 The problem: an order log of three trading venues, with time going down the
 page, as in a log viewer. On a date axis, the nights take most of the height

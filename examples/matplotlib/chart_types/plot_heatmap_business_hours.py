@@ -1,5 +1,5 @@
-"""Heatmap by business hour (Matplotlib)
-=====================================
+"""Heatmap by business hour
+========================
 
 The problem: a heatmap of trading volume per half hour, for five stocks over
 two weeks. On a date axis, the nights and the weekend take three quarters of

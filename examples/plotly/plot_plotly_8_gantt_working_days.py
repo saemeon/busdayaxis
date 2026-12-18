@@ -1,5 +1,5 @@
-"""Gantt chart in working days (plotly)
-====================================
+"""Gantt chart in working days
+===========================
 
 A project plan counts working days. ``rangebreaks`` cut the weekends and the
 holiday on Monday 20 January out of the axis of plotly's ``px.timeline``, so
@@ -21,7 +21,7 @@ long, and the holiday stretches the tasks around it.
 # busdayaxis: weekends and the holiday cut out
 # --------------------------------------------
 
-# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_gantt_working_days.png"
+# sphinx_gallery_thumbnail_path = "assets/thumbs/plot_plotly_8_gantt_working_days.png"
 import numpy as np
 import pandas as pd
 import plotly.express as px

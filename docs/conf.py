@@ -48,34 +48,40 @@ numpydoc_class_members_toctree = False
 
 # Gallery
 sphinx_gallery_conf = {
-    # Three galleries, each with one level of folders: Sphinx-Gallery finds
-    # folders one level deep only. docs/examples.md joins them.
+    # One gallery per library. Sphinx-Gallery finds folders one level deep
+    # only, so Matplotlib's topic folders need a gallery of their own;
+    # docs/examples.md lists the galleries.
     "examples_dirs": [
         "../examples/matplotlib",
-        "../examples/libraries",
-        "../examples/use_cases",
+        "../examples/plotly",
+        "../examples/altair",
+        "../examples/bokeh",
+        "../examples/bqplot",
+        "../examples/dygraphs",
+        "../examples/echarts",
+        "../examples/plotnine",
+        "../examples/pyqtgraph",
     ],
     "gallery_dirs": [
         "generated/gallery/matplotlib",
-        "generated/gallery/libraries",
-        "generated/gallery/use_cases",
+        "generated/gallery/plotly",
+        "generated/gallery/altair",
+        "generated/gallery/bokeh",
+        "generated/gallery/bqplot",
+        "generated/gallery/dygraphs",
+        "generated/gallery/echarts",
+        "generated/gallery/plotnine",
+        "generated/gallery/pyqtgraph",
     ],
     "subsection_order": [
         "../examples/matplotlib/weekends_holidays",
         "../examples/matplotlib/business_hours",
         "../examples/matplotlib/ticks",
         "../examples/matplotlib/data_gaps",
+        "../examples/matplotlib/chart_types",
         "../examples/matplotlib/financial",
         "../examples/matplotlib/other_libraries",
         "../examples/matplotlib/internals",
-        "../examples/libraries/plotly",
-        "../examples/libraries/altair",
-        "../examples/libraries/bokeh",
-        "../examples/libraries/bqplot",
-        "../examples/libraries/dygraphs",
-        "../examples/libraries/echarts",
-        "../examples/libraries/plotnine",
-        "../examples/libraries/pyqtgraph",
     ],
     "within_subsection_order": "FileNameSortKey",
     "filename_pattern": "/plot_",

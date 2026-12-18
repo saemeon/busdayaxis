@@ -20,7 +20,7 @@ Zoom (`coord_cartesian(xlim=...)`, with datetimes) and facets with free scales g
 
 ## Examples
 
-The [plotnine examples](../generated/gallery/libraries/plotnine/index.rst) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
+The [plotnine examples](../generated/gallery/plotnine/index.rst) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
 ## Alternatives
 

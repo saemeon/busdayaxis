@@ -1,5 +1,5 @@
-"""Trend line in business time (plotnine)
-======================================
+"""Trend line in business time
+===========================
 
 The problem: a price that rises during trading hours and stands still at
 night and over the weekend. ``geom_smooth(method="lm")`` on a date axis fits

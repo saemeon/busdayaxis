@@ -33,7 +33,7 @@ With `bqplot.pyplot`, plot the positions, not the dates: `plt.plot(dates, y)` ma
 
 ## Examples
 
-The [bqplot examples](../generated/gallery/libraries/bqplot/index.rst) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
+The [bqplot examples](../generated/gallery/bqplot/index.rst) in the gallery compare the library's own axis (off-time shaded) with busdayaxis, on the same data.
 
 ## Alternatives
 
