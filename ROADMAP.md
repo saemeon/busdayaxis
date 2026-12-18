@@ -75,7 +75,7 @@ done when: each subtask is done with tests, and `sphinx-build -W -b dirhtml docs
 done when: decided again by the owner; nothing is built yet. Owner decisions 2026-12-17.
 - [ ] Candlestick helpers (bar width, 12:00 centre) and candlestick examples per library
 - [ ] Live data: extend a data-mode map with new points and return new ticks (Bokeh streaming, Dash, Shiny, pyqtgraph)
-- [ ] plotly compact breaks for plotly.js 4.3.1+: two repeating breaks plus holidays, not one break per night
+- [ ] plotly compact breaks: a weekend pattern, a night pattern and the holidays, not one break per night. Start when a plotly release bundles plotly.js 4.3.1 or newer (7.2.0 bundles 4.1.1). Then `rangebreaks` uses them when the installed plotly's plotly.js is new enough; no new parameter. Measured 2026-12-18 (log).
 - [ ] Business-calendar grouping: weekly or monthly candles by business week or month; Highcharts `dataGrouping` units and anchor that suit the schedule
 - [ ] One shared map for linked charts in data mode (union of dates)
 - [ ] plotnine `scale_y_busday`
