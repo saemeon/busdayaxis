@@ -164,3 +164,6 @@ CLAUDE.md
 
 # local data and old notes (never committed)
 tmp/
+
+# Output of the old mkdocs docs
+site/

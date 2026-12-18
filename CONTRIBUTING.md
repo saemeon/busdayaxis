@@ -10,7 +10,7 @@ cd busdayaxis
 uv sync --group dev
 ```
 
-Pre-commit hooks are managed with [prek](https://github.com/saemeon/prek). They run automatically on `git commit` once you have installed the dev dependencies.
+Pre-commit hooks are managed with [prek](https://github.com/j178/prek). After you install the dev dependencies, run `prek install` once; then they run on every `git commit`.
 
 ## Running tests
 

@@ -12,7 +12,7 @@ Core code:
 
 
 To build the list from an exchange calendar (``exchange_calendars`` or
-``pandas_market_calendars``), use `busdayaxis.holidays_from_exchange <https://saemeon.github.io/busdayaxis/api/matplotlib/#busdayaxis.holidays_from_exchange>`__:
+``pandas_market_calendars``), use :func:`busdayaxis.holidays_from_exchange`:
 
 .. code-block:: python
 

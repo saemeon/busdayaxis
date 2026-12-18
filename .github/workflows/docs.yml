@@ -9,6 +9,11 @@ on:
 permissions:
   contents: write
 
+# A merge into main and a release both deploy; one at a time.
+concurrency:
+  group: docs-deploy
+  cancel-in-progress: false
+
 jobs:
   docs:
     runs-on: ubuntu-latest

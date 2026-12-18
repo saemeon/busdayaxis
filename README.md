@@ -7,7 +7,7 @@
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 [![ty](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ty/main/assets/badge/v0.json)](https://github.com/astral-sh/ty)
-[![prek](https://img.shields.io/badge/prek-checked-blue)](https://github.com/saemeon/prek)
+[![prek](https://img.shields.io/badge/prek-checked-blue)](https://github.com/j178/prek)
 
 # busdayaxis
 
@@ -72,17 +72,17 @@ Each line assumes `busday_map = busdayaxis.BusdayMap(bushours=(9, 17))`. The lib
 
 | Library | Call | Page |
 |---------|------|------|
-| Matplotlib, and seaborn, pandas, mplfinance, Prophet on top of it | `ax.set_xscale("busday", bushours=(9, 17))` | [Matplotlib](https://saemeon.github.io/busdayaxis/api/matplotlib/) |
-| plotly | `fig.update_xaxes(rangebreaks=bplotly.rangebreaks(busday_map, dates), **bplotly.tickvals(busday_map, dates))` | [plotly](https://saemeon.github.io/busdayaxis/api/plotly/) |
-| Altair | `alt.Chart(df).mark_line().encode(x=baltair.x(busday_map, start, end, field="pos"), y="price")` | [Altair](https://saemeon.github.io/busdayaxis/api/altair/) |
-| Bokeh, hvPlot | `p.xaxis.update(**bbokeh.zoom_ticker(busday_map, start, end))` | [Bokeh and hvPlot](https://saemeon.github.io/busdayaxis/api/bokeh/) |
-| bqplot | `bbqplot.link_zoom(x_axis, busday_map, start, end)` | [bqplot](https://saemeon.github.io/busdayaxis/api/bqplot/) |
-| dygraphs | `chart.axis("x", **bdygraphs.axis(busday_map, dates))` | [dygraphs](https://saemeon.github.io/busdayaxis/api/dygraphs/) |
-| ECharts | `chart.set_global_opts(xaxis_opts=becharts.axis(busday_map, start, end, js_code=JsCode))` | [ECharts](https://saemeon.github.io/busdayaxis/api/echarts/) |
-| Highcharts | `{"xAxis": {"breaks": bhighcharts.breaks(busday_map, start, end)}}` | [Highcharts](https://saemeon.github.io/busdayaxis/api/highcharts/) |
-| plotnine | `ggplot(df, aes("time", "price")) + geom_line() + scale_x_busday(busday_map)` | [plotnine](https://saemeon.github.io/busdayaxis/api/plotnine/) |
-| pyqtgraph | `pg.PlotWidget(axisItems={"bottom": BusdayAxisItem(busday_map)})` | [pyqtgraph](https://saemeon.github.io/busdayaxis/api/pyqtgraph/) |
-| Any other library | `busday_map.to_busday(dates)` | [BusdayMap](https://saemeon.github.io/busdayaxis/api/busdaymap/) |
+| Matplotlib, and seaborn, pandas, mplfinance, Prophet on top of it | `ax.set_xscale("busday", bushours=(9, 17))` | [Matplotlib](https://saemeon.github.io/busdayaxis/latest/api/matplotlib/) |
+| plotly | `fig.update_xaxes(rangebreaks=bplotly.rangebreaks(busday_map, dates), **bplotly.tickvals(busday_map, dates))` | [plotly](https://saemeon.github.io/busdayaxis/latest/api/plotly/) |
+| Altair | `alt.Chart(df).mark_line().encode(x=baltair.x(busday_map, start, end, field="pos"), y="price")` | [Altair](https://saemeon.github.io/busdayaxis/latest/api/altair/) |
+| Bokeh, hvPlot | `p.xaxis.update(**bbokeh.zoom_ticker(busday_map, start, end))` | [Bokeh and hvPlot](https://saemeon.github.io/busdayaxis/latest/api/bokeh/) |
+| bqplot | `bbqplot.link_zoom(x_axis, busday_map, start, end)` | [bqplot](https://saemeon.github.io/busdayaxis/latest/api/bqplot/) |
+| dygraphs | `chart.axis("x", **bdygraphs.axis(busday_map, dates))` | [dygraphs](https://saemeon.github.io/busdayaxis/latest/api/dygraphs/) |
+| ECharts | `chart.set_global_opts(xaxis_opts=becharts.axis(busday_map, start, end, js_code=JsCode))` | [ECharts](https://saemeon.github.io/busdayaxis/latest/api/echarts/) |
+| Highcharts | `{"xAxis": {"breaks": bhighcharts.breaks(busday_map, start, end)}}` | [Highcharts](https://saemeon.github.io/busdayaxis/latest/api/highcharts/) |
+| plotnine | `ggplot(df, aes("time", "price")) + geom_line() + scale_x_busday(busday_map)` | [plotnine](https://saemeon.github.io/busdayaxis/latest/api/plotnine/) |
+| pyqtgraph | `pg.PlotWidget(axisItems={"bottom": BusdayAxisItem(busday_map)})` | [pyqtgraph](https://saemeon.github.io/busdayaxis/latest/api/pyqtgraph/) |
+| Any other library | `busday_map.to_busday(dates)` | [BusdayMap](https://saemeon.github.io/busdayaxis/latest/api/busdaymap/) |
 
 Dash, Streamlit, Panel and NiceGUI show the charts of these libraries, so busdayaxis works in them too.
 
