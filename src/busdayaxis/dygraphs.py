@@ -17,6 +17,7 @@ import numpy as np
 from busdayaxis._core import (
     HOURLY,
     BusdayMap,
+    _from_numbers,
     _title,
     format_ticks,
     parse_freq,
@@ -115,6 +116,8 @@ def axis(
 
     Raises
     ------
+    TypeError
+        If *dates* holds numbers, not dates.
     ValueError
         If *dates* holds no valid date.
 
@@ -132,6 +135,10 @@ def axis(
         chart = Dygraph({"x": bmap.to_busday(dates).tolist(), "price": prices})
         chart.axis("x", **bdygraphs.axis(bmap, dates))
     """
+    # Refuse numbers (numpy reads them as microseconds); an empty list reads
+    # as floats, but it is no number and raises below.
+    if np.size(dates):
+        _from_numbers(dates, None)
     d = to_datetime64(dates).ravel()
     valid = d[~np.isnat(d)]
     if len(valid) == 0:

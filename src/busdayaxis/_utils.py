@@ -9,8 +9,11 @@ from busdayaxis._data import GAP_MARK_ATTR
 from busdayaxis._dates import datetime64_to_num, num_to_datetime64
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from matplotlib.artist import Artist
     from matplotlib.axes import Axes
+    from matplotlib.lines import Line2D
 
     from busdayaxis._scale import BusdayScale
 
@@ -103,13 +106,25 @@ _MARKS_ATTR = "_busdayaxis_gap_marks"
 
 
 class _GapMarks:
-    """The gap marks of one axes, drawn again when the view changes."""
+    """The gap marks of one axes, updated when the view changes.
+
+    A view change moves the existing marks to the new gaps and adds or
+    removes marks only for the difference: drawing one artist per gap anew
+    on each pan took about 1 s for 20 years with business hours.
+    """
 
     def __init__(self, ax: Axes, style: str, size: float, kwargs: dict) -> None:
         self.ax = ax
         self.style = style
         self.size = size
-        self.kwargs = kwargs
+        self.vline_kwargs: dict = {"color": "gray", "linewidth": 0.8, "linestyle": "--"}
+        self.vline_kwargs.update(kwargs)
+        self.broken_kwargs = {k: v for k, v in kwargs.items() if k != "linestyle"}
+        self.broken_kwargs.setdefault("color", "k")
+        self.broken_kwargs.setdefault("linewidth", 1.5)
+        # The artists of each gap: one line, or a bottom and a top slash.
+        self.vlines: list[list[Line2D]] = []
+        self.broken: list[list[Line2D]] = []
         self.artists: list[Artist] = []
         self.busy = False
         self.cid = ax.callbacks.connect("xlim_changed", self._on_view_change)
@@ -126,48 +141,59 @@ class _GapMarks:
 
     def clear(self) -> None:
         """Remove the marks and stop following the view."""
-        self._remove()
+        _remove(self.vlines, 0)
+        _remove(self.broken, 0)
+        self.artists.clear()
         self.ax.callbacks.disconnect(self.cid)
         if getattr(self.ax, _MARKS_ATTR, None) is self:
             delattr(self.ax, _MARKS_ATTR)
 
-    def _remove(self) -> None:
-        for artist in self.artists:
-            if artist.axes is not None:
-                artist.remove()
-        self.artists.clear()
-
     def draw(self) -> None:
-        """Draw the marks for the current view, in place of the old ones."""
+        """Move the marks to the gaps of the current view."""
         self.busy = True
         try:
-            self._remove()
             scale = self.ax.xaxis._scale  # type: ignore[attr-defined]
-            new = _draw_marks(self.ax, scale, self.style, self.size, self.kwargs)
-            self.artists.extend(new)
+            positions = _find_gap_positions(self.ax, scale)
+            if self.style in ("vline", "both"):
+                _move(self.vlines, positions, self._new_vline)
+            if self.style in ("broken", "both"):
+                _move(self.broken, positions, self._new_broken)
+            # mark_gaps returned this list: update it in place.
+            self.artists[:] = [a for marks in self.vlines + self.broken for a in marks]
         finally:
             self.busy = False
 
+    def _new_vline(self, x: float) -> list[Line2D]:
+        return _tag([_draw_vline(self.ax, x, **self.vline_kwargs)])
 
-def _draw_marks(
-    ax: Axes, scale: BusdayScale, style: str, size: float, kwargs: dict
-) -> list[Artist]:
-    """Draw the marks of *style* at the gaps in the current view."""
-    gap_positions = _find_gap_positions(ax, scale)
-    artists: list[Artist] = []
+    def _new_broken(self, x: float) -> list[Line2D]:
+        return _tag(_draw_broken_marks(self.ax, x, self.size, **self.broken_kwargs))
 
-    if style in ("vline", "both"):
-        kw: dict = {"color": "gray", "linewidth": 0.8, "linestyle": "--"}
-        kw.update(kwargs)
-        artists.extend(_draw_vline(ax, x, **kw) for x in gap_positions)
 
-    if style in ("broken", "both"):
-        kw = {k: v for k, v in kwargs.items() if k != "linestyle"}
-        kw.setdefault("color", "k")
-        kw.setdefault("linewidth", 1.5)
-        for x in gap_positions:
-            artists.extend(_draw_broken_marks(ax, x, size=size, **kw))
+def _move(
+    marks: list[list[Line2D]],
+    positions: list[float],
+    new: Callable[[float], list[Line2D]],
+) -> None:
+    """Move *marks* to *positions*; add or remove marks for the difference."""
+    for artists, x in zip(marks, positions, strict=False):
+        for artist in artists:
+            artist.set_xdata([x] * len(artist.get_xdata()))
+    marks.extend(new(x) for x in positions[len(marks) :])
+    _remove(marks, len(positions))
 
+
+def _remove(marks: list[list[Line2D]], keep: int) -> None:
+    """Remove all but the first *keep* of *marks* from the axes."""
+    for artists in marks[keep:]:
+        for artist in artists:
+            if artist.axes is not None:
+                artist.remove()
+    del marks[keep:]
+
+
+def _tag(artists: list[Line2D]) -> list[Line2D]:
+    """Tag *artists* as gap marks, so that data mode does not read them as data."""
     for artist in artists:
         setattr(artist, GAP_MARK_ATTR, True)
     return artists
@@ -181,7 +207,7 @@ def _find_gap_positions(ax: Axes, scale: BusdayScale) -> list[float]:
     return sorted(round(float(x), 10) for x in datetime64_to_num(gaps))
 
 
-def _draw_vline(ax: Axes, x: float, **kwargs: Any) -> Artist:
+def _draw_vline(ax: Axes, x: float, **kwargs: Any) -> Line2D:
     """Draw a vertical line at busday data coordinate *x*, over the full height.
 
     As ``ax.axvline``, but through ``add_line``, which asks for no autoscaling:
@@ -199,7 +225,7 @@ def _draw_broken_marks(
     x: float,
     size: float = 10,
     **kwargs: Any,
-) -> list[Artist]:
+) -> list[Line2D]:
     """Draw diagonal slash marks at busday data coordinate *x*."""
     from matplotlib.transforms import blended_transform_factory
 
@@ -217,7 +243,7 @@ def _draw_broken_marks(
     from matplotlib.markers import MarkerStyle
 
     # add_line, not ax.plot: plot asks for autoscaling (see _draw_vline).
-    added: list[Artist] = []
+    added: list[Line2D] = []
     for y in (0.0, 1.0):
         line = Line2D(
             [x],

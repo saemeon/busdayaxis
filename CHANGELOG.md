@@ -43,7 +43,7 @@
   ticks. plotnine is not a dependency.
 - `busdayaxis.altair`: the same axis in Altair / Vega-Lite, which has no time
   axis that leaves out time. Plot `map.to_busday(dates)` on a quantitative
-  axis; `x(map, field, start, end)` gives the `alt.X` with busdayaxis's ticks
+  axis; `x(map, start, end, field=...)` gives the `alt.X` with busdayaxis's ticks
   and labels (`axis` and `scale` give the same as plain dicts). Pan and zoom
   work; the ticks stay fixed on zoom. Altair is not a dependency.
 - `busdayaxis.bokeh`: the same axis in Bokeh, hvPlot and HoloViews. Plot
@@ -82,11 +82,13 @@
   `BusdayScale`, as keywords; `data="auto"` takes the data gaps from the
   values drawn in each facet. Classic seaborn functions need no module: set
   the scale on their axes (`ax.set_xscale("busday")`).
-- All library modules and `BusdayMap.ticks` take the range the same way:
+- The library modules and `BusdayMap.ticks` take the range the same way:
   `start` and `end`; or the plotted dates as `start`, with no `end`; or
-  nothing, for a map in data mode. Where they make ticks, they take `freq`,
-  `fmt`, `minticks` and `maxticks`, as `BusdayMap.ticks` does. Where they
-  set an axis title, `title=` comes before the offset text.
+  nothing, for a map in data mode (`dygraphs.axis` takes the plotted dates).
+  Where they make fixed ticks, they take `freq`, `fmt`, `minticks` and
+  `maxticks`, as `BusdayMap.ticks` does; the ticks that follow zoom choose
+  their frequency in the browser (see the API overview). Where they set an
+  axis title, `title=` comes before the offset text.
 
 ### Changed
 
@@ -98,8 +100,10 @@
   instead of mkdocs. Page URLs stay the same; a version menu replaces mike's.
   Docstrings are reST (numpydoc), so `help()` shows `.. code-block::` where it
   showed Markdown fences.
-- Matplotlib is an optional dependency: `pip install "busdayaxis[matplotlib]"`
-  for the scale. `BusdayMap`, `holidays_from_exchange` and the adapters for
+- **Breaking:** Matplotlib is an optional dependency: `pip install
+  "busdayaxis[matplotlib]"` for the scale. A new `pip install busdayaxis`
+  without Matplotlib has no scale; an environment that has Matplotlib works
+  as before. `BusdayMap`, `holidays_from_exchange` and the adapters for
   other libraries need numpy only. Without Matplotlib, the Matplotlib names
   raise an ImportError that says how to install it. With Matplotlib, the
   scale registers itself on import, as before.
@@ -155,11 +159,21 @@
 - The busday scale now warns when the plotted dates are time-zone-aware.
   Matplotlib stores them in UTC, so the business hours apply to UTC, not to
   the local time.
-- The default tick locator of the busday scale left whole months without a
-  tick when its ticks a week or more apart (days 1, 8, 15, 22, or month
-  starts) fell on weekends or holidays. Such a tick now moves to the next
+- `busdayaxis.AutoDateLocator` (the default tick locator before 0.4.0) left
+  whole months without a tick when its ticks a week or more apart (days 1, 8,
+  15, 22, or month starts) fell on weekends or holidays. Such a tick now moves to the next
   business day. Ticks closer together, and ticks on business days, are
   unchanged.
+- For some opening times (for example 09:05 or 09:50), a tick at the
+  session open was dropped and a tick at the close was kept. The business
+  hours are now compared in whole microseconds.
+- Holidays given as time-zone-aware timestamps moved to the day before
+  (Zurich 1 January became 31 December). A holiday now keeps its date in its
+  own time zone.
+- A session close and the next open got positions one float step apart.
+  They now share exactly one position. Functions that aggregate equal x
+  values, such as `sns.lineplot` with the scale set first, now join a point
+  at the close and one at the next open.
 
 ## [0.3.1] — 2026-10-20
 

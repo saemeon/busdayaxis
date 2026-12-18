@@ -231,7 +231,7 @@ sns.lineplot(data=df, x="date", y="close", hue="stock", ax=ax)
 ax.set_xscale("busday")
 ```
 
-If you set the scale first, seaborn computes in axis coordinates and maps the values back. A point at a close then comes back as the next open (Fri 17:00 as Mon 09:00), at the same position.
+If you set the scale first, seaborn computes in axis coordinates and maps the values back. A point at a close then comes back as the next open (Fri 17:00 as Mon 09:00), at the same position. Functions that aggregate equal x values, such as `sns.lineplot`, then join the two into one point with their mean.
 
 Example: [seaborn](../generated/gallery/matplotlib_other_libraries/plot_seaborn.rst).
 

@@ -14,11 +14,11 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from busdayaxis._core import (
-    _INTERVALS,
     _MAXTICKS,
     _PER_DAY,
     FREQ_UNIT,
     BusdayMap,
+    _intervals,
     _range,
     _title,
 )
@@ -215,10 +215,11 @@ def _levels(
     sorted by unit (years first), then interval. A frequency with no ticks,
     or with more than *limit*, is left out.
     """
+    per_week = int(np.count_nonzero(busday_map._weekmask())) or 5
     counts = busday_map._counts(lo, hi)
     levels = []
     for unit, freq in enumerate(FREQ_UNIT):
-        for interval in _INTERVALS[unit]:
+        for interval in _intervals(unit, per_week):
             # Estimate first: candidates cover calendar time, so the
             # finest frequencies of a long range would be slow to build.
             if counts[unit] / interval > limit:
@@ -300,8 +301,8 @@ def zoom_ticker(
             "units": units,
             "intervals": intervals,
             "minticks": minticks,
-            "maxticks": [_MAXTICKS[u] for u in range(6)],
-            "perday": [0, 0, 0, *(_PER_DAY[u] for u in (3, 4, 5))],
+            "maxticks": [_MAXTICKS[u] for u in range(7)],
+            "perday": [0, 0, 0, *(_PER_DAY[u] for u in (3, 4, 5, 6))],
         },
         major_code=_TICKER_JS,
     )

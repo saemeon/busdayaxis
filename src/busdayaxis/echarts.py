@@ -9,7 +9,7 @@ of `BusdayMap.ticks`. Imports no ECharts or pyecharts.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 from urllib.parse import quote
 
 import numpy as np
@@ -42,11 +42,17 @@ _FORMATTER_MS = """function (value) {
 }"""
 
 
-def _values(dates: NDArray[np.datetime64], *, epoch_ms: bool) -> list:
-    """Return ECharts time values: epoch milliseconds or local date strings."""
+def _values(
+    dates: NDArray[np.datetime64], *, epoch_ms: bool, unit: Literal["s", "ms"] = "s"
+) -> list:
+    """Return ECharts time values: epoch milliseconds or local date strings.
+
+    With *unit* ``"ms"``, a string keeps a fraction of a second, if any.
+    """
     if epoch_ms:
         return dates.astype("datetime64[ms]").astype(np.int64).tolist()
-    return [s.replace("T", " ") for s in np.datetime_as_string(dates, unit="s")]
+    text = np.datetime_as_string(dates, unit=unit)
+    return [s.replace("T", " ").removesuffix(".000") for s in text]
 
 
 def breaks(
@@ -74,9 +80,10 @@ def breaks(
     epoch_ms : bool, optional
         If True, the break bounds are epoch milliseconds (UTC), for data
         given as numbers; set ``useUTC: true`` so that ECharts labels them in
-        UTC. If False, the bounds are strings ``"YYYY-MM-DD HH:MM:SS"``,
-        which ECharts reads in the browser's local time zone, as it reads
-        date strings in the data.
+        UTC. If False, the bounds are strings ``"YYYY-MM-DD HH:MM:SS"``
+        (with ``.sss`` if a bound falls within a second), which ECharts
+        reads in the browser's local time zone, as it reads date strings in
+        the data.
 
     Returns
     -------
@@ -109,8 +116,9 @@ def breaks(
         )
     numbers = "ms" if epoch_ms else None
     cuts = _cut_out(busday_map, *_range(busday_map, start, end, numbers))
-    starts = _values(cuts[:, 0], epoch_ms=epoch_ms)
-    ends = _values(cuts[:, 1], epoch_ms=epoch_ms)
+    # Milliseconds: a session edge or data point can fall within a second.
+    starts = _values(cuts[:, 0], epoch_ms=epoch_ms, unit="ms")
+    ends = _values(cuts[:, 1], epoch_ms=epoch_ms, unit="ms")
     return [{"start": s, "end": e, "gap": 0} for s, e in zip(starts, ends, strict=True)]
 
 

@@ -34,11 +34,12 @@ _WEEK_MS = 7 * _DAY_MS
 _MONDAY_MS = 4 * _DAY_MS
 
 
-def to_ms(dates: ArrayLike) -> list[int]:
+def to_ms(dates: ArrayLike) -> list[int | None]:
     """Return *dates* as Highcharts timestamps (milliseconds since 1970, UTC).
 
     Naive dates are wall-clock time. Highcharts shows them in UTC, its
-    default ``time.timezone``.
+    default ``time.timezone``. A missing date (NaT) is None, which JSON
+    writes as ``null``.
 
     Parameters
     ----------
@@ -47,11 +48,13 @@ def to_ms(dates: ArrayLike) -> list[int]:
 
     Returns
     -------
-    list of int
-        Milliseconds since 1970-01-01, one per date.
+    list of int or None
+        Milliseconds since 1970-01-01, one per date; None for NaT.
     """
-    ms = to_datetime64(dates).ravel().astype("datetime64[ms]").astype(np.int64)
-    return ms.tolist()
+    d = to_datetime64(dates).ravel().astype("datetime64[ms]")
+    ms = d.astype(np.int64).tolist()
+    result = [None if nat else m for m, nat in zip(ms, np.isnat(d), strict=True)]
+    return result
 
 
 def _weekly_cuts(busday_map: BusdayMap) -> list[tuple[int, int]]:
@@ -265,7 +268,8 @@ def tick_positions(
     ticks = busday_map.ticks(
         lo, hi, freq=freq, fmt=fmt, minticks=minticks, maxticks=maxticks
     )
-    positions = to_ms(busday_map.from_busday(ticks.positions))
+    dates = busday_map.from_busday(ticks.positions).astype("datetime64[ms]")
+    positions = dates.astype(np.int64).tolist()
     settings: dict = {
         "tickPositions": positions,
         "labels": {"format": _lookup(positions, ticks.labels)},

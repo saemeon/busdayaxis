@@ -22,6 +22,7 @@ from busdayaxis._core import (
     FREQ_UNIT,
     BusdayMap,
     _title,
+    _TooManyTicksError,
     format_ticks,
 )
 
@@ -151,9 +152,21 @@ class BusdayAxisItem(pg.AxisItem):
         # as the close, so that a view to Wed 17:00 is not one to Thu 09:00.
         end = self.busday_map.from_busday(np.array([hi - _STEP]))[0]
         minticks = min(5, most)
-        ticks = self.busday_map.ticks(
-            start, end, freq=self.freq, fmt=self.fmt, minticks=minticks, maxticks=most
-        )
+        try:
+            ticks = self.busday_map.ticks(
+                start,
+                end,
+                freq=self.freq,
+                fmt=self.fmt,
+                minticks=minticks,
+                maxticks=most,
+            )
+        except _TooManyTicksError:
+            # Zoomed out too far for the user's freq: choose the frequency as
+            # by default, rather than stop the redraw.
+            ticks = self.busday_map.ticks(
+                start, end, fmt=self.fmt, minticks=minticks, maxticks=most
+            )
         positions = ticks.positions.tolist()
         labels, offset = ticks.labels, ticks.offset
         if self.fmt is None and len(positions) > 2:

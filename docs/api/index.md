@@ -20,6 +20,13 @@
 - `title`: the axis title, in the modules that set one. The offset text (the year or date that the labels leave out) follows it after a comma, for example `Time, 2025-Jan`. Without `title`, the axis title is the offset text alone.
 - `limit`: in the modules whose ticks follow zoom in the browser (Bokeh `zoom_ticker`, dygraphs), the most ticks of one frequency that go into the page.
 
+Ticks that follow zoom choose their frequency when the view changes, so these functions take fewer of the shared parameters:
+
+- plotly `zoom_ticks`: no `freq`; its limit is fixed (5000 ticks of one frequency).
+- Bokeh `zoom_ticker`: no `freq`, `fmt` or `maxticks`; `limit` 2000.
+- dygraphs `axis`: the plotted dates instead of `start` and `end`; no `minticks` or `maxticks`; `limit` 1000.
+- pyqtgraph `BusdayAxisItem`: no range and no `minticks` or `maxticks`; `label_spacing` sets the room per label.
+
 ```{toctree}
 :hidden:
 

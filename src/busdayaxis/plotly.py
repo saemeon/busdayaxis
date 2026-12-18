@@ -338,7 +338,10 @@ def zoom_ticks(
     }
     per_week = int(np.count_nonzero(busday_map._weekmask())) or 5
     data["intervals"] = [_intervals(unit, per_week) for unit in range(6)]
-    script = _ZOOM_JS.replace("__DATA__", json.dumps(data, separators=(",", ":")))
+    # A "</script>" in a label or title would end the page's script block;
+    # "<\/" is the same string to JavaScript.
+    text = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
+    script = _ZOOM_JS.replace("__DATA__", text)
     return script
 
 

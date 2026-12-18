@@ -48,8 +48,32 @@ def to_datetime64(values: ArrayLike) -> NDArray[np.datetime64]:
         return np.asarray(values, dtype="datetime64[us]")
     if _is_tz_aware(values):
         warnings.warn(TZ_WARNING, UserWarning, stacklevel=3)
-        values = _to_utc_naive(values)
+        values = _to_naive(values, utc=True)
+    if isinstance(values, (list, tuple)) or (
+        isinstance(values, np.ndarray) and values.dtype == object
+    ):
+        values = _missing_to_nat(values)
     return np.asarray(values, dtype="datetime64[us]")
+
+
+def _missing_to_nat(values):  # noqa: ANN001, ANN202
+    """Return list or object *values* with None and ``pandas.NaT`` as ``NaT``.
+
+    numpy reads ``pandas.NaT`` as a float, so it cannot convert it.
+    """
+    arr = np.asarray(values, dtype=object)
+    flat = arr.ravel()
+    missing = [v is None or type(v).__name__ == "NaTType" for v in flat]
+    if not any(missing):
+        return values
+    out = np.array(
+        [
+            np.datetime64("NaT", "us") if m else v
+            for v, m in zip(flat, missing, strict=True)
+        ],
+        dtype=object,
+    )
+    return out.reshape(arr.shape)
 
 
 def _is_tz_aware(values: object) -> bool:
@@ -70,19 +94,30 @@ def _is_tz_aware(values: object) -> bool:
     return False
 
 
-def _to_utc_naive(values):  # noqa: ANN001, ANN202
+def _to_naive(values, *, utc: bool):  # noqa: ANN001, ANN202
+    """Return time-zone-aware *values* as naive datetimes.
+
+    If *utc* is True, convert to UTC first; if False, keep the wall-clock
+    time of the values' own time zone.
+    """
     if isinstance(values, dt.datetime):
         if values.tzinfo is None:
             return values
-        return values.astimezone(dt.timezone.utc).replace(tzinfo=None)
+        if utc:
+            values = values.astimezone(dt.timezone.utc)
+        return values.replace(tzinfo=None)
     if hasattr(values, "dt"):  # Series (its own tz_convert acts on the index)
-        return values.dt.tz_convert("UTC").dt.tz_localize(None)
+        if utc:
+            values = values.dt.tz_convert("UTC")
+        return values.dt.tz_localize(None)
     if hasattr(values, "tz_convert"):  # DatetimeIndex
-        return values.tz_convert("UTC").tz_localize(None)
+        if utc:
+            values = values.tz_convert("UTC")
+        return values.tz_localize(None)
     if not isinstance(values, (list, tuple, np.ndarray)):
         return values  # a string or a datetime64 has no time zone to convert
     arr = np.asarray(values, dtype=object)
-    return np.array([_to_utc_naive(v) for v in arr.ravel()], dtype=object).reshape(
+    return np.array([_to_naive(v, utc=utc) for v in arr.ravel()], dtype=object).reshape(
         arr.shape
     )
 
@@ -208,9 +243,12 @@ def _normalize_holidays(holidays: object) -> NDArray[np.datetime64]:
 
     Take ISO strings, ``datetime.date``, ``pandas.Timestamp``,
     ``DatetimeIndex`` or ``datetime64`` of any unit, and return the array
-    that `numpy.is_busday` needs.
+    that `numpy.is_busday` needs. A holiday is a calendar date: a
+    time-zone-aware value keeps its date in its own time zone.
     """
-    return np.asarray(holidays, dtype="datetime64[us]").astype("datetime64[D]")
+    if _is_tz_aware(holidays):
+        holidays = _to_naive(holidays, utc=False)
+    return to_datetime64(holidays).astype("datetime64[D]")
 
 
 def _total_durations(
@@ -218,6 +256,11 @@ def _total_durations(
 ) -> NDArray[np.float64]:
     """Return the business hours of each weekday as a fraction of the day."""
     return np.array([sum(e - s for s, e in bushours_dict[i]) / 24.0 for i in range(7)])
+
+
+def _hour_us(hour: float) -> int:
+    """Return *hour* (hours since midnight) in whole microseconds."""
+    return round(hour * 3_600_000_000)
 
 
 def _weekday_from_days(days_d64: NDArray[np.datetime64]) -> NDArray[np.int64]:
@@ -231,8 +274,12 @@ def _weekday_from_days(days_d64: NDArray[np.datetime64]) -> NDArray[np.int64]:
 def _build_weighted_calendar(
     weights: NDArray[np.float64],
     **busday_kwargs: Any,
-) -> tuple[NDArray[np.datetime64], NDArray[np.float64]]:
-    """Return the calendar days and their cumulative business-day weights."""
+) -> tuple[NDArray[np.datetime64], NDArray[np.int64]]:
+    """Return the calendar days and their cumulative business-day weights.
+
+    The cumulative weights are whole microseconds of business time, so that
+    a session close and the next open get the same business time exactly.
+    """
     # Cover the full datetime64[ns] representable range (~1678–2262).
     # Dates outside this range cannot be expressed as datetime64[ns] anyway,
     # so there is no value in extending further in either direction.
@@ -245,8 +292,9 @@ def _build_weighted_calendar(
     weekday = _weekday_from_days(days)
     is_busday = np.is_busday(days, **busday_kwargs)
 
-    day_weights = np.where(is_busday, weights[weekday], 0.0)
-    cumulative = np.concatenate(([0.0], np.cumsum(day_weights)))
+    weights_us = np.round(np.asarray(weights) * US_PER_DAY).astype(np.int64)
+    day_weights = np.where(is_busday, weights_us[weekday], 0)
+    cumulative = np.concatenate(([0], np.cumsum(day_weights)))
 
     # Anchor the representation to the matplotlib epoch (1970-01-01) so that
     # the busday float for 1970-01-01 is 0.0 and pre-1970 values are negative,
@@ -261,7 +309,7 @@ def _datetime_to_busday_float(
     values: ArrayLike,
     bushours_dict: dict[int, list[tuple[float, float]]],
     calendar_days: NDArray[np.datetime64],
-    cumulative: NDArray[np.float64],
+    cumulative: NDArray[np.int64],
     weights: NDArray[np.float64],
     **busday_kwargs: Any,
 ) -> NDArray[np.float64]:
@@ -276,7 +324,9 @@ def _datetime_to_busday_float(
     gaps between intervals (for example lunch breaks) collapse, as
     off-hours do.
 
-    ``NaT`` and dates outside the calendar table map to ``nan``.
+    ``NaT`` and dates outside the calendar table map to ``nan``. The sum is
+    built in whole microseconds, so that equal business times give equal
+    floats.
     """
     values = np.asarray(values, dtype="datetime64[us]")
 
@@ -284,9 +334,10 @@ def _datetime_to_busday_float(
     valid = ~np.isnat(values) & (day >= calendar_days[0]) & (day <= calendar_days[-1])
     # Placeholder day for invalid entries so indexing below stays in bounds.
     day = np.where(valid, day, calendar_days[0])
-    t_frac = np.where(valid, intraday_fraction(values), 0.0)
+    t_us = np.where(valid, (values - day).astype(np.int64), 0)
 
     weekday = _weekday_from_days(day)
+    weights_us = np.round(np.asarray(weights) * US_PER_DAY).astype(np.int64)
 
     # Piecewise compression: for each interval (s, e) sum up how much of it
     # has elapsed by intraday_fraction.  Gaps between intervals collapse to zero.
@@ -294,23 +345,29 @@ def _datetime_to_busday_float(
     # Each interval (s, e) contributes min(max(t - s, 0), e - s): zero before the
     # interval starts, linear growth while inside it, and capped once past it.
     # Summing over all intervals gives the total compressed intraday offset.
-    compressed = np.zeros_like(t_frac)
+    compressed = np.zeros_like(t_us)
     for wd in range(7):
         mask = weekday == wd
         if not np.any(mask):
             continue
-        t = t_frac[mask]
+        t = t_us[mask]
         c = np.zeros_like(t)
+        span = 0
         for s, e in bushours_dict[wd]:
-            s_f, e_f = s / 24.0, e / 24.0
-            c += np.clip(t - s_f, 0.0, e_f - s_f)  # elapsed time within this interval
+            s_us, e_us = _hour_us(s), _hour_us(e)
+            c += np.clip(t - s_us, 0, e_us - s_us)  # elapsed time within this interval
+            span += e_us - s_us
+        # After the last close the day is complete: use the calendar's own
+        # weight, so the close equals the next open even if rounding the
+        # hours one by one gave another microsecond.
+        c[c == span] = weights_us[wd]
         compressed[mask] = c
 
     idx = (day - calendar_days[0]).astype(int)
     business_days = cumulative[idx]
     is_busday = np.is_busday(day, **busday_kwargs)
-    intraday = np.where(is_busday, compressed, 0.0)
-    busday_float = (business_days + intraday).astype(float)
+    intraday = np.where(is_busday, compressed, 0)
+    busday_float = (business_days + intraday) / US_PER_DAY
     return np.where(valid, busday_float, np.nan)
 
 
@@ -318,7 +375,7 @@ def _busday_float_to_datetime(
     values: ArrayLike,
     bushours_dict: dict[int, list[tuple[float, float]]],
     calendar_days: NDArray[np.datetime64],
-    cumulative: NDArray[np.float64],
+    cumulative: NDArray[np.int64],
     weights: NDArray[np.float64],
 ) -> NDArray[np.datetime64]:
     """Return business-day floats as datetimes.
@@ -330,21 +387,23 @@ def _busday_float_to_datetime(
     ``nan`` and values outside the calendar table map to ``NaT``.
     """
     values = np.asarray(values, dtype=float)
+    # Business days, as the forward map gives them at each day start.
+    days_f = cumulative / US_PER_DAY
 
     original_shape = values.shape
     values_flat = values.ravel()
     valid = np.isfinite(values_flat) & (
-        (values_flat >= cumulative[0]) & (values_flat <= cumulative[-1])
+        (values_flat >= days_f[0]) & (values_flat <= days_f[-1])
     )
-    values_flat = np.where(valid, values_flat, cumulative[0])
+    values_flat = np.where(valid, values_flat, days_f[0])
 
-    idx = np.searchsorted(cumulative, values_flat, side="right") - 1
+    idx = np.searchsorted(days_f, values_flat, side="right") - 1
     idx = np.clip(idx, 0, len(calendar_days) - 1)
 
     date_d = calendar_days[idx]
     weekday = _weekday_from_days(date_d)
 
-    base = cumulative[idx]
+    base = days_f[idx]
 
     # scaled: day-fraction of wall-clock time within the session
     scaled = np.zeros_like(values_flat)
@@ -394,18 +453,19 @@ def business_mask(
     days = dates.astype("datetime64[D]")
     on_busday = np.is_busday(days, **busday_kwargs)
     weekday = _weekday_from_days(days)
-    frac = intraday_fraction(dates)
+    # Whole microseconds: day fractions in floats put some opens outside.
+    t_us = (dates - days).astype(np.int64)
 
     within_hours = np.zeros(len(dates), dtype=bool)
     for wd in range(7):
         wd_mask = weekday == wd
         if not np.any(wd_mask):
             continue
+        t = t_us[wd_mask]
         for s, e in bushours[wd]:
-            s_f, e_f = s / 24.0, e / 24.0
-            within_hours[wd_mask] |= (frac[wd_mask] >= s_f) & (frac[wd_mask] < e_f)
+            within_hours[wd_mask] |= (t >= _hour_us(s)) & (t < _hour_us(e))
     if keep_midnight:
-        within_hours |= frac < 1e-9
+        within_hours |= intraday_fraction(dates) < 1e-9
     return on_busday & within_hours
 
 
@@ -533,7 +593,9 @@ def _interp(
 # Frequencies from coarse to fine, with matplotlib's defaults: the intervals
 # tried and the most ticks allowed. DAILY steps through business days, so
 # its intervals are in business days (5 is a week of Mon-Fri).
-YEARLY, MONTHLY, DAILY, HOURLY, MINUTELY, SECONDLY = range(6)
+YEARLY, MONTHLY, DAILY, HOURLY, MINUTELY, SECONDLY, MILLISECONDLY = range(7)
+# The interval and format tables and format_ticks are adapted from
+# matplotlib.dates (AutoDateLocator, ConciseDateFormatter); see NOTICE.
 _INTERVALS = {
     YEARLY: [1, 2, 4, 5, 10, 20, 40, 50, 100, 200, 400, 500, 1000],
     MONTHLY: [1, 2, 3, 4, 6],
@@ -541,10 +603,27 @@ _INTERVALS = {
     HOURLY: [1, 2, 3, 4, 6, 12],
     MINUTELY: [1, 5, 10, 15, 30],
     SECONDLY: [1, 5, 10, 15, 30],
+    MILLISECONDLY: [1, 2, 5, 10, 20, 50, 100, 200, 500],
 }
-_MAXTICKS = {YEARLY: 11, MONTHLY: 12, DAILY: 11, HOURLY: 12, MINUTELY: 11, SECONDLY: 11}
-_UNIT = {HOURLY: "h", MINUTELY: "m", SECONDLY: "s"}
-_PER_DAY = {HOURLY: 24, MINUTELY: 1440, SECONDLY: 86400}
+_MAXTICKS = {
+    YEARLY: 11,
+    MONTHLY: 12,
+    DAILY: 11,
+    HOURLY: 12,
+    MINUTELY: 11,
+    SECONDLY: 11,
+    MILLISECONDLY: 11,
+}
+_UNIT = {HOURLY: "h", MINUTELY: "m", SECONDLY: "s", MILLISECONDLY: "ms"}
+_PER_DAY = {HOURLY: 24, MINUTELY: 1440, SECONDLY: 86400, MILLISECONDLY: 86_400_000}
+# An explicit freq gives at most this many ticks; no axis needs more.
+_MAX_FREQ_TICKS = 10_000
+
+
+class _TooManyTicksError(ValueError):
+    """An explicit freq gives more than `_MAX_FREQ_TICKS` ticks."""
+
+
 _FREQ_ALIASES = {
     "YS": (YEARLY, 1),
     "Y": (YEARLY, 1),
@@ -556,6 +635,7 @@ _FREQ_ALIASES = {
     "h": (HOURLY, 1),
     "min": (MINUTELY, 1),
     "s": (SECONDLY, 1),
+    "ms": (MILLISECONDLY, 1),
 }
 
 
@@ -597,14 +677,20 @@ class Ticks:
 def parse_freq(freq: str) -> tuple[int, int]:
     """Return ``(frequency, interval)`` for a tick frequency such as ``"2h"``.
 
-    Units: ``"s"``, ``"min"``, ``"h"``, ``"D"`` (business days), ``"W"``
+    Units: ``"ms"``, ``"s"``, ``"min"``, ``"h"``, ``"D"`` (business days), ``"W"``
     (5 business days), ``"MS"`` or ``"M"`` (month start), ``"QS"`` and
-    ``"YS"`` or ``"Y"``. Raise a ValueError for other strings.
+    ``"YS"`` or ``"Y"``. Raise a ValueError for other strings and for an
+    interval of 0.
     """
     match = re.fullmatch(r"(\d*)\s*([A-Za-z]+)", freq.strip())
-    if match is None or match.group(2) not in _FREQ_ALIASES:
+    if (
+        match is None
+        or match.group(2) not in _FREQ_ALIASES
+        or match.group(1) == "0" * len(match.group(1)) != ""
+    ):
         raise ValueError(
-            f"freq must be a number and one of {sorted(_FREQ_ALIASES)}, got {freq!r}"
+            "freq must be a positive number and one of "
+            f"{sorted(_FREQ_ALIASES)}, got {freq!r}"
         )
     unit, step = _FREQ_ALIASES[match.group(2)]
     return unit, step * int(match.group(1) or 1)
@@ -629,7 +715,7 @@ def format_ticks(
     a year or month. With hour ticks, the first tick of a new day names the
     day.
 
-    *level* (0 years ... 5 seconds) is the unit the ticks step in; if None,
+    *level* (0 years ... 5 seconds and finer) is the unit the ticks step in; if None,
     it is found from the dates, as ``ConciseDateFormatter`` does. *starts*
     marks ticks that open a unit (the first business day of a month, or a
     day start moved to the session open or to the first data point); they
@@ -991,12 +1077,21 @@ class BusdayMap:
         return self._snap_to_data(d[mask], day_level=day_level)
 
     def _counts(self, lo: np.datetime64, hi: np.datetime64) -> list[float]:
-        """Return the span in years, months, business days, hours, minutes, seconds."""
+        """Return the span in years, months, business days ... milliseconds."""
         months = (hi.astype("datetime64[M]") - lo.astype("datetime64[M]")).astype(int)
         lo_d, hi_d = lo.astype("datetime64[D]"), hi.astype("datetime64[D]")
         days = float(np.busday_count(lo_d, hi_d, **self._busday_kwargs))
         hours = float(np.diff(self.to_busday(np.array([lo, hi])))[0]) * 24
-        return [months // 12, float(months), days, hours, hours * 60, hours * 3600]
+        seconds = hours * 3600
+        return [
+            months // 12,
+            float(months),
+            days,
+            hours,
+            hours * 60,
+            seconds,
+            seconds * 1000,
+        ]
 
     def _opens_month(self, dates: NDArray[np.datetime64]) -> NDArray[np.bool_]:
         """Return which *dates* are 00:00 on the first business day of a month."""
@@ -1076,9 +1171,9 @@ class BusdayMap:
             None, the first and last data point in data mode.
         freq : str or None, optional
             Tick frequency: an optional number and a unit, for example
-            ``"2h"``, ``"30min"``, ``"D"`` (business days), ``"W"`` (the
-            business days of one calendar week), ``"MS"`` (month start),
-            ``"QS"`` or ``"YS"``.
+            ``"2h"``, ``"30min"``, ``"100ms"``, ``"D"`` (business days),
+            ``"W"`` (the business days of one calendar week), ``"MS"``
+            (month start), ``"QS"`` or ``"YS"``. At most 10 000 ticks.
             If None, chosen from the view, as
             `matplotlib.dates.AutoDateLocator` does.
         fmt : str or None, optional
@@ -1093,17 +1188,33 @@ class BusdayMap:
         Returns
         -------
         Ticks
-            Tick dates, their axis positions, the labels and the offset text.
+            The ticks, with four fields:
+
+            - ``dates``: ndarray of datetime64[us], the tick dates.
+            - ``positions``: ndarray of float64, their axis positions, as
+              `to_busday` gives them.
+            - ``labels``: list of str, one label per tick.
+            - ``offset``: str, what the labels leave out (for example the
+              year and month under day labels); empty if nothing.
 
         Raises
         ------
         ValueError
-            If *freq* is not a valid tick frequency, or no range is given.
+            If *freq* is not a valid tick frequency or would give more than
+            10 000 ticks, or if no range is given.
         TypeError
             If *start* or *end* holds numbers, not dates.
         """
         lo, hi = _range(self, start, end)
         unit, interval = self._freq(lo, hi, freq, minticks, maxticks)
+        if freq is not None:
+            # Estimate from business time before the candidates are built.
+            count = self._counts(lo, hi)[unit] / interval
+            if count > _MAX_FREQ_TICKS:
+                raise _TooManyTicksError(
+                    f"freq={freq!r} gives about {count:.0f} ticks between "
+                    f"{lo} and {hi}, more than {_MAX_FREQ_TICKS}"
+                )
         candidates = self._candidates(lo, hi, unit, interval)
         dates = self._filter_ticks(candidates, day_level=unit <= DAILY)
         days = np.array([], dtype="datetime64[us]")
@@ -1123,7 +1234,9 @@ class BusdayMap:
         starts = np.isin(dates, days)
         if unit == DAILY:
             starts |= self._opens_month(dates)
-        labels, offset = format_ticks(dates, fmt, level=unit, starts=starts)
+        # Millisecond ticks take the labels of seconds, which show the fraction.
+        level = min(unit, SECONDLY)
+        labels, offset = format_ticks(dates, fmt, level=level, starts=starts)
         return Ticks(
             dates=dates, positions=self.to_busday(dates), labels=labels, offset=offset
         )
@@ -1149,7 +1262,7 @@ class BusdayMap:
                 # A week is the business days of one calendar week.
                 interval = interval // 5 * per_week
             return unit, interval
-        unit, interval = SECONDLY, 1
+        unit, interval = MILLISECONDLY, 1
         for unit, num in enumerate(self._counts(lo, hi)):
             if num < minticks:
                 continue
@@ -1160,7 +1273,9 @@ class BusdayMap:
             break
         return unit, interval
 
-    def gaps(self, start: ArrayLike, end: ArrayLike) -> NDArray[np.datetime64]:
+    def gaps(
+        self, start: ArrayLike | None = None, end: ArrayLike | None = None
+    ) -> NDArray[np.datetime64]:
         """Return where the axis collapses time between *start* and *end*.
 
         The places are the session closes (end of a session, overnight,
@@ -1170,16 +1285,22 @@ class BusdayMap:
 
         Parameters
         ----------
-        start, end : datetime-like
-            Limits of the range.
+        start, end : datetime-like, array of datetimes or None, optional
+            Range, as for `ticks`.
 
         Returns
         -------
         ndarray of datetime64[us]
             Sorted datetimes of the places.
+
+        Raises
+        ------
+        ValueError
+            If no range is given.
+        TypeError
+            If *start* or *end* holds numbers, not dates.
         """
-        lo = cast("np.datetime64", to_datetime64(start)[()])
-        hi = cast("np.datetime64", to_datetime64(end)[()])
+        lo, hi = _range(self, start, end)
         closes = self._session_closes(lo, hi)
         k = self._knots
         if k is None:
@@ -1273,7 +1394,7 @@ def _clear_day_starts(
 
 _ONE_DAY = np.timedelta64(1, "D")
 # The frequency code of each tick unit (YEARLY ... SECONDLY), for `parse_freq`.
-FREQ_UNIT = ["YS", "MS", "D", "h", "min", "s"]
+FREQ_UNIT = ["YS", "MS", "D", "h", "min", "s", "ms"]
 # The calendar of BusdayMap covers 1678 to 2261 (datetime64[ns] in pandas);
 # adapters clip a view beyond it.
 _FIRST_DAY = np.datetime64("1678-01-02", "us")
@@ -1305,7 +1426,8 @@ def _from_numbers(value: ArrayLike | None, numbers: str | None) -> ArrayLike | N
     if value is None:
         return None
     arr = np.asarray(value)
-    if arr.dtype.kind not in "iuf":
+    # numpy reads an empty list as floats: it is no range, not numbers.
+    if arr.dtype.kind not in "iuf" or arr.size == 0:
         return value
     if numbers is None:
         raise TypeError(

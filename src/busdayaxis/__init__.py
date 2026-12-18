@@ -10,6 +10,9 @@ except ImportError:
 from ._core import BusdayMap
 from ._holidays import holidays_from_exchange
 
+# Without Matplotlib, `from busdayaxis import *` takes only the names that loaded.
+__all__ = ["BusdayMap", "__version__", "holidays_from_exchange"]
+
 # The core and the adapters for other libraries need numpy only. The
 # Matplotlib part loads, and registers the scale, when Matplotlib is there.
 _MATPLOTLIB_NAMES = (
@@ -29,12 +32,15 @@ _MATPLOTLIB_NAMES = (
     "register_scale",
 )
 
+
 try:
     import matplotlib  # noqa: F401
 except ImportError:
 
     def __getattr__(name: str) -> object:
         if name in _MATPLOTLIB_NAMES:
+            # An ImportError, not an AttributeError: Python keeps this message for
+            # `from busdayaxis import mark_gaps`, the common form.
             raise ImportError(
                 f"busdayaxis.{name} needs Matplotlib: "
                 "pip install 'busdayaxis[matplotlib]'"
@@ -63,22 +69,20 @@ else:
     # in existing code still work.
     register_scale()
 
-__all__ = [
-    "AutoDateLocator",
-    "BusdayAutoLocator",
-    "BusdayConciseFormatter",
-    "BusdayLocator",
-    "BusdayMap",
-    "BusdayScale",
-    "DayLocator",
-    "HourLocator",
-    "MicrosecondLocator",
-    "MidBusdayLocator",
-    "MinuteLocator",
-    "SecondLocator",
-    "WeekdayLocator",
-    "__version__",
-    "holidays_from_exchange",
-    "mark_gaps",
-    "register_scale",
-]
+    # Listed by name (not from _MATPLOTLIB_NAMES), so type checkers see them.
+    __all__ += [
+        "AutoDateLocator",
+        "BusdayAutoLocator",
+        "BusdayConciseFormatter",
+        "BusdayLocator",
+        "BusdayScale",
+        "DayLocator",
+        "HourLocator",
+        "MicrosecondLocator",
+        "MidBusdayLocator",
+        "MinuteLocator",
+        "SecondLocator",
+        "WeekdayLocator",
+        "mark_gaps",
+        "register_scale",
+    ]

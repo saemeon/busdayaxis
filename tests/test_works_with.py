@@ -79,10 +79,15 @@ def test_seaborn_lineplot(scale_first):
         ax.set_xscale("busday", bushours=BUSHOURS)
     fig.canvas.draw()
     line = ax.get_lines()[0]
-    # With the scale set first, seaborn computes in axis coordinates and maps
-    # back: Fri 17:00 returns as Mon 09:00, the same position. So compare
-    # where the 18 points are drawn, not their data values.
-    screen_x = line.get_transform().transform(line.get_path().vertices)[:, 0]
+    vertices = line.get_path().vertices
+    screen_x = line.get_transform().transform(vertices)[:, 0]
+    if scale_first:
+        # seaborn computes in axis coordinates and averages the y values of
+        # equal x. Fri 17:00 and Mon 09:00 share one position, so they become
+        # one point with the mean of their y values (8 and 9).
+        assert len(screen_x) == len(TARGETS) - 1
+        assert vertices[8, 1] == pytest.approx(8.5)
+        screen_x = np.insert(screen_x, 9, screen_x[8])
     _assert_business_hours(screen_x)
 
 
