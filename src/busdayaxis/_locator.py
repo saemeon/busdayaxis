@@ -91,8 +91,8 @@ class BusdayLocator(mdates.DateLocator):
         Locator that proposes the ticks. If None, a
         `matplotlib.dates.AutoDateLocator`. Its time zone is set to UTC,
         because the busday scale reads datetimes as naive wall-clock time;
-        ``rcParams["timezone"]`` and a ``tz=`` argument of *base_locator*
-        have no effect.
+        ``rcParams["timezone"]``, a ``tz=`` argument of *base_locator* and
+        `set_tzinfo` have no effect.
     keep_midnight_ticks : bool or None, optional
         If True, keep ticks at 00:00 on business days, also outside
         *bushours*. If None, keep them for locators that step in days or
@@ -183,7 +183,27 @@ class BusdayLocator(mdates.DateLocator):
         return self._filter_ticks(self.base_locator(), vmax)
 
     def set_tzinfo(self, tz: dt.tzinfo | None) -> None:
-        self.base_locator.set_tzinfo(tz)
+        """Keep the locator in wall-clock time; a time zone has no effect.
+
+        The busday scale reads datetimes as naive wall-clock time, so the
+        base locator makes its ticks in UTC. A time zone here would shift
+        the ticks away from the business hours on the axis.
+
+        Parameters
+        ----------
+        tz : datetime.tzinfo or None
+            Ignored. If not None or UTC, a `UserWarning` is raised.
+        """
+        if tz is not None and tz is not dt.timezone.utc and str(tz) != "UTC":
+            warnings.warn(
+                "set_tzinfo has no effect on a busday locator: the busday scale "
+                "reads dates as wall-clock time. For local business hours, "
+                "convert the dates to the market's time zone and remove the "
+                "time zone before you plot (tz_convert(...).tz_localize(None)).",
+                UserWarning,
+                stacklevel=2,
+            )
+        self.base_locator.set_tzinfo(dt.timezone.utc)
 
     def datalim_to_dt(self) -> tuple[dt.datetime, dt.datetime]:
         return self.base_locator.datalim_to_dt()

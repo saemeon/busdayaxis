@@ -573,3 +573,29 @@ def test_close_tick_before_the_weekend():
     locator = busdayaxis.HourLocator(byhour=range(9, 18, 2))
     ticks = _hour_ticks(locator, "2025-01-10 09:00", "2025-01-10 17:00")
     assert ticks == ["Fri 09:00", "Fri 11:00", "Fri 13:00", "Fri 15:00", "Fri 17:00"]
+
+
+def test_set_tzinfo_has_no_effect_and_warns():
+    """A locator time zone would shift the ticks off the wall-clock axis."""
+    import zoneinfo
+
+    import busdayaxis
+
+    locator = busdayaxis.HourLocator(byhour=[10, 12, 14])
+    with pytest.warns(UserWarning, match="no effect"):
+        locator.set_tzinfo(zoneinfo.ZoneInfo("America/New_York"))
+    ticks = _hour_ticks(locator, "2025-01-06 09:00", "2025-01-06 16:00")
+    assert ticks == ["Mon 10:00", "Mon 12:00", "Mon 14:00"]
+
+
+def test_set_tzinfo_utc_is_silent():
+    import datetime as dt
+    import warnings
+
+    import busdayaxis
+
+    locator = busdayaxis.HourLocator()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        locator.set_tzinfo(dt.timezone.utc)
+        locator.set_tzinfo(None)

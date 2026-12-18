@@ -113,6 +113,11 @@
   tick. Between two days nothing changes: the close shares its place with
   the next open, which keeps its tick. `busdayaxis.AutoDateLocator` and the
   default ticks are unchanged.
+- `BusdayLocator.set_tzinfo(tz)` (and the wrappers such as `HourLocator`)
+  passed the time zone on to the base locator, although `tz=` has no
+  effect: ticks moved off the business hours (`HourLocator(byhour=[10, 12,
+  14])` with New York time gave one tick, at 15:00). It now keeps the
+  locator in wall-clock time and warns that a time zone has no effect.
 - `holidays_from_exchange` scanned Monday to Friday for every exchange. For
   an exchange that trades Sunday to Thursday (`XSAU`, `TASE`), it returned
   every Friday as a holiday and missed holidays on a Sunday. It now scans

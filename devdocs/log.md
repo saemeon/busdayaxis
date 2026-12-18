@@ -243,3 +243,6 @@ Checked: `ConciseDateFormatter`, `FuncFormatter` and the `date.converter="concis
 
 ## [2026-12-18] done | holidays_from_exchange scans the calendar's own week
 Owner chose option A. Found with `XSAU` (Sunday to Thursday), March 2025: the old code (`pd.bdate_range`) returned the four ordinary Fridays as holidays and missed Sunday 30 March (Eid). It now scans `calendar.weekmask` (both libraries give a form numpy reads), Monday to Friday if the calendar has none. XSAU March: 27, 30, 31; NYSE 2025: unchanged (11 days). Affected calendars: XSAU, TASE, the FX calendars and 24/7. Docs say to pass `weekmask=cal.weekmask` too. A function that returns both week and holidays (`exchange_schedule`) is left for after the release.
+
+## [2026-12-18] done | BusdayLocator.set_tzinfo ignores the time zone and warns
+Owner chose option A. `set_tzinfo(New York)` made the base locator place candidates in New York time while the scale reads wall-clock time: `HourLocator(byhour=[10, 12, 14])` gave only 15:00. `tz=` was already ignored. Now `set_tzinfo` keeps UTC and warns unless the zone is None or UTC. Neither Matplotlib nor pandas calls `set_tzinfo` on a locator, so only a user's own call warns. This closes group 2 of the release review (visible-behaviour bugs of the released scale).
