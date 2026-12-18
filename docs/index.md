@@ -338,6 +338,8 @@ busdayaxis.mark_gaps(ax, style="both")          # vline + slash marks combined
 busdayaxis.mark_gaps(ax, color="steelblue", alpha=0.4)  # keyword args forwarded to artists
 ```
 
+The marks follow the view: after a zoom or pan they are drawn again for the new view. A second call replaces the marks of the first, so each line above gives one set of marks.
+
 ### Holidays from an exchange calendar
 
 `holidays_from_exchange` extracts the `holidays=` list from any `exchange_calendars` or `pandas_market_calendars` calendar object — no manual date maintenance needed:

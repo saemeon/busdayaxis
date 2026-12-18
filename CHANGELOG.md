@@ -88,6 +88,10 @@
 
 ### Changed
 
+- `mark_gaps` marks follow the view: after a zoom, a pan or new limits they
+  are drawn again for the new view. Before, they stayed where the first view
+  put them. A second call now replaces the marks of the first, instead of
+  adding a second set. The returned list is updated in place.
 - The documentation is built with Sphinx, Sphinx-Gallery and the pydata theme
   instead of mkdocs. Page URLs stay the same; a version menu replaces mike's.
   Docstrings are reST (numpydoc), so `help()` shows `.. code-block::` where it
@@ -115,6 +119,8 @@
   `c=`.
 - `mark_gaps` drew a mark where two `bushours` intervals touch
   (`[(9, 12), (12, 17)]` at 12:00), though no time is cut there.
+- `mark_gaps(style="broken")` widened the x view: its slash marks made
+  Matplotlib autoscale again. The view is now the same as without marks.
 - The wrapped locators (`HourLocator`, `MinuteLocator`, ...) never put a
   tick at a session close, also at the right edge of the view, where no
   open follows: `HourLocator(byhour=[9, 13, 17])` on a view that ends at

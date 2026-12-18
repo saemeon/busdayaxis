@@ -372,3 +372,74 @@ def test_holidays_from_exchange_real_sun_thu_calendar():
     trading_sundays = sessions[sessions.dayofweek == 6]
     assert len(trading_sundays) == 4
     assert not set(trading_sundays.strftime("%Y-%m-%d")) & set(result)
+
+
+# ── mark_gaps: zoom and a second call ─────────────────────────────────────────
+
+
+def _two_weeks_ax():
+    """Return axes over Mon 6 to Fri 17 January 2025, 09:00 to 17:00."""
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    fig, ax = plt.subplots()
+    t = np.arange("2025-01-06T09", "2025-01-17T17", dtype="datetime64[h]")
+    ax.plot(t, np.arange(len(t)))
+    ax.set_xscale("busday", bushours=(9, 17))
+    return fig, ax
+
+
+def _set_view(ax, start, end):
+    import numpy as np
+
+    ax.set_xlim(np.datetime64(start), np.datetime64(end))
+
+
+def _marks(ax):
+    from busdayaxis._data import GAP_MARK_ATTR
+
+    return [line for line in ax.lines if getattr(line, GAP_MARK_ATTR, False)]
+
+
+def test_mark_gaps_follow_zoom():
+    import matplotlib.pyplot as plt
+
+    fig, ax = _two_weeks_ax()
+    _set_view(ax, "2025-01-06T09", "2025-01-08T17")  # closes Mon, Tue, Wed
+    artists = mark_gaps(ax)
+    assert len(artists) == 3
+    _set_view(ax, "2025-01-06T09", "2025-01-17T17")  # ten business days
+    assert len(_marks(ax)) == 10
+    # The returned list is the current marks.
+    assert len(artists) == 10
+    assert all(a in ax.lines for a in artists)
+    _set_view(ax, "2025-01-13T09", "2025-01-14T17")  # Mon, Tue
+    assert len(_marks(ax)) == 2
+    plt.close(fig)
+
+
+def test_mark_gaps_second_call_replaces_the_marks():
+    import matplotlib.pyplot as plt
+
+    fig, ax = _two_weeks_ax()
+    _set_view(ax, "2025-01-06T09", "2025-01-08T17")
+    mark_gaps(ax)
+    mark_gaps(ax, style="both", color="red")
+    # Three lines and six slash marks, the first call's lines gone.
+    assert len(_marks(ax)) == 3 + 6
+    assert all(line.get_color() == "red" for line in _marks(ax))
+    _set_view(ax, "2025-01-06T09", "2025-01-07T17")
+    assert len(_marks(ax)) == 2 + 4
+    plt.close(fig)
+
+
+def test_mark_gaps_removed_when_the_scale_is_no_longer_busday():
+    import matplotlib.pyplot as plt
+
+    fig, ax = _two_weeks_ax()
+    _set_view(ax, "2025-01-06T09", "2025-01-08T17")
+    mark_gaps(ax)
+    ax.set_xscale("linear")
+    _set_view(ax, "2025-01-06T09", "2025-01-17T17")
+    assert _marks(ax) == []
+    plt.close(fig)

@@ -26,8 +26,11 @@ def mark_gaps(
     """Mark the places where a ``"busday"`` x axis collapses time.
 
     A mark goes at the end of each session (overnight, weekend, holiday) in
-    the current view. In data mode (``data=``), a data gap is marked in the
-    middle of its shrunk step.
+    the view. In data mode (``data=``), a data gap is marked in the middle of
+    its shrunk step. When the view changes (zoom, pan, new limits), the marks
+    are drawn again for the new view. A second call replaces the marks of the
+    first. If the x axis no longer uses the ``"busday"`` scale, the marks are
+    removed at the next view change.
 
     Parameters
     ----------
@@ -49,7 +52,8 @@ def mark_gaps(
     Returns
     -------
     list of matplotlib.artist.Artist
-        Artists added to the axes.
+        Artists of the marks. The list is updated in place when the marks are
+        drawn again.
 
     Raises
     ------
@@ -78,9 +82,6 @@ def mark_gaps(
             "ax must use the 'busday' scale; call ax.set_xscale('busday', ...) first."
         )
 
-    gap_positions = _find_gap_positions(ax, scale)
-    if not gap_positions:
-        return []
     # Long names (lw -> linewidth), so a default does not clash with an alias.
     from matplotlib import cbook
     from matplotlib.lines import Line2D
@@ -88,12 +89,77 @@ def mark_gaps(
     size = kwargs.pop("size", 10)
     kwargs = cbook.normalize_kwargs(kwargs, Line2D)
 
+    old = getattr(ax, _MARKS_ATTR, None)
+    if old is not None:
+        old.clear()
+    marks = _GapMarks(ax, style, size, kwargs)
+    setattr(ax, _MARKS_ATTR, marks)
+    marks.draw()
+    return marks.artists
+
+
+# The marks of an axes, kept on the axes so a second call can replace them.
+_MARKS_ATTR = "_busdayaxis_gap_marks"
+
+
+class _GapMarks:
+    """The gap marks of one axes, drawn again when the view changes."""
+
+    def __init__(self, ax: Axes, style: str, size: float, kwargs: dict) -> None:
+        self.ax = ax
+        self.style = style
+        self.size = size
+        self.kwargs = kwargs
+        self.artists: list[Artist] = []
+        self.busy = False
+        self.cid = ax.callbacks.connect("xlim_changed", self._on_view_change)
+
+    def _on_view_change(self, ax: Axes) -> None:
+        from ._scale import BusdayScale
+
+        if self.busy:
+            return
+        if not isinstance(ax.xaxis._scale, BusdayScale):  # type: ignore[attr-defined]
+            self.clear()
+            return
+        self.draw()
+
+    def clear(self) -> None:
+        """Remove the marks and stop following the view."""
+        self._remove()
+        self.ax.callbacks.disconnect(self.cid)
+        if getattr(self.ax, _MARKS_ATTR, None) is self:
+            delattr(self.ax, _MARKS_ATTR)
+
+    def _remove(self) -> None:
+        for artist in self.artists:
+            if artist.axes is not None:
+                artist.remove()
+        self.artists.clear()
+
+    def draw(self) -> None:
+        """Draw the marks for the current view, in place of the old ones."""
+        self.busy = True
+        try:
+            self._remove()
+            scale = self.ax.xaxis._scale  # type: ignore[attr-defined]
+            new = _draw_marks(self.ax, scale, self.style, self.size, self.kwargs)
+            self.artists.extend(new)
+        finally:
+            self.busy = False
+
+
+def _draw_marks(
+    ax: Axes, scale: BusdayScale, style: str, size: float, kwargs: dict
+) -> list[Artist]:
+    """Draw the marks of *style* at the gaps in the current view."""
+    gap_positions = _find_gap_positions(ax, scale)
     artists: list[Artist] = []
 
     if style in ("vline", "both"):
         kw: dict = {"color": "gray", "linewidth": 0.8, "linestyle": "--"}
         kw.update(kwargs)
-        artists.extend(ax.axvline(x=x, **kw) for x in gap_positions)
+        artists.extend(_draw_vline(ax, x, **kw) for x in gap_positions)
 
     if style in ("broken", "both"):
         kw = {k: v for k, v in kwargs.items() if k != "linestyle"}
@@ -115,6 +181,19 @@ def _find_gap_positions(ax: Axes, scale: BusdayScale) -> list[float]:
     return sorted(round(float(x), 10) for x in datetime64_to_num(gaps))
 
 
+def _draw_vline(ax: Axes, x: float, **kwargs: Any) -> Artist:
+    """Draw a vertical line at busday data coordinate *x*, over the full height.
+
+    As ``ax.axvline``, but through ``add_line``, which asks for no autoscaling:
+    the marks are drawn again while Matplotlib autoscales the view.
+    """
+    from matplotlib.lines import Line2D
+
+    line = Line2D([x, x], [0, 1], transform=ax.get_xaxis_transform(), **kwargs)
+    ax.add_line(line)
+    return line
+
+
 def _draw_broken_marks(
     ax: Axes,
     x: float,
@@ -134,16 +213,21 @@ def _draw_broken_marks(
     d = 0.4
     marker = [(-1, -d), (1, d)]
 
+    from matplotlib.lines import Line2D
+    from matplotlib.markers import MarkerStyle
+
+    # add_line, not ax.plot: plot asks for autoscaling (see _draw_vline).
     added: list[Artist] = []
     for y in (0.0, 1.0):
-        (line,) = ax.plot(
+        line = Line2D(
             [x],
             [y],
             transform=trans,
-            marker=marker,
+            marker=MarkerStyle(marker),
             markersize=size,
             linestyle="none",
             **kwargs,
         )
+        ax.add_line(line)
         added.append(line)
     return added

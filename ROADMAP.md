@@ -30,12 +30,7 @@ done when: each subtask is reproduced and fixed with a regression test, or close
 - [x] `MidBusdayLocator` with a lunch break: now the midpoint of business time (fixed 2026-12-18, 895ca45)
 - [x] `mark_gaps`: `lw=` raised with `style="broken"`/`"both"` (fixed 2026-12-18, 895ca45)
 - [x] `mark_gaps`: a mark where two intervals touch (`[(9,12),(12,17)]`) (fixed 2026-12-18, 64376e0)
-- [ ] `mark_gaps`: the marks don't update on zoom or pan (reproduced 2026-12-18: zoomed out from 3 to 10 days, the 3 marks stay)
-- [ ] `mark_gaps`: a second call adds a second set of marks (reproduced 2026-12-18)
-- Q: How should `mark_gaps` handle zoom and a second call? Both change the behaviour of the released 0.3.1.
-  - why: the marks are drawn once, for the view at the time of the call
-  - options: (a) mark the gaps of the whole data range at once, and a second call replaces the marks | (b) redraw the marks on each view change (an `xlim_changed` callback), and a second call replaces them | (c) leave it, and document both
-  - proposed: (b), as the marks then match any view
+- [x] `mark_gaps`: the marks follow zoom and pan, and a second call replaces the marks (owner choice (b), built 2026-12-18)
 - [x] Zero total hours: `bushours=[]` now raises `ValueError` in `__init__` (fixed 2026-12-18, 895ca45)
 - [x] Input handling: `"24:00"`, numpy hours and keys accepted; duplicate weekday keys raise (fixed 2026-12-18, 895ca45)
 - [x] `holidays_from_exchange` scans the calendar's own week (fixed 2026-12-18, da1b309)
