@@ -328,6 +328,11 @@ class BusdayScale(mscale.ScaleBase):
       locators. The default formatter labels in wall-clock time too; if you
       set your own date formatter, pass ``tz="UTC"`` so that the labels do
       not shift.
+    - **Ticks and labels:** as on Matplotlib's own scales, ``set_xscale``
+      sets the scale's default locator and formatter. Set your own after
+      ``set_xscale``; a formatter set before it is replaced, except a
+      ``DateFormatter`` or a ``BusdayConciseFormatter``. A busday locator
+      set before it is kept.
     - **Missing values:** ``NaN`` and ``NaT`` x values become ``NaN`` (a gap
       in the line), as on any other Matplotlib scale. Dates outside
       1678–2262 become ``NaN`` too.

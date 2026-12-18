@@ -274,7 +274,7 @@ The default `BusdayScale()` is equivalent to `ax.set_xscale("busday")`: both com
 
 ### Custom tick placement
 
-The default ticks are `BusdayAutoLocator` and `BusdayConciseFormatter`. For other ticks, `busdayaxis` provides business-day-aware wrappers for every standard Matplotlib date locator. Each wrapper delegates tick placement to the underlying locator and then filters out any ticks that fall on non-business days or outside active business hours. A session close shares its place on the axis with the next open, so a tick at the close (for example `HourLocator(byhour=17)`) stays only at the right edge of the view.
+The default ticks are `BusdayAutoLocator` and `BusdayConciseFormatter`. As on Matplotlib's own scales, `set_xscale` sets them: set your own locator or formatter after `set_xscale`. A formatter set before is replaced, except a `DateFormatter`. For other ticks, `busdayaxis` provides business-day-aware wrappers for every standard Matplotlib date locator. Each wrapper delegates tick placement to the underlying locator and then filters out any ticks that fall on non-business days or outside active business hours. A session close shares its place on the axis with the next open, so a tick at the close (for example `HourLocator(byhour=17)`) stays only at the right edge of the view.
 
 | `busdayaxis` locator | Wraps                       |
 |----------------------|-----------------------------|
