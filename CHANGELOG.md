@@ -106,6 +106,13 @@
   ...}`); before, the last one was kept without a message.
 - `mark_gaps` raised when given a short Matplotlib name such as `lw=` or
   `c=`.
+- The wrapped locators (`HourLocator`, `MinuteLocator`, ...) never put a
+  tick at a session close, also at the right edge of the view, where no
+  open follows: `HourLocator(byhour=[9, 13, 17])` on a view that ends at
+  17:00 had no tick at the end. The close at the right edge now gets its
+  tick. Between two days nothing changes: the close shares its place with
+  the next open, which keeps its tick. `busdayaxis.AutoDateLocator` and the
+  default ticks are unchanged.
 - `MidBusdayLocator` put its tick halfway between the first open and the
   last close by the clock. With a lunch break, the tick was then off the
   centre of the day on the axis (09:00 to 12:00 and 13:00 to 17:00: at 13:00,

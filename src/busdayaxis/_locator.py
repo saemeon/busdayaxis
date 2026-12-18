@@ -73,8 +73,10 @@ class BusdayLocator(mdates.DateLocator):
     """Tick locator that drops ticks outside business days and hours.
 
     Wrap a Matplotlib date locator and drop its ticks on non-business days
-    and outside *bushours*. In data mode, ticks inside a data gap are
-    dropped or move to the next data point. The locator reads *bushours*
+    and outside *bushours*. A session close (17:00 for ``(9, 17)``) shares
+    its axis position with the next open, so it gets a tick only at the
+    right edge of the view, where no open follows. In data mode, ticks
+    inside a data gap are dropped or move to the next data point. The locator reads *bushours*
     and the business days from the axis, which `BusdayScale` sets, so it
     follows the scale.
 
@@ -146,7 +148,7 @@ class BusdayLocator(mdates.DateLocator):
         self.base_locator.set_axis(axis)
 
     def _filter_ticks(
-        self, ticks: NDArray[np.float64] | Sequence[float]
+        self, ticks: NDArray[np.float64] | Sequence[float], vmax: float | None = None
     ) -> Sequence[float]:
         ticks_arr = np.asarray(ticks, dtype=float)
         if len(ticks_arr) == 0:
@@ -166,14 +168,19 @@ class BusdayLocator(mdates.DateLocator):
             dts, bushours_dict, busday_kwargs, keep_midnight=keep_midnight_ticks
         )
         kept = dts[mask]
-        # Data mode of the scale: no ticks inside a data gap.
         busday_map = getattr(getattr(self.axis, "_scale", None), "_map", None)
+        if busday_map is not None and vmax is not None:
+            kept = _add_close_at_edge(
+                busday_map, dts[~mask], kept, vmax, bushours_dict, busday_kwargs
+            )
+        # Data mode of the scale: no ticks inside a data gap.
         if busday_map is not None:
             kept = busday_map._snap_to_data(kept, day_level=keep_midnight_ticks)
         return datetime64_to_num(kept).tolist()
 
     def __call__(self) -> Sequence[float]:
-        return self._filter_ticks(self.base_locator())
+        vmax = None if self.axis is None else max(self.axis.get_view_interval())
+        return self._filter_ticks(self.base_locator(), vmax)
 
     def set_tzinfo(self, tz: dt.tzinfo | None) -> None:
         self.base_locator.set_tzinfo(tz)
@@ -194,7 +201,9 @@ class BusdayLocator(mdates.DateLocator):
         return self.base_locator.nonsingular(vmin, vmax)
 
     def tick_values(self, vmin: float, vmax: float) -> Sequence[float]:
-        return self._filter_ticks(self.base_locator.tick_values(vmin, vmax))
+        return self._filter_ticks(
+            self.base_locator.tick_values(vmin, vmax), max(vmin, vmax)
+        )
 
 
 class AutoDateLocator(BusdayLocator):
@@ -230,8 +239,10 @@ class AutoDateLocator(BusdayLocator):
         )
 
     def _filter_ticks(
-        self, ticks: NDArray[np.float64] | Sequence[float]
+        self, ticks: NDArray[np.float64] | Sequence[float], vmax: float | None = None
     ) -> Sequence[float]:
+        # vmax is not passed on: this locator picks its own hours, so it
+        # adds no close at the edge (only locators with named hours do).
         ticks_arr = np.asarray(ticks, dtype=float)
         # Ticks a week or more apart (days 1, 8, 15, 22; month starts) that
         # fall on an off-day move to the next business day: dropped, they
@@ -499,6 +510,43 @@ class MidBusdayLocator(mdates.DateLocator):
         # to the nearest second: float noise must not turn 13:00 into 12:59:59
         middle = (middle + np.timedelta64(500, "ms")).astype("datetime64[s]")
         return np.asarray(datetime64_to_num(middle), dtype=float).tolist()
+
+
+def _add_close_at_edge(
+    busday_map: BusdayMap,
+    dropped: NDArray[np.datetime64],
+    kept: NDArray[np.datetime64],
+    vmax: float,
+    bushours: dict[int, list[tuple[float, float]]],
+    busday_kwargs: dict,
+) -> NDArray[np.datetime64]:
+    """Return *kept* plus the dropped session closes at the right edge of the view.
+
+    A close shares its axis position with the next open, so it gets no tick
+    where the next open is in view. At the right edge no open follows, so a
+    tick there marks the end of the session. A close counts only if no kept
+    tick has its position.
+    """
+    days = dropped.astype("datetime64[D]")
+    on_busday = np.is_busday(days, **busday_kwargs)
+    hours = (dropped - days) / np.timedelta64(1, "h")
+    weekday = (days.view("int64") + 3) % 7  # epoch (1970-01-01) was Thursday = 3
+    is_close = np.array(
+        [
+            busday and any(abs(h - end) < 1e-9 and end < 24 for _, end in bushours[wd])
+            for busday, h, wd in zip(on_busday, hours, weekday, strict=True)
+        ],
+        dtype=bool,
+    )
+    closes = dropped[is_close]
+    if len(closes) == 0:
+        return kept
+    edge = busday_map.to_busday(num_to_datetime64([vmax]))[0]
+    pos = busday_map.to_busday(closes)
+    taken = busday_map.to_busday(kept) if len(kept) else np.array([])
+    at_edge = pos >= edge - 1e-9
+    free = ~np.isclose(pos[:, None], taken[None, :], rtol=0, atol=1e-9).any(axis=1)
+    return np.sort(np.concatenate([kept, closes[at_edge & free]]))
 
 
 def _busday_map(axis: AxisLike) -> BusdayMap:

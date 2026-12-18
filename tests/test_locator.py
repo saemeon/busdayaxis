@@ -312,9 +312,10 @@ def test_busday_locator_filters_lunch_gap():
     ticks = ax.xaxis.get_major_locator()()
     hours = {mdates.num2date(t).hour for t in ticks}
 
-    assert hours <= {9, 10, 11, 13, 14, 15, 16}  # only session hours
-    assert 12 not in hours  # noon (lunch open) filtered
-    assert 17 not in hours  # session close filtered (frac < e_f)
+    # Session hours, plus the 17:00 close: the view ends after it, at
+    # Tuesday 00:00, so no open follows in view.
+    assert hours == {9, 10, 11, 13, 14, 15, 16, 17}
+    assert 12 not in hours  # the lunch close shares 13:00's place
 
     plt.close(fig)
 
@@ -398,8 +399,9 @@ def test_minute_locator_filters_outside_bushours():
     )
 
     ticks = ax.xaxis.get_major_locator()()
-    hours = {mdates.num2date(t).hour for t in ticks}
-    assert all(9 <= h < 12 for h in hours)
+    times = [mdates.num2date(t).strftime("%H:%M") for t in ticks]
+    # The 12:00 close is the right edge of the business time in view.
+    assert times == ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00"]
 
     plt.close(fig)
 
@@ -516,3 +518,58 @@ def test_mid_busday_locator_skips_days_without_data():
         "Wed 12:45",
         "Fri 13:00",
     ]
+
+
+def _hour_ticks(locator, start, end, bushours=(9, 17)):
+    """Return the ticks of *locator* on a busday axis viewing *start* to *end*."""
+    import matplotlib.dates as mdates
+    import matplotlib.pyplot as plt
+    import numpy as np
+    import pandas as pd
+
+    x = pd.date_range(start, end, freq="15min")
+    fig, ax = plt.subplots()
+    ax.plot(x, np.arange(len(x)))
+    ax.set_xscale("busday", bushours=bushours)
+    ax.set_xlim(
+        mdates.date2num(pd.Timestamp(start)), mdates.date2num(pd.Timestamp(end))
+    )
+    ax.xaxis.set_major_locator(locator)
+    fig.canvas.draw()
+    ticks = [mdates.num2date(t).strftime("%a %H:%M") for t in ax.get_xticks()]
+    plt.close(fig)
+    return ticks
+
+
+@pytest.mark.parametrize(
+    ("byhour", "end", "expected"),
+    [
+        # The close at the right edge of the view gets its tick.
+        (
+            [9, 13, 17],
+            "2025-01-07 17:00",
+            ["Mon 09:00", "Mon 13:00", "Tue 09:00", "Tue 13:00", "Tue 17:00"],
+        ),
+        # Between two days, Mon 17:00 shares its place with Tue 09:00: no tick.
+        ([13, 17], "2025-01-07 17:00", ["Mon 13:00", "Tue 13:00", "Tue 17:00"]),
+        # The view ends at Wed 09:00, which has its own tick at Tue 17:00's place.
+        (
+            [9, 17],
+            "2025-01-08 09:00",
+            ["Mon 09:00", "Tue 09:00", "Wed 09:00"],
+        ),
+    ],
+)
+def test_close_tick_only_at_the_edge(byhour, end, expected):
+    import busdayaxis
+
+    locator = busdayaxis.HourLocator(byhour=byhour)
+    assert _hour_ticks(locator, "2025-01-06 09:00", end) == expected
+
+
+def test_close_tick_before_the_weekend():
+    import busdayaxis
+
+    locator = busdayaxis.HourLocator(byhour=range(9, 18, 2))
+    ticks = _hour_ticks(locator, "2025-01-10 09:00", "2025-01-10 17:00")
+    assert ticks == ["Fri 09:00", "Fri 11:00", "Fri 13:00", "Fri 15:00", "Fri 17:00"]
