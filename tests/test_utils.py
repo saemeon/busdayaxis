@@ -17,7 +17,7 @@ def test_holidays_from_exchange_real_pmcal():
     pmcal = pytest.importorskip("pandas_market_calendars")
     cal = pmcal.get_calendar("NYSE")
     result = set(busdayaxis.holidays_from_exchange(cal, "2025-01-01", "2025-01-31"))
-    assert _NYSE_JAN_2025_HOLIDAYS <= result
+    assert result >= _NYSE_JAN_2025_HOLIDAYS
     assert _NYSE_JAN_2025_TRADING_DAY not in result
 
 
@@ -26,7 +26,7 @@ def test_holidays_from_exchange_real_xcal():
     xcals = pytest.importorskip("exchange_calendars")
     cal = xcals.get_calendar("XNYS")
     result = set(busdayaxis.holidays_from_exchange(cal, "2025-01-01", "2025-01-31"))
-    assert _NYSE_JAN_2025_HOLIDAYS <= result
+    assert result >= _NYSE_JAN_2025_HOLIDAYS
     assert _NYSE_JAN_2025_TRADING_DAY not in result
 
 
@@ -303,4 +303,143 @@ def test_mark_gaps_default_scale_only_weekend_gaps():
     artists = mark_gaps(ax)
     # Only Fri's close (= Sat 00:00) is a real gap — Mon–Thu closes are zero-width
     assert len(artists) == 1
+    plt.close(fig)
+
+
+@pytest.mark.parametrize("style", ["vline", "broken", "both"])
+def test_mark_gaps_takes_short_aliases(style):
+    # lw= and c= are Matplotlib's short names; the defaults use the long ones.
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    fig, ax = plt.subplots()
+    dates = np.arange("2025-01-06", "2025-01-11", dtype="datetime64[h]")
+    ax.plot(dates, np.arange(len(dates)))
+    ax.set_xscale("busday", bushours=(9, 17))
+    artists = busdayaxis.mark_gaps(ax, style=style, lw=3, c="red")
+    assert artists
+    assert all(a.get_color() == "red" for a in artists)
+    plt.close(fig)
+
+
+def _make_mock_sun_thu(weekmask, method):
+    """Mock calendar that trades Sunday to Thursday, closed 30 and 31 March 2025."""
+    import pandas as pd
+
+    def sessions(start, end):
+        days = pd.date_range(start, end)
+        days = days[days.dayofweek.isin([6, 0, 1, 2, 3])]
+        return days[~days.isin(pd.to_datetime(["2025-03-30", "2025-03-31"]))]
+
+    class _Mock:
+        pass
+
+    calendar = _Mock()
+    calendar.weekmask = weekmask
+    if method == "schedule":
+        calendar.schedule = lambda start_date, end_date: pd.DataFrame(
+            index=sessions(start_date, end_date)
+        )
+    else:
+        calendar.sessions_in_range = sessions
+    return calendar
+
+
+@pytest.mark.parametrize(
+    ("weekmask", "method"),
+    [
+        ("Sun Mon Tue Wed Thu", "schedule"),  # pandas_market_calendars form
+        ("1111001", "sessions_in_range"),  # exchange_calendars form
+    ],
+)
+def test_holidays_from_exchange_uses_the_calendar_week(weekmask, method):
+    """Closed days within the calendar's own week: no Fridays, Sundays included."""
+    calendar = _make_mock_sun_thu(weekmask, method)
+    result = busdayaxis.holidays_from_exchange(calendar, "2025-03-01", "2025-03-31")
+    assert result == ["2025-03-30", "2025-03-31"]
+
+
+def test_holidays_from_exchange_real_sun_thu_calendar():
+    """XSAU trades Sunday to Thursday: no Friday or Saturday is a holiday."""
+    xcals = pytest.importorskip("exchange_calendars")
+    import pandas as pd
+
+    calendar = xcals.get_calendar("XSAU")
+    result = busdayaxis.holidays_from_exchange(calendar, "2025-03-01", "2025-03-31")
+    weekdays = {pd.Timestamp(d).dayofweek for d in result}
+    assert weekdays.isdisjoint({4, 5})  # Friday, Saturday
+    sessions = calendar.sessions_in_range("2025-03-01", "2025-03-31")
+    trading_sundays = sessions[sessions.dayofweek == 6]
+    assert len(trading_sundays) == 4
+    assert not set(trading_sundays.strftime("%Y-%m-%d")) & set(result)
+
+
+# ── mark_gaps: zoom and a second call ─────────────────────────────────────────
+
+
+def _two_weeks_ax():
+    """Return axes over Mon 6 to Fri 17 January 2025, 09:00 to 17:00."""
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    fig, ax = plt.subplots()
+    t = np.arange("2025-01-06T09", "2025-01-17T17", dtype="datetime64[h]")
+    ax.plot(t, np.arange(len(t)))
+    ax.set_xscale("busday", bushours=(9, 17))
+    return fig, ax
+
+
+def _set_view(ax, start, end):
+    import numpy as np
+
+    ax.set_xlim(np.datetime64(start), np.datetime64(end))
+
+
+def _marks(ax):
+    from busdayaxis._data import GAP_MARK_ATTR
+
+    return [line for line in ax.lines if getattr(line, GAP_MARK_ATTR, False)]
+
+
+def test_mark_gaps_follow_zoom():
+    import matplotlib.pyplot as plt
+
+    fig, ax = _two_weeks_ax()
+    _set_view(ax, "2025-01-06T09", "2025-01-08T17")  # closes Mon, Tue, Wed
+    artists = mark_gaps(ax)
+    assert len(artists) == 3
+    _set_view(ax, "2025-01-06T09", "2025-01-17T17")  # ten business days
+    assert len(_marks(ax)) == 10
+    # The returned list is the current marks.
+    assert len(artists) == 10
+    assert all(a in ax.lines for a in artists)
+    _set_view(ax, "2025-01-13T09", "2025-01-14T17")  # Mon, Tue
+    assert len(_marks(ax)) == 2
+    plt.close(fig)
+
+
+def test_mark_gaps_second_call_replaces_the_marks():
+    import matplotlib.pyplot as plt
+
+    fig, ax = _two_weeks_ax()
+    _set_view(ax, "2025-01-06T09", "2025-01-08T17")
+    mark_gaps(ax)
+    mark_gaps(ax, style="both", color="red")
+    # Three lines and six slash marks, the first call's lines gone.
+    assert len(_marks(ax)) == 3 + 6
+    assert all(line.get_color() == "red" for line in _marks(ax))
+    _set_view(ax, "2025-01-06T09", "2025-01-07T17")
+    assert len(_marks(ax)) == 2 + 4
+    plt.close(fig)
+
+
+def test_mark_gaps_removed_when_the_scale_is_no_longer_busday():
+    import matplotlib.pyplot as plt
+
+    fig, ax = _two_weeks_ax()
+    _set_view(ax, "2025-01-06T09", "2025-01-08T17")
+    mark_gaps(ax)
+    ax.set_xscale("linear")
+    _set_view(ax, "2025-01-06T09", "2025-01-17T17")
+    assert _marks(ax) == []
     plt.close(fig)

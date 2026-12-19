@@ -1,10 +1,14 @@
 # busdayaxis
 
-A Matplotlib scale that compresses non-business days and off-hours. Every visible unit on the axis corresponds to active time — no gaps for weekends, holidays, or overnight periods. No data preprocessing needed.
+Business-time axes for time-series plots. `busdayaxis` leaves out weekends, holidays, off-hours and, if you want, the gaps in your data, so that every unit on the axis is active time. Your data stays as it is.
+
+busdayaxis provides the business-time map `BusdayMap` (numpy only) and a module for each plotting library: plotly, seaborn.objects, plotnine, Altair, Bokeh, bqplot, dygraphs, ECharts, Highcharts and pyqtgraph. Matplotlib has the most support: the scale `"busday"`, with its own locators and formatters. busdayaxis was first built for Matplotlib.
+
+## Why
 
 ![Remove weekend gaps](https://raw.githubusercontent.com/saemeon/busdayaxis/main/docs/assets/remove_weekend.png)
 
-**Full documentation at [saemeon.github.io/busdayaxis](https://saemeon.github.io/busdayaxis/)**
+Time series that change only on business days (prices, signals, operational metrics) look distorted on a calendar axis. Weekends and holidays add flat gaps that compress the active periods and skew the slopes. `busdayaxis` removes these gaps. The axis should not depend on the plotting library, so the logic sits in one place and each library gets a thin adapter.
 
 ## Installation
 
@@ -12,7 +16,11 @@ A Matplotlib scale that compresses non-business days and off-hours. Every visibl
 pip install busdayaxis
 ```
 
+busdayaxis needs only numpy. It installs no plotting library: it works with the ones you have. With Matplotlib installed, `import busdayaxis` registers the scale `"busday"`.
+
 ## Quick Start
+
+### Matplotlib
 
 ```python
 import matplotlib.pyplot as plt
@@ -24,56 +32,73 @@ values = range(len(dates))
 
 fig, ax = plt.subplots()
 ax.plot(dates, values)
-ax.set_xscale("busday", bushours=(9, 17))  # compress weekends (Mon–Fri default) and off-hours (business hours: 09:00–17:00)
+ax.set_xscale("busday", bushours=(9, 17))  # leave out weekends (default Mon–Fri) and hours outside 09:00–17:00
 plt.show()
 ```
 
-## Why
+### plotly
 
-Time series that only evolve on business days — prices, signals, operational metrics — look distorted on a standard calendar axis. Weekends and holidays introduce flat gaps that compress active periods and visually skew slopes. `busdayaxis` removes these gaps entirely.
+```python
+import plotly.graph_objects as go
+import busdayaxis
+from busdayaxis import plotly as bplotly
 
-## What it provides
+# Daily data: cut out weekends only. plotly hides points inside a break,
+# so business hours suit intraday data, not dates at midnight.
+busday_map = busdayaxis.BusdayMap()
+fig = go.Figure(go.Scatter(x=dates, y=list(values)))
+fig.update_xaxes(
+    rangebreaks=bplotly.rangebreaks(busday_map, dates),  # plotly's date axis, off-time cut out
+    **bplotly.tickvals(busday_map, dates),  # business-day ticks and labels
+)
+```
 
-- Compress weekends, holidays, and overnight gaps by adding an `axis scale`with  a single call:
+## Supported libraries
 
-    ```python
-    ax.set_xscale("busday", weekmask=..., holidays=..., busdaycal=..., bushours=...)
-    ```
+Each line assumes `busday_map = busdayaxis.BusdayMap(bushours=(9, 17))`. The library modules load on their own import, for example `from busdayaxis import plotly as bplotly`; seaborn.objects, plotnine and pyqtgraph import `Busday`, `scale_x_busday` and `BusdayAxisItem` by name.
 
-    - `weekmask`, `holidays`, `busdaycal`: standard [`numpy.is_busday`](https://numpy.org/doc/stable/reference/generated/numpy.is_busday.html) parameters to configure which days are considered business days
+| Library | Call | Page |
+|---------|------|------|
+| Matplotlib, and seaborn, pandas, mplfinance, Prophet on top of it | `ax.set_xscale("busday", bushours=(9, 17))` | [Matplotlib](api/matplotlib.md) |
+| seaborn.objects | `so.Plot(df, x="time", y="price").add(so.Line()).scale(x=Busday(bushours=(9, 17)))` | [seaborn.objects](api/matplotlib.md#seabornobjects) |
+| plotly | `fig.update_xaxes(rangebreaks=bplotly.rangebreaks(busday_map, dates), **bplotly.tickvals(busday_map, dates))` | [plotly](api/plotly.md) |
+| Altair | `alt.Chart(df).mark_line().encode(x=baltair.x(busday_map, start, end, field="pos"), y="price")` | [Altair](api/altair.md) |
+| Bokeh, hvPlot | `p.xaxis.update(**bbokeh.zoom_ticker(busday_map, start, end))` | [Bokeh and hvPlot](api/bokeh.md) |
+| bqplot | `bbqplot.link_zoom(x_axis, busday_map, start, end)` | [bqplot](api/bqplot.md) |
+| dygraphs | `chart.axis("x", **bdygraphs.axis(busday_map, dates))` | [dygraphs](api/dygraphs.md) |
+| ECharts | `chart.set_global_opts(xaxis_opts=becharts.axis(busday_map, start, end, js_code=JsCode))` | [ECharts](api/echarts.md) |
+| Highcharts | `{"xAxis": {"breaks": bhighcharts.breaks(busday_map, start, end)}}` | [Highcharts](api/highcharts.md) |
+| plotnine | `ggplot(df, aes("time", "price")) + geom_line() + scale_x_busday(busday_map)` | [plotnine](api/plotnine.md) |
+| pyqtgraph | `pg.PlotWidget(axisItems={"bottom": BusdayAxisItem(busday_map)})` | [pyqtgraph](api/pyqtgraph.md) |
+| Any other library | `busday_map.to_busday(dates)` | [BusdayMap](api/busdaymap.md) |
 
-    - `bushours`: define uniform or weekday-specific business hours; supports multiple intervals per day (e.g. to collapse a lunch break)
-
-    - Implemented as a proper [`matplotlib.scale`](https://matplotlib.org/stable/users/explain/axes/axes_scales.html) — autoscaling, shared axes, and all standard artists work without any changes to your plotting code
-
-- Business-day-aware `DateLocator` wrappers for all standard [`matplotlib.dates` locators](https://matplotlib.org/stable/gallery/ticks/date_formatters_locators.html) — automatically filter out ticks on off-days and off-hours
-
-- `BusdayLocator` base class to wrap any custom or third-party date locator with the same business-day filtering logic
-
-- `MidBusdayLocator` to place a tick at the midpoint of each business session, useful for centering day labels
-
-- `mark_gaps` to draw visual indicators (vlines or broken-axis slash marks) at every session boundary on a busday axis
-
-- `holidays_from_exchange` to build the `holidays=` list automatically from any `exchange_calendars` or `pandas_market_calendars` calendar object
+Dash, Streamlit, Panel and NiceGUI show the charts of these libraries, so busdayaxis works in them too.
 
 ## Under the Hood
 
-- ``matplotlib`` internally handles dates as floating-point numbers representing **days since 1970-01-01**, or stated alternatively, as
+busdayaxis is one transformation: from calendar time to business time. Everything else (the scale, the ticks, the adapters) is built on it.
+
+- Plotting libraries store dates as numbers: the time since 1970-01-01. Matplotlib counts it in days; plotly and Bokeh count it in milliseconds. In **days since 1970-01-01**:
+
     $$
-    \text{matplotlib-representation} = \frac{\text{hours since 1970-01-01}}{24\ \text{hours}}
+    \text{calendar-representation} = \frac{\text{hours since 1970-01-01}}{24\ \text{hours}}
     $$
 
-- `busdayaxis` transforms these coordinates to floating-point numbers representing
+- `busdayaxis` counts business hours only:
+
     $$
     \text{busdayaxis-representation} = \frac{\text{business-hours since 1970-01-01}}{24 \text{ hours}}
     $$
 
-    This conversion implies that datetime values that fall on non-business days or outside of business hours will be mapped to the same coordinate as the nearest preceding business hour. For example, if business hours are defined as 9:00 to 17:00, then "1970-01-05 08:00" (Mon 08:00) is mapped to the same coordinate as "1970-01-05 09:00" (Mon 09:00), because the earlier timestamp lies outside the defined business hours.
+    Time outside business hours takes no space: a datetime on a non-business day or outside business hours gets the coordinate of the previous close, which is also the coordinate of the next open. For example, with business hours 9:00 to 17:00, "1970-01-05 08:00" (Mon 08:00) gets the same coordinate as "1970-01-02 17:00" (Fri 17:00) and "1970-01-05 09:00" (Mon 09:00).
+
+
+- `BusdayMap.to_busday` is this mapping. The Matplotlib scale uses it; other libraries plot these numbers, or cut out the same time with their own tools (plotly's `rangebreaks`).
 
 
 ### Example: "1970-01-05 10:00" (Mon 10:00)
 
-- Matplotlib representation (all hours counted):
+- Calendar representation (all hours counted):
 
 
           Thu 1970-01-01   24h (00:00 - 24:00)
@@ -85,12 +110,10 @@ Time series that only evolve on business days — prices, signals, operational m
         =                  106h (Total hours since epoch)
         /                  24h
         ---------------------------------------
-        =                  4.41666... (matplotlib coordinate)
+        =                  4.41666... (calendar coordinate)
 
-- Busdayaxis representation:
-    - We assume here that  business hours are from 9:00 to 17:00. This can be configured by setting `ax.set_xscale("busday", bushours=(9, 17))`.
+- busdayaxis representation (business hours only; here 9:00 to 17:00, set with `BusdayMap(bushours=(9, 17))`):
 
-    To get the floating-point representation of "1970-01-05 10:00" (Mon 10:00), we count the business hours that have elapsed since 1970-01-01 00:00:
 
           Thu 1970-01-01   8h (9:00 - 17:00)
         + Fri 1970-01-02   8h (9:00 - 17:00)
@@ -105,143 +128,14 @@ Time series that only evolve on business days — prices, signals, operational m
 
 ![Under the Hood](https://raw.githubusercontent.com/saemeon/busdayaxis/main/docs/assets/under_the_hood.png)
 
-## Usage
-
-There are two equivalent ways to apply the scale:
-
-### String-based
-
-Pass the registered name `"busday"` to `set_xscale` along with keyword arguments taken by [`BusdayScale`](api.md#busdayaxis.BusdayScale). The `axis` parameter is excluded as it is automatically provided by the `ax.set_xscale()` call.
-
-```python
-import datetime
-import matplotlib.pyplot as plt
-import busdayaxis  # scale is registered automatically on import
-
-fig, ax = plt.subplots()
-ax.plot(dates, values)
-
-ax.set_xscale("busday")  # compress weekends (Mon–Fri default)
-# or
-ax.set_xscale("busday", bushours=(9, 17))           # numeric hours
-ax.set_xscale("busday", bushours=("09:00", "17:00"))  # ISO time strings
-ax.set_xscale("busday", bushours=(datetime.time(9), datetime.time(17)))  # datetime.time
-# or — multiple intervals (e.g. collapse a lunch break)
-ax.set_xscale("busday", bushours=[(9, 12), (13, 17)])
-# or
-ax.set_xscale(  # per-day business hours
-    "busday", bushours={"Mon": [(9, 12), (13, 17)], "Fri": (9, 13)}
-)
-# or
-ax.set_xscale(  # custom week mask and holidays
-    "busday",
-    weekmask="Sun Mon Tue Wed Thu",
-    holidays=["2025-01-01"]
-)
-```
-
-### Class-based
-
-Instantiate `BusdayScale` directly and pass it to `set_xscale`. The class is
-fully typed, so IDEs provide parameter completion and inline documentation.
-
-```python
-from busdayaxis import BusdayScale
-
-ax.set_xscale(BusdayScale())  # compress weekends (Mon–Fri default)
-# or
-ax.set_xscale(BusdayScale(bushours=(9, 17)))  # single session, all days
-# or
-ax.set_xscale(BusdayScale(bushours=[(9, 12), (13, 17)]))  # morning + afternoon
-# or
-ax.set_xscale(  # per-day business hours, with a lunch break on Mondays
-    BusdayScale(bushours={"Mon": [(9, 12), (13, 17)], "Fri": (9, 13)})
-)
-# or
-ax.set_xscale(  # custom week mask and holidays
-    BusdayScale(weekmask="Sun Mon Tue Wed Thu", holidays=["2025-01-01"])
-)
-```
-
-The default `BusdayScale()` is equivalent to `ax.set_xscale("busday")`: both compress Saturdays and Sundays while leaving all other time visible.
-
-### Custom tick placement
-
-`busdayaxis` provides business-day-aware wrappers for every standard Matplotlib date locator. Each wrapper delegates tick placement to the underlying locator and then filters out any ticks that fall on non-business days or outside active business hours.
-
-| `busdayaxis` locator | Wraps                       |
-|----------------------|-----------------------------|
-| `AutoDateLocator`    | `mdates.AutoDateLocator`    |
-| `WeekdayLocator`     | `mdates.WeekdayLocator`     |
-| `DayLocator`         | `mdates.DayLocator`         |
-| `HourLocator`        | `mdates.HourLocator`        |
-| `MinuteLocator`      | `mdates.MinuteLocator`      |
-| `SecondLocator`      | `mdates.SecondLocator`      |
-| `MicrosecondLocator` | `mdates.MicrosecondLocator` |
-| `MidBusdayLocator`   | *(custom — see below)*      |
-
-All locators read the `weekmask`, `holidays`, and `bushours` configuration directly from the axis, so they automatically stay in sync with the active `BusdayScale`.
-
-You can also wrap any third-party or custom locator with the base `BusdayLocator`:
-
-```python
-import matplotlib.dates as mdates
-import busdayaxis
-
-ax.set_xscale("busday", bushours=(9, 17))
-
-# Hourly ticks only within business hours
-ax.xaxis.set_major_locator(busdayaxis.HourLocator())
-
-# Every other business day
-ax.xaxis.set_major_locator(busdayaxis.DayLocator(interval=2))
-
-# Every Monday that is a business day
-ax.xaxis.set_major_locator(busdayaxis.WeekdayLocator(byweekday=mdates.MO))
-
-# Wrap a custom locator
-ax.xaxis.set_major_locator(busdayaxis.BusdayLocator(my_custom_locator))
-```
-
-#### MidBusdayLocator
-
-`MidBusdayLocator` is a special locator that places one tick at the midpoint of the business session for each business day. It is not a filter wrapper — it computes midpoints directly from the `bushours` configuration, including per-day schedules.
-
-Its primary use is centering day labels inside each session:
-
-```python
-ax.set_xscale("busday", bushours=(9, 17))
-
-# Major ticks at session boundaries, minor ticks centred for day labels
-ax.xaxis.set_minor_locator(busdayaxis.MidBusdayLocator())
-ax.xaxis.set_minor_formatter(mdates.DateFormatter("%a"))
-```
-
-
-### Marking gap boundaries
-
-`mark_gaps` draws a visual indicator at every point where the axis collapses a gap — end of session, overnight, weekend, or holiday. Three styles are available:
-
-```python
-busdayaxis.mark_gaps(ax)                        # "vline": thin dashed vertical line (default)
-busdayaxis.mark_gaps(ax, style="broken")        # diagonal slash marks at top and bottom
-busdayaxis.mark_gaps(ax, style="both")          # vline + slash marks combined
-busdayaxis.mark_gaps(ax, color="steelblue", alpha=0.4)  # keyword args forwarded to artists
-```
-
-### Holidays from an exchange calendar
-
-`holidays_from_exchange` extracts the `holidays=` list from any `exchange_calendars` or `pandas_market_calendars` calendar object — no manual date maintenance needed:
-
-```python
-import pandas_market_calendars as mcal   # or: import exchange_calendars as xcals
-import busdayaxis
-
-cal = mcal.get_calendar("NYSE")          # or: xcals.get_calendar("XNYS")
-holidays = busdayaxis.holidays_from_exchange(cal, "2025-01-01", "2025-12-31")
-ax.set_xscale("busday", holidays=holidays)
-```
-
 ## License
 
 MIT
+
+```{toctree}
+:hidden:
+
+API <api/index>
+Recipes <recipes>
+Examples <generated/gallery/index>
+```

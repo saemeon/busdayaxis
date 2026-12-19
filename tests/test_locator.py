@@ -1,4 +1,4 @@
-import pytest  # noqa
+import pytest
 
 
 def test_busday_locator_import():
@@ -312,9 +312,10 @@ def test_busday_locator_filters_lunch_gap():
     ticks = ax.xaxis.get_major_locator()()
     hours = {mdates.num2date(t).hour for t in ticks}
 
-    assert hours <= {9, 10, 11, 13, 14, 15, 16}  # only session hours
-    assert 12 not in hours  # noon (lunch open) filtered
-    assert 17 not in hours  # session close filtered (frac < e_f)
+    # Session hours, plus the 17:00 close: the view ends after it, at
+    # Tuesday 00:00, so no open follows in view.
+    assert hours == {9, 10, 11, 13, 14, 15, 16, 17}
+    assert 12 not in hours  # the lunch close shares 13:00's place
 
     plt.close(fig)
 
@@ -398,8 +399,9 @@ def test_minute_locator_filters_outside_bushours():
     )
 
     ticks = ax.xaxis.get_major_locator()()
-    hours = {mdates.num2date(t).hour for t in ticks}
-    assert all(9 <= h < 12 for h in hours)
+    times = [mdates.num2date(t).strftime("%H:%M") for t in ticks]
+    # The 12:00 close is the right edge of the business time in view.
+    assert times == ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00"]
 
     plt.close(fig)
 
@@ -437,3 +439,163 @@ def test_locator_nonsingular():
     locator = busdayaxis.DayLocator()
     result = locator.nonsingular(0.0, 0.0)
     assert result[0] < result[1]  # should expand singular range
+
+
+@pytest.mark.parametrize(
+    ("bushours", "middle"),
+    [
+        ((9, 17), "13:00"),
+        ([(9, 12), (13, 17)], "13:30"),  # 7 h: 3.5 h in, 30 min after lunch
+        ([(9, 10), (13, 17)], "14:30"),  # 5 h: 2.5 h in
+    ],
+)
+def test_mid_busday_locator_is_the_middle_of_business_time(bushours, middle):
+    """The tick halves the day's width on the axis, lunch breaks left out."""
+    import matplotlib.dates as mdates
+    import matplotlib.pyplot as plt
+    import pandas as pd
+
+    import busdayaxis
+
+    dates = pd.date_range("2025-01-06", "2025-01-10 23:00", freq="h")
+    fig, ax = plt.subplots()
+    ax.plot(dates, range(len(dates)))
+    ax.set_xscale("busday", bushours=bushours)
+    locator = busdayaxis.MidBusdayLocator()
+    locator.set_axis(ax.xaxis)
+    ticks = mdates.num2date(locator())
+    plt.close(fig)
+    assert {f"{t:%H:%M}" for t in ticks} == {middle}
+    assert {f"{t:%a}" for t in ticks} == {"Mon", "Tue", "Wed", "Thu", "Fri"}
+
+
+def test_mid_busday_locator_at_the_start_of_lunch():
+    """6 h with a 2 h lunch: 3 h in is 12:00, the same place as 14:00."""
+    import matplotlib.dates as mdates
+    import matplotlib.pyplot as plt
+    import numpy as np
+    import pandas as pd
+
+    import busdayaxis
+
+    dates = pd.date_range("2025-01-06", "2025-01-10 23:00", freq="h")
+    fig, ax = plt.subplots()
+    ax.plot(dates, range(len(dates)))
+    ax.set_xscale("busday", bushours=[(9, 12), (14, 17)])
+    locator = busdayaxis.MidBusdayLocator()
+    locator.set_axis(ax.xaxis)
+    ticks = [mdates.num2date(t).replace(tzinfo=None) for t in locator()]
+    (tick,) = [t for t in ticks if t.day == 7]
+    plt.close(fig)
+    busday_map = busdayaxis.BusdayMap(bushours=[(9, 12), (14, 17)])
+    places = busday_map.to_busday(
+        pd.to_datetime(["2025-01-07 09:00", "2025-01-07 17:00", tick])
+    )
+    np.testing.assert_allclose(places[2] - places[0], (places[1] - places[0]) / 2)
+
+
+def test_mid_busday_locator_skips_days_without_data():
+    """In data mode, a day without data (a halt) gets no tick."""
+    import matplotlib.dates as mdates
+    import matplotlib.pyplot as plt
+    import pandas as pd
+
+    import busdayaxis
+
+    stamps = pd.date_range("2025-01-06 09:00", "2025-01-10 16:00", freq="h")
+    dates = stamps[(stamps.hour >= 9) & (stamps.hour < 17) & (stamps.day != 9)]
+    fig, ax = plt.subplots()
+    ax.plot(dates, range(len(dates)))
+    ax.set_xscale("busday", bushours=(9, 17), data="auto")
+    locator = busdayaxis.MidBusdayLocator()
+    locator.set_axis(ax.xaxis)
+    ticks = mdates.num2date(locator())
+    plt.close(fig)
+    assert [f"{t:%a %H:%M}" for t in ticks] == [
+        "Mon 13:00",
+        "Tue 13:00",
+        # Wed: 09:00 to the gap mark, 7.5 h on the axis; the middle is 3.75 h in.
+        "Wed 12:45",
+        "Fri 13:00",
+    ]
+
+
+def _hour_ticks(locator, start, end, bushours=(9, 17)):
+    """Return the ticks of *locator* on a busday axis viewing *start* to *end*."""
+    import matplotlib.dates as mdates
+    import matplotlib.pyplot as plt
+    import numpy as np
+    import pandas as pd
+
+    x = pd.date_range(start, end, freq="15min")
+    fig, ax = plt.subplots()
+    ax.plot(x, np.arange(len(x)))
+    ax.set_xscale("busday", bushours=bushours)
+    ax.set_xlim(
+        mdates.date2num(pd.Timestamp(start)), mdates.date2num(pd.Timestamp(end))
+    )
+    ax.xaxis.set_major_locator(locator)
+    fig.canvas.draw()
+    ticks = [mdates.num2date(t).strftime("%a %H:%M") for t in ax.get_xticks()]
+    plt.close(fig)
+    return ticks
+
+
+@pytest.mark.parametrize(
+    ("byhour", "end", "expected"),
+    [
+        # The close at the right edge of the view gets its tick.
+        (
+            [9, 13, 17],
+            "2025-01-07 17:00",
+            ["Mon 09:00", "Mon 13:00", "Tue 09:00", "Tue 13:00", "Tue 17:00"],
+        ),
+        # Between two days, Mon 17:00 shares its place with Tue 09:00: no tick.
+        ([13, 17], "2025-01-07 17:00", ["Mon 13:00", "Tue 13:00", "Tue 17:00"]),
+        # The view ends at Wed 09:00, which has its own tick at Tue 17:00's place.
+        (
+            [9, 17],
+            "2025-01-08 09:00",
+            ["Mon 09:00", "Tue 09:00", "Wed 09:00"],
+        ),
+    ],
+)
+def test_close_tick_only_at_the_edge(byhour, end, expected):
+    import busdayaxis
+
+    locator = busdayaxis.HourLocator(byhour=byhour)
+    assert _hour_ticks(locator, "2025-01-06 09:00", end) == expected
+
+
+def test_close_tick_before_the_weekend():
+    import busdayaxis
+
+    locator = busdayaxis.HourLocator(byhour=range(9, 18, 2))
+    ticks = _hour_ticks(locator, "2025-01-10 09:00", "2025-01-10 17:00")
+    assert ticks == ["Fri 09:00", "Fri 11:00", "Fri 13:00", "Fri 15:00", "Fri 17:00"]
+
+
+def test_set_tzinfo_has_no_effect_and_warns():
+    """A locator time zone would shift the ticks off the wall-clock axis."""
+    import zoneinfo
+
+    import busdayaxis
+
+    locator = busdayaxis.HourLocator(byhour=[10, 12, 14])
+    with pytest.warns(UserWarning, match="no effect"):
+        locator.set_tzinfo(zoneinfo.ZoneInfo("America/New_York"))
+    ticks = _hour_ticks(locator, "2025-01-06 09:00", "2025-01-06 16:00")
+    assert ticks == ["Mon 10:00", "Mon 12:00", "Mon 14:00"]
+
+
+def test_set_tzinfo_utc_is_silent():
+    import datetime as dt
+    import warnings
+
+    import busdayaxis
+
+    locator = busdayaxis.HourLocator()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        locator.set_tzinfo(dt.timezone.utc)
+        locator.set_tzinfo(None)

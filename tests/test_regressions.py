@@ -1,6 +1,9 @@
 """Regression tests for bugs fixed in 0.2.2."""
 
+import copy
 import datetime as dt
+import pickle
+import warnings
 
 import matplotlib
 import matplotlib.dates as mdates
@@ -13,11 +16,11 @@ import busdayaxis
 
 
 def _weekdays(ticks):
-    return {mdates.num2date(t, tz="UTC").strftime("%a") for t in ticks}
+    return {mdates.num2date(t, tz=dt.timezone.utc).strftime("%a") for t in ticks}
 
 
 def _hhmm(ticks):
-    return [mdates.num2date(t, tz="UTC").strftime("%H:%M") for t in ticks]
+    return [mdates.num2date(t, tz=dt.timezone.utc).strftime("%H:%M") for t in ticks]
 
 
 # ── rcParams["timezone"] must not shift the naive wall-clock axis ─────────────
@@ -56,7 +59,9 @@ def test_rcparams_timezone_does_not_shift_locators_or_gaps():
 
         labels = [t.get_text() for t in ax.get_xticklabels()]
         plt.close(fig)
-    assert "01-06 10" in labels  # labelled in wall-clock time, not New York
+    # Labelled in wall-clock time, not New York time (05:00).
+    assert "10:00" in labels
+    assert "05:00" not in labels
 
 
 # ── set_xscale before plotting keeps the busday locator ───────────────────────
@@ -69,7 +74,7 @@ def test_set_xscale_before_plot_keeps_busday_locator():
     ax.plot(dates, range(30))
     fig.canvas.draw()
 
-    assert isinstance(ax.xaxis.get_major_locator(), busdayaxis.BusdayLocator)
+    assert isinstance(ax.xaxis.get_major_locator(), busdayaxis.BusdayAutoLocator)
     assert _weekdays(ax.get_xticks()).isdisjoint({"Sat", "Sun"})
     plt.close(fig)
 
@@ -211,4 +216,158 @@ def test_microsecond_locator_ticks_are_distinct():
     ticks = ax.get_xticks()
     pixels = ax.transData.transform(np.column_stack([ticks, np.zeros_like(ticks)]))
     assert len(np.unique(np.round(pixels[:, 0], 3))) == len(ticks) > 1
+    plt.close(fig)
+
+
+def test_auto_date_locator_ticks_a_week_apart_move_off_weekends():
+    # 40 business days from Mon 6 January 2025 (to Fri 28 February). The
+    # default locator proposes days 1, 8, 15, 22 of each month; 1, 8, 15 and
+    # 22 February are Saturdays and used to be dropped, leaving February
+    # without a tick. They move to the following Monday.
+    dates = pd.bdate_range("2025-01-06", periods=40)
+    fig, ax = plt.subplots()
+    ax.plot(dates, np.arange(40))
+    ax.set_xscale("busday")
+    ax.xaxis.set_major_locator(busdayaxis.AutoDateLocator())
+    fig.canvas.draw()
+    ticks = [mdates.num2date(t).strftime("%Y-%m-%d") for t in ax.get_xticks()]
+    plt.close(fig)
+    assert ticks[:7] == [
+        "2025-01-08", "2025-01-15", "2025-01-22",
+        "2025-02-03", "2025-02-10", "2025-02-17", "2025-02-24",
+    ]  # fmt: skip
+
+
+def test_auto_date_locator_ticks_a_few_days_apart_still_skip_weekends():
+    # Ten business days: ticks every second day. A tick on a weekend is
+    # dropped, as before, not moved onto the next day's tick.
+    dates = pd.bdate_range("2025-01-06", periods=10)
+    fig, ax = plt.subplots()
+    ax.plot(dates, np.arange(10))
+    ax.set_xscale("busday")
+    ax.xaxis.set_major_locator(busdayaxis.AutoDateLocator())
+    fig.canvas.draw()
+    ticks = [mdates.num2date(t).strftime("%a %d") for t in ax.get_xticks()]
+    plt.close(fig)
+    assert ticks == ["Tue 07", "Thu 09", "Mon 13", "Wed 15", "Fri 17"]
+
+
+def test_to_datetime64_list_mixing_string_and_tz_aware_timestamp():
+    # A string next to a tz-aware Timestamp recursed without end.
+    from busdayaxis._core import to_datetime64
+
+    values = ["2025-01-02 10:00", pd.Timestamp("2025-01-03 10:00", tz="Europe/Zurich")]
+    with pytest.warns(UserWarning, match="UTC"):
+        out = to_datetime64(values)
+    expected = np.array(
+        ["2025-01-02T10:00", "2025-01-03T09:00"], dtype="datetime64[us]"
+    )
+    np.testing.assert_array_equal(out, expected)
+
+
+# ── Default ticks: BusdayMap.ticks, in business time ──────────────────────────
+
+
+def _default_ticks(dates, fmt):
+    fig, ax = plt.subplots()
+    ax.plot(dates, np.arange(len(dates)))
+    ax.set_xscale("busday")
+    fig.canvas.draw()
+    ticks = [mdates.num2date(t).strftime(fmt) for t in ax.get_xticks()]
+    plt.close(fig)
+    return ticks
+
+
+def test_default_ticks_eight_weeks_fall_on_every_monday():
+    # 40 business days from Mon 6 January 2025: a tick each Monday, so
+    # February has ticks and none falls on a weekend.
+    ticks = _default_ticks(pd.bdate_range("2025-01-06", periods=40), "%Y-%m-%d %a")
+    assert ticks == [
+        f"{d:%Y-%m-%d} Mon"
+        for d in pd.date_range("2025-01-06", "2025-03-03", freq="W-MON")
+    ]
+
+
+def test_default_ticks_two_weeks_fall_on_every_business_day():
+    ticks = _default_ticks(pd.bdate_range("2025-01-06", periods=10), "%a %d")
+    assert ticks == [f"{d:%a %d}" for d in pd.bdate_range("2025-01-06", periods=10)]
+
+
+# ── Time-zone-aware data on a Matplotlib axis warns ───────────────────────────
+
+
+@pytest.mark.parametrize("tz", ["Europe/Zurich", "UTC"])
+def test_tz_aware_data_on_the_scale_warns(tz):
+    # Matplotlib stores tz-aware dates as UTC numbers, so business hours
+    # apply to UTC: Zurich 09:00 is 08:00 UTC and lands on the 09:00 open.
+    dates = pd.date_range("2025-03-03 09:00", periods=8, freq="h", tz=tz)
+    fig, ax = plt.subplots()
+    ax.plot(dates, range(8))
+    with pytest.warns(UserWarning, match="time-zone-aware"):
+        ax.set_xscale("busday", bushours=(9, 17))
+    plt.close(fig)
+
+
+def test_naive_data_on_the_scale_does_not_warn():
+    dates = pd.date_range("2025-03-03 09:00", periods=8, freq="h")
+    fig, ax = plt.subplots()
+    ax.plot(dates, range(8))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        ax.set_xscale("busday", bushours=(9, 17))
+    plt.close(fig)
+
+
+# ── A busdaycal map and scale can be copied and pickled ───────────────────────
+
+
+def test_busdaycal_map_can_be_copied_and_pickled():
+    # plotnine deep-copies the plot before drawing; numpy.busdaycalendar
+    # cannot be pickled, so storing it made every such plot fail.
+    cal = np.busdaycalendar(weekmask="1111100", holidays=["2025-01-20"])
+    bmap = busdayaxis.BusdayMap(bushours=(9, 17), busdaycal=cal)
+    for copied in (copy.deepcopy(bmap), pickle.loads(pickle.dumps(bmap))):
+        # Fri 17 Jan 17:00 and Tue 21 Jan 09:00 (Mon 20 Jan is a holiday)
+        # share a position, as in the original.
+        fri, tue = copied.to_busday(
+            np.array(["2025-01-17T17:00", "2025-01-21T09:00"], dtype="datetime64[us]")
+        )
+        assert fri == pytest.approx(tue)
+
+
+def test_figure_with_busdaycal_scale_can_be_pickled():
+    cal = np.busdaycalendar(holidays=["2025-01-20"])
+    fig, ax = plt.subplots()
+    ax.plot(pd.date_range("2025-01-15", periods=5, freq="B"), range(5))
+    ax.set_xscale("busday", busdaycal=cal)
+    pickle.loads(pickle.dumps(fig))
+    plt.close(fig)
+
+
+# ── pandas plots a regular index as periods: the scale warns ──────────────────
+
+
+@pytest.mark.parametrize("with_freq", [True, False])
+def test_pandas_periods_on_the_scale_warn(with_freq):
+    # Business days, with or without freq (an index read from a CSV has
+    # none): pandas plots them as period numbers, not dates, so the busday
+    # axis read them as days since 1970 and showed 2009.
+    idx = pd.bdate_range("2025-01-01", periods=40)
+    if not with_freq:
+        idx = pd.DatetimeIndex(idx.astype(str))
+    fig, ax = plt.subplots()
+    pd.Series(np.arange(40.0), index=idx).plot(ax=ax)
+    with pytest.warns(UserWarning, match="x_compat=True"):
+        ax.set_xscale("busday")
+    plt.close(fig)
+
+
+def test_pandas_with_x_compat_does_not_warn():
+    fig, ax = plt.subplots()
+    pd.Series(np.arange(40.0), index=pd.bdate_range("2025-01-01", periods=40)).plot(
+        ax=ax, x_compat=True
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        ax.set_xscale("busday")
     plt.close(fig)

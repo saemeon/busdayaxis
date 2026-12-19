@@ -14,7 +14,7 @@ import pandas as pd
 import pytest
 
 import busdayaxis
-from busdayaxis._scale import _normalize_bushours
+from busdayaxis._core import _normalize_bushours
 
 HOLIDAYS = ["2025-01-01", "2025-01-20", "2025-02-17", "2025-04-18", "2025-12-25"]
 
@@ -42,17 +42,14 @@ params = pytest.mark.parametrize("kw", CONFIGS.values(), ids=CONFIGS.keys())
 
 def _calendar(scale):
     """Return (weekmask bool[7], holidays datetime64[D]) the scale is using."""
-    kw = scale._busday_kwargs
-    cal = kw.get("busdaycal") or np.busdaycalendar(
-        weekmask=kw.get("weekmask", "1111100"), holidays=kw.get("holidays", [])
-    )
-    return np.asarray(cal.weekmask, dtype=bool), cal.holidays
+    busday_map = scale.busday_map
+    return busday_map.weekmask, busday_map.holidays
 
 
 def _reference_busday_float(dates, scale):
     """Independent implementation of the documented mapping:
     weighted business days since 1970-01-01 + active time elapsed today."""
-    bushours = scale._bushours_dict
+    bushours = scale.busday_map.bushours
     weekmask, holidays = _calendar(scale)
     days = dates.values.astype("datetime64[D]")
     hours = (dates - dates.normalize()).total_seconds().to_numpy() / 3600
@@ -149,12 +146,14 @@ def test_ticks_only_on_business_time(kw, make_locator):
     ax.set_xscale("busday", **kw)
     ax.xaxis.set_major_locator(make_locator())
     fig.canvas.draw()
-    ticks = pd.to_datetime(mdates.num2date(ax.get_xticks(), tz="UTC")).tz_localize(None)
+    ticks = pd.to_datetime(
+        mdates.num2date(ax.get_xticks(), tz=dt.timezone.utc)
+    ).tz_localize(None)
     plt.close(fig)
 
     scale = busdayaxis.BusdayScale(**kw)
     weekmask, holidays = _calendar(scale)
-    bushours = scale._bushours_dict
+    bushours = scale.busday_map.bushours
     assert len(ticks) > 0
     for tick in ticks:
         assert np.is_busday(
@@ -174,8 +173,10 @@ def test_gaps_are_at_session_closes(kw):
     gaps = [a.get_xdata()[0] for a in busdayaxis.mark_gaps(ax)]
     plt.close(fig)
 
-    bushours = busdayaxis.BusdayScale(**kw)._bushours_dict
-    for g in pd.to_datetime(mdates.num2date(gaps, tz="UTC")).tz_localize(None):
+    bushours = busdayaxis.BusdayScale(**kw).busday_map.bushours
+    for g in pd.to_datetime(mdates.num2date(gaps, tz=dt.timezone.utc)).tz_localize(
+        None
+    ):
         hour = (g - g.normalize()).total_seconds() / 3600
         closes = {e for _, e in bushours[g.weekday()]}
         # a close at 24:00 is reported as the next day's 00:00

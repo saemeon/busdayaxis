@@ -1,9 +1,22 @@
 [project]
 name = "busdayaxis"
 dynamic = ["version"]
-description = "Business day axis scale for matplotlib"
-keywords = ["matplotlib", "business day", "busday", "matplotlib-scale"]
+description = "Business-day time axes that leave out nights, weekends and holidays, for Matplotlib and other plotting libraries"
+keywords = [
+    "business day",
+    "busday",
+    "time axis",
+    "trading hours",
+    "matplotlib",
+    "matplotlib-scale",
+    "plotly",
+    "plotnine",
+    "altair",
+    "bokeh",
+    "seaborn",
+]
 classifiers = [
+    "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -11,6 +24,7 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Framework :: Matplotlib",
     "Operating System :: OS Independent",
+    "Typing :: Typed",
 ]
 readme = "README.md"
 license = "MIT"
@@ -21,27 +35,62 @@ maintainers = [
     { name = "Simon Niederberger", email = "s.niederberger@hotmail.com" },
 ]
 requires-python = ">=3.10"
-dependencies = ["matplotlib", "numpy"]
+dependencies = ["numpy>=1.22"]
+
+[project.optional-dependencies]
+matplotlib = ["matplotlib>=3.5"]
 
 [project.urls]
 Homepage = "https://saemeon.github.io/busdayaxis/"
 Repository = "https://github.com/saemeon/busdayaxis"
+Changelog = "https://github.com/saemeon/busdayaxis/blob/main/CHANGELOG.md"
+Issues = "https://github.com/saemeon/busdayaxis/issues"
 
 [dependency-groups]
 test = [
+    "matplotlib",
+    "altair>=5",
+    "bokeh>=3.9.2",
+    "dygraphs>=0.0.14",
     "exchange-calendars>=4.5.6",
+    "mplfinance>=0.12.10b0",
+    "hvplot>=0.12.2",
     "pandas",
     "pandas-market-calendars>=5.2.4",
+    "plotly>=7.2.0",
+    "prophet>=1.6.0",
+    "plotnine>=0.15.9",
     "pytest",
     "pytest-cov",
+    "seaborn>=0.13.2",
+    "vl-convert-python>=1.9",
+    "bqplot>=0.13.1",
+    "pyqtgraph>=0.14.0",
+    "pyside6>=6.12.1",
+    "pyecharts>=2.1",
 ]
 doc = [
-    "mkdocs",
-    "mkdocs-material",
-    "mkdocs-gallery",
-    "mkdocstrings[python]",
-    "mike",
+    "matplotlib",
+    "sphinx",
+    "pydata-sphinx-theme",
+    "myst-parser",
+    "numpydoc",
+    "sphinx-gallery",
+    "sphinx-copybutton",
     "pandas-market-calendars>=5.2.4",
+    "plotly>=7.2.0",
+    "seaborn>=0.13.2",
+    "mplfinance>=0.12.10b0",
+    "prophet>=1.6.0",
+    "plotnine>=0.15.9",
+    "altair>=5",
+    "bokeh>=3.9.2",
+    "hvplot>=0.12.2",
+    "dygraphs>=0.0.14",
+    "bqplot>=0.13.1",
+    "pyqtgraph>=0.14.0",
+    "pyside6>=6.12.1",
+    "pyecharts>=2.1",
 ]
 dev = [
     "ruff",
@@ -52,16 +101,13 @@ dev = [
 ]
 
 [build-system]
-requires = ["setuptools>=61.0", "wheel", "setuptools-scm>=8.0"]
+requires = ["setuptools>=77.0", "wheel", "setuptools-scm>=8.0"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools_scm]
 write_to = "src/busdayaxis/_version.py"
 version_scheme = "post-release"
 local_scheme = "no-local-version"
-
-[tool.setuptools.dynamic]
-version = { attr = "busdayaxis._version.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -84,6 +130,22 @@ line-length = 88
 target-version = "py310"
 exclude = ["src/busdayaxis/_version.py"]
 
+[tool.ruff.format]
+# Code blocks in Markdown hold snippet includes (--8<--) and aligned comments.
+exclude = ["*.md"]
+
 [tool.ruff.lint]
-select = ["E", "F", "I", "N", "W", "UP"]
-ignore = ["E203"]
+select = ["E", "F", "I", "N", "W", "UP", "D", "ANN", "B", "C4", "SIM", "RUF", "PERF", "D417"]
+# En dashes in ranges ("Mon–Fri", "09:00–17:00") are intended (RUF001-RUF003).
+# Any types *args and **kwargs passed through to the plotting library (ANN401).
+ignore = ["E203", "D100", "D104", "D107", "RUF001", "RUF002", "RUF003", "ANN401"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN", "D"]
+# Gallery titles are reST titles: underlined (D205), without a full stop (D400);
+# the gallery shows the chart that ends a code block (B018).
+# Example code stays short to read: no annotations, plain loops.
+"examples/**" = ["D205", "D400", "B018", "ANN", "PERF401"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
