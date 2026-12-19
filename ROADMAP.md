@@ -43,7 +43,7 @@ done when: each subtask is reproduced and fixed with a regression test, or close
 done when: the subtasks are done and the tests pass
 - [ ] Memory: each scale builds a 213k-day calendar table (about 3.4 MB); cache it, or restrict it to the data range
 - [ ] Duplicated settings: scale settings are copied onto the `Axis` (`_bushours`, `_busday_kwargs`) and stay after switching back to linear; read `axis._scale` as the single source
-- [ ] Leftovers: unused `weights` parameter in the converters and transforms; weekday formula duplicated in `_locator.py` and `_utils.py`; `BusdayLocator` never calls `super().__init__`, so there is no `.tz`
+- [ ] Leftovers: ~~unused `weights` parameter in the converters and transforms~~ (removed, review nits 2026-12-19); ~~weekday formula `(days + 3) % 7` written out next to `_core._weekday_from_days`~~ (all places use the helper, 2026-12-19); `BusdayLocator` never calls `super().__init__`, so there is no `.tz`
 
 #### Tooling
 done when: the subtasks are done, `uv build` gives no warning and CI tests the latest matplotlib

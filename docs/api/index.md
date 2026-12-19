@@ -1,6 +1,7 @@
 # API
 
 - [Matplotlib](matplotlib.md), also for seaborn, pandas, mplfinance and Prophet
+- [seaborn.objects](matplotlib.md#seabornobjects): `busdayaxis.seaborn.Busday`
 - [plotly](plotly.md)
 - [Altair](altair.md)
 - [Bokeh and hvPlot](bokeh.md)

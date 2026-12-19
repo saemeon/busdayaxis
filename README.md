@@ -13,7 +13,7 @@
 
 Business-time axes for time-series plots. `busdayaxis` leaves out weekends, holidays, off-hours and, if you want, the gaps in your data, so that every unit on the axis is active time. Your data stays as it is.
 
-busdayaxis provides the business-time map `BusdayMap` (numpy only) and a module for each plotting library: plotly, plotnine, Altair, Bokeh, bqplot, dygraphs, ECharts, Highcharts and pyqtgraph. Matplotlib has the most support: the scale `"busday"`, with its own locators and formatters. busdayaxis was first built for Matplotlib.
+busdayaxis provides the business-time map `BusdayMap` (numpy only) and a module for each plotting library: plotly, seaborn.objects, plotnine, Altair, Bokeh, bqplot, dygraphs, ECharts, Highcharts and pyqtgraph. Matplotlib has the most support: the scale `"busday"`, with its own locators and formatters. busdayaxis was first built for Matplotlib.
 
 **Full documentation at [saemeon.github.io/busdayaxis](https://saemeon.github.io/busdayaxis/)**
 
@@ -68,11 +68,12 @@ fig.update_xaxes(
 
 ## Supported libraries
 
-Each line assumes `busday_map = busdayaxis.BusdayMap(bushours=(9, 17))`. The library modules load on their own import, for example `from busdayaxis import plotly as bplotly`; plotnine and pyqtgraph import `scale_x_busday` and `BusdayAxisItem` by name.
+Each line assumes `busday_map = busdayaxis.BusdayMap(bushours=(9, 17))`. The library modules load on their own import, for example `from busdayaxis import plotly as bplotly`; seaborn.objects, plotnine and pyqtgraph import `Busday`, `scale_x_busday` and `BusdayAxisItem` by name.
 
 | Library | Call | Page |
 |---------|------|------|
 | Matplotlib, and seaborn, pandas, mplfinance, Prophet on top of it | `ax.set_xscale("busday", bushours=(9, 17))` | [Matplotlib](https://saemeon.github.io/busdayaxis/latest/api/matplotlib/) |
+| seaborn.objects | `so.Plot(df, x="time", y="price").add(so.Line()).scale(x=Busday(bushours=(9, 17)))` | [seaborn.objects](https://saemeon.github.io/busdayaxis/latest/api/matplotlib/#seaborn-objects) |
 | plotly | `fig.update_xaxes(rangebreaks=bplotly.rangebreaks(busday_map, dates), **bplotly.tickvals(busday_map, dates))` | [plotly](https://saemeon.github.io/busdayaxis/latest/api/plotly/) |
 | Altair | `alt.Chart(df).mark_line().encode(x=baltair.x(busday_map, start, end, field="pos"), y="price")` | [Altair](https://saemeon.github.io/busdayaxis/latest/api/altair/) |
 | Bokeh, hvPlot | `p.xaxis.update(**bbokeh.zoom_ticker(busday_map, start, end))` | [Bokeh and hvPlot](https://saemeon.github.io/busdayaxis/latest/api/bokeh/) |
