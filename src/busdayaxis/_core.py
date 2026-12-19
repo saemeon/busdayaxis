@@ -1122,10 +1122,12 @@ class BusdayMap:
         dates : array_like
             Datetimes, for example tick dates.
         day_level : bool
-            If True (ticks of a day or longer), a date inside a gap moves to
-            the next data point; one date per axis position stays, and a
-            date that did not move wins. If False, a date inside a gap is
-            dropped.
+            If True (ticks of a day or longer), a date on a day with data
+            moves to the first data point of that day, a date inside a gap
+            to the next data point, and a date after the last data day to
+            the time of day that the last data day starts; one date per axis
+            position stays, and a date that did not move wins. If False, a
+            date inside a gap is dropped.
 
         Returns
         -------
@@ -1137,20 +1139,35 @@ class BusdayMap:
             return d
         u = self._busday(d)
         in_gap, nxt = self._in_data_gap(u)
-        if day_level:
-            # A day tick earlier on the day of the first data point: the day
-            # starts there.
-            k = self._knots
-            first_day = k.x[0].astype("datetime64[D]")
-            early = (d < k.x[0]) & (d.astype("datetime64[D]") == first_day)
-            in_gap = in_gap | early
-            nxt = np.where(early, 0, nxt)
+        if not day_level:
+            return d[~in_gap] if np.any(in_gap) else d
+        # A day tick on a day with data: the day starts at its first data
+        # point. Daily closes at 17:30 then get a tick on each close, not a
+        # tick at 00:00, 6.5 hours after the previous close.
+        k = self._knots
+        days = d.astype("datetime64[D]")
+        i = np.searchsorted(k.x, d, side="left")
+        j = np.clip(i, 0, len(k.x) - 1)
+        early = (i < len(k.x)) & (k.x[j].astype("datetime64[D]") == days)
+        # A first point at the session open shares the tick's position: the
+        # tick stays at 00:00, where the other modules expect a day start;
+        # but not on the first data day, which starts at the first point.
+        early &= (k.u[j] > u + 1e-9) | (j == 0)
+        in_gap = in_gap | early
+        moved = np.where(in_gap, k.x[np.where(early, j, nxt)], d)
+        # A day tick after the last data day, where the axis extrapolates:
+        # at the time of day that the last data day starts, so that it keeps
+        # the spacing of the day ticks on the data.
+        last_day = k.x[-1].astype("datetime64[D]")
+        last_start = k.x[np.searchsorted(k.x, last_day.astype(k.x.dtype))]
+        shifted = d + (last_start - last_day)
+        past = (days > last_day) & (d == days)
+        past &= self._busday(shifted) > u + 1e-9
+        moved = np.where(past, shifted, moved)
+        in_gap = in_gap | past
         if not np.any(in_gap):
             return d
-        if not day_level:
-            return d[~in_gap]
-        moved = np.where(in_gap, self._knots.x[nxt], d)
-        u = np.where(in_gap, self._knots.u[nxt], u)
+        u = self._busday(moved)
         order = np.lexsort((in_gap, u))
         _, first = np.unique(u[order], return_index=True)
         return np.sort(moved[order][first])
@@ -1182,6 +1199,22 @@ class BusdayMap:
         )
         return self._snap_to_data(d[mask], day_level=day_level)
 
+    def _stretch(self) -> float:
+        """Return the axis width per unit of business time outside data gaps.
+
+        1 without data mode and with ``spacing="time"``. With ``"equal"``,
+        the typical step over the mean step: random trades get more width
+        than their business time.
+        """
+        k = self._knots
+        if k is None:
+            return 1.0
+        keep = ~k.gap
+        time = float(np.diff(k.u)[keep].sum())
+        if time <= 0:
+            return 1.0
+        return float(np.diff(k.v)[keep].sum()) / time
+
     def _counts(self, lo: np.datetime64, hi: np.datetime64) -> list[float]:
         """Return the span in years, months, business days ... milliseconds."""
         months = (hi.astype("datetime64[M]") - lo.astype("datetime64[M]")).astype(int)
@@ -1200,11 +1233,38 @@ class BusdayMap:
         ]
 
     def _opens_month(self, dates: NDArray[np.datetime64]) -> NDArray[np.bool_]:
-        """Return which *dates* are 00:00 on the first business day of a month."""
+        """Return which day *dates* fall on the first business day of a month.
+
+        A day tick is 00:00 or, in data mode, the first data point of its day.
+        """
         days = dates.astype("datetime64[D]")
         first = days.astype("datetime64[M]").astype("datetime64[D]")
         opening = np.busday_offset(first, 0, roll="forward", **self._busday_kwargs)
-        return (days == opening) & (dates == days)
+        return days == opening
+
+    def _gap_days(self) -> NDArray[np.datetime64]:
+        """Return the business days whose business time lies in one data gap."""
+        k = self._knots
+        if k is None:
+            return np.array([], dtype="datetime64[D]")
+        first, last = k.x[0].astype("datetime64[D]"), k.x[-1].astype("datetime64[D]")
+        days = np.arange(first, last + np.timedelta64(1, "D"))
+        days = days[np.is_busday(days, **self._busday_kwargs)]
+        # A day runs from its 00:00 to the next 00:00, that is from its open
+        # to its close in business time.
+        start = self._busday(days.astype("datetime64[us]"))
+        end = self._busday((days + np.timedelta64(1, "D")).astype("datetime64[us]"))
+        nxt = np.searchsorted(k.u, (start + end) / 2, side="right")
+        ok = (nxt >= 1) & (nxt < len(k.u))
+        nxt = np.clip(nxt, 1, len(k.u) - 1)
+        eps = 1e-9
+        inside = (
+            ok
+            & k.gap[nxt - 1]
+            & (k.u[nxt - 1] <= start + eps)
+            & (end <= k.u[nxt] + eps)
+        )
+        return days[inside]
 
     def _candidates(
         self, lo: np.datetime64, hi: np.datetime64, freq: int, interval: int
@@ -1238,6 +1298,13 @@ class BusdayMap:
                 keep = first & (week % (interval // per_week) == 0)
                 return days[keep].astype("datetime64[us]")
             index = np.busday_count(_ANCHOR, days, **self._busday_kwargs)
+            # Data mode: a day inside a data gap is not counted, so that the
+            # ticks fall on every n-th day with data, evenly spaced.
+            gap_days = self._gap_days()
+            if len(gap_days):
+                index = index - np.searchsorted(gap_days, days)
+                keep = ~np.isin(days, gap_days)
+                days, index = days[keep], index[keep]
             return days[index % interval == 0].astype("datetime64[us]")
         unit = _UNIT[freq]
         start = lo.astype(f"datetime64[{unit}]")
@@ -1328,13 +1395,16 @@ class BusdayMap:
             days = self._candidates(lo, hi, DAILY, 1)
             days = self._filter_ticks(days, day_level=True)
             dates = _first_per_position(self, np.concatenate((days, dates)))
-            step = interval / _PER_DAY[unit]
+            # The tick step on the axis: equal spacing stretches business time.
+            step = interval / _PER_DAY[unit] * self._stretch()
             dates = _clear_day_starts(self, dates, np.isin(dates, days), step)
         # The view by axis position: 00:00 sits on the session open.
         pos = self.to_busday(dates)
         pos_lo, pos_hi = self.to_busday(np.array([lo, hi]))
         eps = 1e-9
         dates = dates[(pos >= pos_lo - eps) & (pos <= pos_hi + eps)]
+        if self._knots is not None:
+            dates = _clear_crowded(self, dates, days, unit)
         starts = np.isin(dates, days)
         if unit == DAILY:
             starts |= self._opens_month(dates)
@@ -1469,6 +1539,45 @@ def _first_per_position(
     pos = bmap.to_busday(dates)
     _, first = np.unique(np.round(pos, 12), return_index=True)
     return np.sort(dates[first])
+
+
+def _clear_crowded(
+    bmap: BusdayMap,
+    dates: NDArray[np.datetime64],
+    days: NDArray[np.datetime64],
+    unit: int,
+) -> NDArray[np.datetime64]:
+    """Drop ticks closer to a neighbour than half the median tick distance.
+
+    In data mode a day that a data gap cuts short keeps only part of its
+    width, so its tick can sit next to the following one. Of two such ticks
+    the one of the larger unit stays (a year, month or day start before an
+    hour tick), then the earlier one.
+    """
+    if len(dates) < 3:
+        return dates
+    pos = bmap.to_busday(dates)
+    limit = np.median(np.diff(pos)) / 2
+    # Rank: 0 year start, 1 month start, 2 day start, 3 any other tick.
+    month = dates.astype("datetime64[M]")
+    rank = np.full(len(dates), 3)
+    rank[np.isin(dates, days) | (unit <= DAILY)] = 2
+    if unit <= DAILY:
+        rank[bmap._opens_month(dates) | (unit <= MONTHLY)] = 1
+        rank[(month.astype(np.int64) % 12 == 0) & (rank == 1)] = 0
+    keep = np.ones(len(dates), dtype=bool)
+    while True:
+        i = np.flatnonzero(keep)
+        if len(i) < 3:
+            break
+        gaps = np.diff(pos[i])
+        j = int(np.argmin(gaps))
+        if gaps[j] >= limit - 1e-9:
+            break
+        a, b = i[j], i[j + 1]
+        # The later tick goes, unless it is of a larger unit.
+        keep[a if rank[b] < rank[a] else b] = False
+    return dates[keep]
 
 
 def _clear_day_starts(

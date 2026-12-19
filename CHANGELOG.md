@@ -16,7 +16,13 @@
   without data, taken from the plotted artists (or from `data=dates`).
   `spacing="equal"` gives every entry the same width, as on a discontinuous
   time axis; `maxgap` sets the smallest step that counts as a gap. Works
-  together with `bushours`, `weekmask`, `holidays` and `busdaycal`.
+  together with `bushours`, `weekmask`, `holidays` and `busdaycal`. A day
+  tick stands on the first data point of its day, so daily closes at 17:30
+  get one tick on each close. With `spacing="equal"`, an hour tick closer
+  than half a tick step to a day tick is dropped, as with `spacing="time"`.
+  Ticks every n days count only days with data, so a holiday does not put
+  two ticks next to each other. A tick closer to its neighbour than half
+  the median tick distance (a day that a gap cuts short) is dropped.
 - `BusdayMap`: the business-time map without a plotting library.
   `BusdayMap(...).to_busday(dates)` gives axis positions for any library;
   `from_busday`, `ticks` and `gaps` give the rest. `BusdayScale` uses
