@@ -366,8 +366,8 @@ test = [
 
 [package.metadata]
 requires-dist = [
-    { name = "matplotlib", marker = "extra == 'matplotlib'" },
-    { name = "numpy" },
+    { name = "matplotlib", marker = "extra == 'matplotlib'", specifier = ">=3.5" },
+    { name = "numpy", specifier = ">=1.22" },
 ]
 provides-extras = ["matplotlib"]
 

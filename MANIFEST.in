@@ -1,4 +1,11 @@
-# Repo notes for development; not part of the sdist.
-exclude CLAUDE.md ROADMAP.md .python-version
+# The sdist holds what git tracks (setuptools-scm), less the files below.
+# Repo notes and settings for development.
+exclude ROADMAP.md .python-version uv.lock
 prune devdocs
 prune .claude
+prune .github
+# Gallery thumbnails of the docs site (tools/snapshot_thumbnails.py).
+prune docs/assets/thumbs
+# The sdist itself leaves this file out, so the wheel, built from the
+# sdist, finds no rule without a match and the build gives no warning.
+exclude MANIFEST.in

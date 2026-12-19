@@ -5,8 +5,12 @@ from pathlib import Path
 
 import pytest
 
-EXAMPLES = sorted((Path(__file__).parents[1] / "examples").rglob("plot_*.py"))
-LOCAL = {p.stem for p in (Path(__file__).parents[1] / "examples").rglob("*.py")}
+FOLDER = Path(__file__).parents[1] / "examples"
+if not FOLDER.is_dir():
+    # An sdist built without git metadata has no examples/ folder.
+    pytest.skip(f"needs the folder {FOLDER}", allow_module_level=True)
+EXAMPLES = sorted(FOLDER.rglob("plot_*.py"))
+LOCAL = {p.stem for p in FOLDER.rglob("*.py")}
 
 
 @pytest.mark.parametrize("script", EXAMPLES, ids=lambda p: p.name)

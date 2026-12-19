@@ -4,9 +4,15 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "tools"))
+import pytest
 
-import deploy_docs
+TOOLS = Path(__file__).parents[1] / "tools"
+sys.path.insert(0, str(TOOLS))
+
+# An sdist built without git metadata has no tools/ folder.
+deploy_docs = pytest.importorskip(
+    "deploy_docs", reason=f"needs {TOOLS / 'deploy_docs.py'}"
+)
 
 # versions.json on the documentation branch, as mike left it.
 MIKE = [

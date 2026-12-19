@@ -12,6 +12,9 @@ for package in ["plotly", "bokeh", "altair", "bqplot", "pyqtgraph"]:
     pytest.importorskip(package)
 
 PAGE = Path(__file__).parents[1] / "docs" / "recipes.md"
+if not PAGE.is_file():
+    # An sdist built without git metadata has no docs/ folder.
+    pytest.skip(f"needs {PAGE}", allow_module_level=True)
 
 
 @pytest.fixture(scope="module")
