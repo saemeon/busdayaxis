@@ -19,8 +19,8 @@ from busdayaxis._core import (
     BusdayMap,
     _from_numbers,
     _title,
+    _zoom_levels,
     format_ticks,
-    parse_freq,
     to_datetime64,
 )
 
@@ -99,8 +99,9 @@ def axis(
         `ZOOM_FREQS`, the finest that fit the axis width. If False, the
         ticks of the full range only.
     limit : int, optional
-        Most ticks of one tick frequency over the range. Finer
-        frequencies are left out, which limits the size of the page.
+        Most ticks of one tick frequency over the range, as estimated from
+        the business time. Finer frequencies are left out, which limits the
+        size of the page.
     title : str or None, optional
         Axis title. If None, the offset text of the whole range: the year or
         date that the labels leave out. If given, the title, then the offset
@@ -138,7 +139,7 @@ def axis(
     # Refuse numbers (numpy reads them as microseconds); an empty list reads
     # as floats, but it is no number and raises below.
     if np.size(dates):
-        _from_numbers(dates, None)
+        _from_numbers(dates, None, "dates")
     d = to_datetime64(dates).ravel()
     valid = d[~np.isnat(d)]
     if len(valid) == 0:
@@ -148,18 +149,13 @@ def axis(
     levels = [[view.positions.tolist(), view.labels]]
     if zoom and freq is None:
         levels = []
-        counts = busday_map._counts(lo, hi)
-        for f in ZOOM_FREQS:
-            unit, interval = parse_freq(f)
-            # Skip a level with far too many ticks before computing it: a
-            # minute level over years would take minutes and gigabytes.
-            if counts[unit] / interval > 2 * limit:
-                continue
-            ticks = busday_map.ticks(lo, hi, freq=f, fmt=fmt)
-            if not 0 < len(ticks.labels) <= limit:
+        for unit, _, ticks in _zoom_levels(
+            busday_map, lo, hi, limit, freqs=ZOOM_FREQS, fmt=fmt
+        ):
+            if not len(ticks.dates):
                 continue
             labels = ticks.labels
-            if fmt is None and parse_freq(f)[0] > HOURLY:
+            if fmt is None and unit > HOURLY:
                 # Minute levels span several days here, not one as in a view
                 # the core would label them for: label day starts with the
                 # day, not "00:00".

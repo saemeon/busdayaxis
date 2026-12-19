@@ -1,6 +1,8 @@
 # Copyright (c) Simon Niederberger.
 # Distributed under the terms of the MIT License.
 
+"""Marks at the gaps of a ``"busday"`` x axis: `mark_gaps`."""
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
@@ -49,8 +51,7 @@ def mark_gaps(
     **kwargs
         Passed to the artists, for example ``color``, ``linewidth``,
         ``linestyle`` (line only), ``alpha`` or ``zorder``. ``size`` is the
-        size of the slash marks, in points. If not given, the line is gray,
-        0.8 wide and dashed; the slash marks are black, 1.5 wide and size 10.
+        size of the slash marks, in points.
 
     Returns
     -------
@@ -64,6 +65,15 @@ def mark_gaps(
         If *style* is not one of the values above, or if the x axis of *ax*
         does not use the ``"busday"`` scale.
 
+    Notes
+    -----
+    Without keywords, the line is gray, 0.8 wide and dashed; the slash marks
+    are black, 1.5 wide and size 10.
+
+    In data mode, a data gap is a step between two data points that is
+    longer than *maxgap* of the scale, in business time, not calendar time;
+    see `BusdayScale`.
+
     Examples
     --------
 
@@ -74,7 +84,7 @@ def mark_gaps(
         busdayaxis.mark_gaps(ax, style="broken")          # slash marks only
         busdayaxis.mark_gaps(ax, style="both", color="steelblue", alpha=0.4)
     """
-    from ._scale import BusdayScale
+    from busdayaxis._scale import BusdayScale
 
     if style not in ("vline", "broken", "both"):
         raise ValueError(f"style must be 'vline', 'broken', or 'both', got {style!r}")
@@ -130,7 +140,7 @@ class _GapMarks:
         self.cid = ax.callbacks.connect("xlim_changed", self._on_view_change)
 
     def _on_view_change(self, ax: Axes) -> None:
-        from ._scale import BusdayScale
+        from busdayaxis._scale import BusdayScale
 
         if self.busy:
             return

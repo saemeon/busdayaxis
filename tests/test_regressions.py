@@ -16,11 +16,11 @@ import busdayaxis
 
 
 def _weekdays(ticks):
-    return {mdates.num2date(t, tz="UTC").strftime("%a") for t in ticks}
+    return {mdates.num2date(t, tz=dt.timezone.utc).strftime("%a") for t in ticks}
 
 
 def _hhmm(ticks):
-    return [mdates.num2date(t, tz="UTC").strftime("%H:%M") for t in ticks]
+    return [mdates.num2date(t, tz=dt.timezone.utc).strftime("%H:%M") for t in ticks]
 
 
 # ── rcParams["timezone"] must not shift the naive wall-clock axis ─────────────

@@ -9,7 +9,6 @@
 from __future__ import annotations
 
 import datetime as dt
-import warnings
 from dataclasses import KW_ONLY, dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -17,7 +16,13 @@ import numpy as np
 import pandas as pd
 from mizani.transforms import trans
 
-from busdayaxis._core import TZ_WARNING, BusdayMap, Ticks, format_ticks
+from busdayaxis._core import (
+    US_PER_DAY,
+    BusdayMap,
+    Ticks,
+    format_ticks,
+    to_datetime64,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -26,25 +31,6 @@ if TYPE_CHECKING:
     from plotnine import scale_x_continuous
 
 __all__ = ["busday_trans", "scale_x_busday"]
-
-_US_PER_DAY = 86_400_000_000
-
-
-def _to_naive(x: ArrayLike) -> NDArray[np.datetime64]:
-    """Return naive ``datetime64[us]``; time-zone-aware input is read in UTC.
-
-    plotnine passes pandas Series (data columns), lists and tuples of
-    datetimes or Timestamps (limits), and numpy arrays (breaks).
-    """
-    if isinstance(x, np.ndarray) and x.dtype.kind == "M":
-        return np.asarray(x, dtype="datetime64[us]")
-    s = pd.to_datetime(pd.Series(np.asarray(x, dtype=object).ravel()))
-    if s.dt.tz is not None:
-        # The rule of the core and of Matplotlib: UTC.
-        warnings.warn(TZ_WARNING, UserWarning, stacklevel=3)
-        s = s.dt.tz_convert("UTC").dt.tz_localize(None)
-    out = s.to_numpy(dtype="datetime64[us]")
-    return out.reshape(np.shape(x))
 
 
 # Lower case, as mizani names its transforms (log_trans, datetime_trans).
@@ -68,6 +54,10 @@ class busday_trans(trans):  # noqa: N801
     minticks, maxticks : int or None, optional
         Fewest and most ticks for the automatic frequency, as for
         `BusdayMap.ticks`.
+    domain : tuple of (datetime, datetime), optional
+        Field of the mizani transform: the smallest and largest value the
+        transform accepts. Datetimes, not numbers, so that mizani puts
+        minor breaks halfway between the major breaks in business time.
 
     Notes
     -----
@@ -92,7 +82,7 @@ class busday_trans(trans):  # noqa: N801
 
     def transform(self, x: ArrayLike) -> NDArray[np.float64]:
         """Return business-time positions of the datetimes *x*."""
-        return self.busday_map.to_busday(_to_naive(x))
+        return self.busday_map.to_busday(to_datetime64(x))
 
     def inverse(self, x: ArrayLike) -> NDArray[np.datetime64]:
         """Return the datetimes at business-time positions *x*."""
@@ -100,7 +90,7 @@ class busday_trans(trans):  # noqa: N801
 
     def breaks(self, limits: Sequence[Any]) -> NDArray[np.datetime64]:  # type: ignore[override]
         """Return the tick dates between *limits* (datetimes)."""
-        lo, hi = _to_naive(list(limits))
+        lo, hi = to_datetime64(list(limits))
         self._ticks = self.busday_map.ticks(
             lo,
             hi,
@@ -117,7 +107,7 @@ class busday_trans(trans):  # noqa: N801
         Breaks from `breaks` get the labels of the same `BusdayMap.ticks`
         call. Other breaks (set by the user) get labels made for them alone.
         """
-        dates = _to_naive(x)
+        dates = to_datetime64(x)
         if self._ticks is not None and len(dates):
             known = dict(
                 zip(_key(self._ticks.positions), self._ticks.labels, strict=True)
@@ -131,7 +121,7 @@ class busday_trans(trans):  # noqa: N801
     def diff_type_to_num(self, x: ArrayLike) -> NDArray[np.float64]:
         """Return timedeltas *x* in axis units (one hour is one business hour)."""
         td = np.asarray(pd.to_timedelta(np.asarray(x, dtype=object).ravel()))
-        return td.astype("timedelta64[us]").astype(np.int64) / _US_PER_DAY
+        return td.astype("timedelta64[us]").astype(np.int64) / US_PER_DAY
 
 
 def _key(positions: ArrayLike) -> list[float]:

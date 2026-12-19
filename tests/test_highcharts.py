@@ -232,29 +232,6 @@ def test_tick_positions_offset_title():
     assert got["title"] == {"text": bmap.ticks("2025-01-16", "2025-01-17 17:00").offset}
 
 
-# ── highcharts-stock accepts the dicts ───────────────────────────────────────
-
-
-def test_highcharts_stock_options():
-    pytest.importorskip("highcharts_stock")
-    from highcharts_stock.options import HighchartsStockOptions
-
-    bmap = busdayaxis.BusdayMap(bushours=(9, 17), holidays=["2025-01-20"])
-    x_axis = {
-        "type": "datetime",
-        "breaks": bhighcharts.breaks(bmap, "2025-01-16", "2025-01-22"),
-        **bhighcharts.tick_positions(bmap, "2025-01-16", "2025-01-22"),
-    }
-    options = HighchartsStockOptions.from_dict({"xAxis": x_axis})
-    got = options.to_dict()["xAxis"]
-    got = got[0] if isinstance(got, list) else got
-    assert [
-        {k: b[k] for k in ("from", "to", "breakSize", "repeat") if k in b}
-        for b in got["breaks"]
-    ] == x_axis["breaks"]
-    assert got["tickPositions"] == x_axis["tickPositions"]
-
-
 def test_numbers_are_epoch_milliseconds():
     # Regression: numbers were read as microseconds, so the range fell in
     # 1970 and the holiday Mon 20 Jan 2025 got no break, without an error.

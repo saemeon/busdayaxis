@@ -64,7 +64,8 @@ def _weekly_cuts(busday_map: BusdayMap) -> list[tuple[int, int]]:
     Monday; the interval across the week end (Friday close to Monday open)
     is one interval.
     """
-    weekmask = busday_map._weekmask()
+    weekmask = busday_map.weekmask
+    bushours = busday_map.bushours
     sessions = [
         (
             _MONDAY_MS + day * _DAY_MS + round(s * 3_600_000),
@@ -72,7 +73,7 @@ def _weekly_cuts(busday_map: BusdayMap) -> list[tuple[int, int]]:
         )
         for day in range(7)
         if weekmask[day]
-        for s, e in busday_map._bushours[day]
+        for s, e in bushours[day]
     ]
     cuts = []
     edge = _MONDAY_MS
@@ -140,9 +141,9 @@ def _subtract(
 
 def _has_extras(busday_map: BusdayMap) -> bool:
     """Return True if the map cuts out time the weekly pattern does not."""
-    if busday_map._knots is not None:
+    if busday_map.data is not None:
         return True
-    return len(busday_map._busday_kwargs.get("holidays", ())) > 0
+    return len(busday_map.holidays) > 0
 
 
 def breaks(
@@ -200,7 +201,7 @@ def breaks(
             "series": [{"data": list(zip(bhighcharts.to_ms(dates), values))}],
         }
     """
-    if busday_map._spacing == "equal":
+    if busday_map.spacing == "equal":
         raise ValueError(
             "breaks keep time proportional and cannot give spacing='equal'; "
             "plot busday_map.to_busday(dates) on a linear axis instead."
@@ -263,6 +264,11 @@ def tick_positions(
         ``tickPositions`` in milliseconds, the labels in ``labels.format``
         as a lookup by tick position and, if there is an offset text, the
         axis ``title``.
+
+    Raises
+    ------
+    ValueError
+        If no range is given, or as for `BusdayMap.ticks`.
     """
     lo, hi = _range(busday_map, start, end, "ms")
     ticks = busday_map.ticks(

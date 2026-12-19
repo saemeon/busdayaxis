@@ -22,23 +22,11 @@ if TYPE_CHECKING:
     from numpy.typing import ArrayLike
 
 from busdayaxis import _data
-from busdayaxis._core import (  # noqa: F401  (re-exported for the tests)
+from busdayaxis._core import (
     TZ_WARNING,
-    WEEKDAYS,
-    WEEKDAYS_MAP,
     BusdayMap,
     HourValue,
     WeekdayKey,
-    _build_weighted_calendar,
-    _busday_float_to_datetime,
-    _coerce_intervals,
-    _datetime_to_busday_float,
-    _is_single_interval,
-    _normalize_bushours,
-    _normalize_holidays,
-    _to_hour_float,
-    _total_durations,
-    _weekday_from_days,
     split_busdaycal,
 )
 from busdayaxis._dates import datetime64_to_num, num_to_datetime64
@@ -153,8 +141,8 @@ class BusdayScale(mscale.ScaleBase):
         - ``(start, end)`` or ``[(start, end), ...]``:
             The same sessions on every day. ``(start, end)`` is short for a
             list with one interval. Intervals must not overlap; their order
-            does not matter. The weekmask still applies, so off-days
-            (Saturday and Sunday by default) take no space.
+            does not matter. The weekmask still applies, so its off-days
+            take no space.
 
             Example:
 
@@ -218,7 +206,7 @@ class BusdayScale(mscale.ScaleBase):
                     "Fri": (0, 22),
                 }
 
-    weekmask : str, array-like or None, optional
+    weekmask : str, array_like or None, optional
         Which weekdays are business days, as for `numpy.is_busday`
         (``"1"`` on, ``"0"`` off). If None:
 
@@ -238,7 +226,7 @@ class BusdayScale(mscale.ScaleBase):
             weekmask="Sun Mon Tue Wed Thu"  # Middle-Eastern work week
             weekmask="1111111"              # every day is a business day
 
-    holidays : array-like or None, optional
+    holidays : array_like or None, optional
         Dates that are not business days, whatever the *weekmask*. They
         take no space on the axis, as weekends do. ISO strings,
         ``datetime.date``, ``numpy.datetime64`` or ``pandas.Timestamp``.
@@ -260,7 +248,7 @@ class BusdayScale(mscale.ScaleBase):
                                     holidays=["2025-01-01"])
             ax.set_xscale("busday", busdaycal=cal)
 
-    data : array-like, "auto" or None, optional
+    data : array_like, "auto" or None, optional
         Data mode: the data whose gaps the axis leaves out. A step between
         two neighbouring data points that is longer than *maxgap* is a gap.
         The axis shrinks a gap to the width of one typical step (the upper
@@ -269,7 +257,7 @@ class BusdayScale(mscale.ScaleBase):
         stays to scale, so a bar centred on a point keeps its shape. If
         None, no data mode.
 
-        - Array-like of datetimes or Matplotlib date numbers: the data.
+        - array_like of datetimes or Matplotlib date numbers: the data.
         - ``"auto"``: the x values of the artists on the Axes, and on Axes
           that share this axis, when the scale is set: lines, scatter
           points, filled areas, line collections and bars (by their centre).
@@ -293,13 +281,19 @@ class BusdayScale(mscale.ScaleBase):
         - ``"equal"``: the same width for every step, gaps included: one
           entry after the other, as on a discontinuous time axis.
 
+        Without *data*, it has no effect.
+
     maxgap : float, datetime.timedelta, numpy.timedelta64 or None, optional
-        Steps longer than *maxgap* are gaps in data mode. A float is in
-        days. Measured in business time, after *bushours*, *weekmask*,
-        *holidays* and *busdaycal* collapsed their off-times. If None, 1.5
-        times the typical step (the upper quartile of the steps); if the
-        steps are irregular (trades at random times), the limit is higher,
-        so that their longer steps are not gaps.
+        Steps longer than *maxgap* are gaps in data mode. Measured in
+        business time, not calendar time: after *bushours*, *weekmask*,
+        *holidays* and *busdaycal* collapsed their off-times. A float is in
+        units of 24 business hours (one unit of the axis); a timedelta
+        counts business hours. With ``bushours=(9, 17)``, ``maxgap=1`` and
+        ``maxgap=timedelta(days=1)`` are both three business days (24
+        business hours). If None, 1.5 times the typical step (the upper
+        quartile of the steps); if the steps are irregular (trades at random
+        times), the limit is higher, so that their longer steps are not
+        gaps.
 
     Raises
     ------
@@ -453,14 +447,6 @@ class BusdayScale(mscale.ScaleBase):
         """`BusdayMap` behind this scale."""
         return self._map
 
-    @property
-    def _bushours_dict(self) -> dict[int, list[tuple[float, float]]]:
-        return self._map._bushours
-
-    @property
-    def _busday_kwargs(self) -> dict:
-        return self._map._busday_kwargs
-
     def get_transform(self) -> BusdayTransform:
         return BusdayTransform(self._map)
 
@@ -490,20 +476,22 @@ class BusdayScale(mscale.ScaleBase):
             warnings.warn(TZ_WARNING, UserWarning, stacklevel=4)
         # pandas plots an index of regular dates (with or without freq) as
         # period numbers, which the scale would read as days since 1970.
-        converter = getattr(axis, "get_converter", lambda: axis.converter)()
+        get_converter = getattr(axis, "get_converter", None)  # mpl >= 3.10
+        converter = get_converter() if get_converter else axis.converter
         if type(converter).__name__ == "PeriodConverter":
             warnings.warn(PANDAS_PERIOD_WARNING, UserWarning, stacklevel=4)
 
         axis_state = cast(_AxisBusdayState, axis)
-        axis_state._busday_kwargs = self._busday_kwargs.copy()
-        axis_state._bushours = self._bushours_dict.copy()
+        axis_state._busday_kwargs = {
+            "weekmask": self._map.weekmask,
+            "holidays": self._map.holidays,
+        }
+        axis_state._bushours = self._map.bushours
 
         # When datetime data is plotted *after* set_xscale, Matplotlib's date
         # converter would replace the default locator with a plain
         # mdates.AutoDateLocator (weekend ticks). Registering the date
         # converter now makes that later unit update a no-op.
-        get_converter = getattr(axis, "get_converter", None)  # mpl >= 3.10
-        converter = get_converter() if get_converter else axis.converter
         if converter is None:
             axis.update_units(dt.datetime(1970, 1, 1))
 

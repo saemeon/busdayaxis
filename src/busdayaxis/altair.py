@@ -84,6 +84,13 @@ def axis(
     dict
         The Vega-Lite axis properties ``values``, ``tickCount``,
         ``labelExpr`` and ``title``.
+
+    Raises
+    ------
+    ValueError
+        If no range is given, or as for `BusdayMap.ticks`.
+    TypeError
+        If *start* or *end* holds numbers, not dates.
     """
     lo, hi = _range(busday_map, start, end)
     ticks = busday_map.ticks(
@@ -125,6 +132,13 @@ def scale(
     -------
     dict
         The Vega-Lite scale properties ``domain``, ``zero`` and ``nice``.
+
+    Raises
+    ------
+    ValueError
+        If no range is given.
+    TypeError
+        If *start* or *end* holds numbers, not dates.
     """
     lo, hi = busday_map.to_busday(np.array(_range(busday_map, start, end)))
     properties = {"domain": [float(lo), float(hi)], "zero": False, "nice": False}
@@ -180,6 +194,13 @@ def x(
     -------
     altair.X
         Quantitative x channel.
+
+    Raises
+    ------
+    ValueError
+        If no range is given, or as for `BusdayMap.ticks`.
+    TypeError
+        If *start* or *end* holds numbers, not dates.
 
     Examples
     --------

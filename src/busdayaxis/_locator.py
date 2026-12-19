@@ -18,6 +18,7 @@ from busdayaxis._core import (
     BusdayMap,
     Ticks,
     _TooManyTicksError,
+    _weekday_from_days,
     business_mask,
     format_ticks,
 )
@@ -98,6 +99,9 @@ class BusdayLocator(mdates.DateLocator):
         because the busday scale reads datetimes as naive wall-clock time;
         ``rcParams["timezone"]``, a ``tz=`` argument of *base_locator* and
         `set_tzinfo` have no effect.
+    *args : bool or None
+        Deprecated: *keep_midnight_ticks* by position, as in v0.2.1. A
+        `DeprecationWarning` is issued.
     keep_midnight_ticks : bool or None, optional
         If True, keep ticks at 00:00 on business days, also outside
         *bushours*. If None, keep them for locators that step in days or
@@ -173,7 +177,7 @@ class BusdayLocator(mdates.DateLocator):
             dts, bushours_dict, busday_kwargs, keep_midnight=keep_midnight_ticks
         )
         kept = dts[mask]
-        busday_map = getattr(getattr(self.axis, "_scale", None), "_map", None)
+        busday_map = _scale_map(self.axis)
         if busday_map is not None and vmax is not None:
             kept = _add_close_at_edge(
                 busday_map, dts[~mask], kept, vmax, bushours_dict, busday_kwargs
@@ -197,7 +201,7 @@ class BusdayLocator(mdates.DateLocator):
         Parameters
         ----------
         tz : datetime.tzinfo or None
-            Ignored. If not None or UTC, a `UserWarning` is raised.
+            Ignored. If not None or UTC, a `UserWarning` is issued.
         """
         if tz is not None and tz is not dt.timezone.utc and str(tz) != "UTC":
             warnings.warn(
@@ -291,8 +295,8 @@ class WeekdayLocator(BusdayLocator):
     """Business-day-aware `matplotlib.dates.WeekdayLocator`.
 
     Place ticks on the given weekdays, then drop those on non-business
-    days (for example public holidays). By default, ticks at 00:00 stay,
-    because weekday ticks fall on day boundaries.
+    days (for example public holidays). If *keep_midnight_ticks* is None,
+    ticks at 00:00 stay, because weekday ticks fall on day boundaries.
 
     Parameters
     ----------
@@ -324,8 +328,8 @@ class DayLocator(BusdayLocator):
     """Business-day-aware `matplotlib.dates.DayLocator`.
 
     Place one tick per day (or every *interval* days), then drop those
-    on non-business days. By default, ticks at 00:00 stay, because daily
-    ticks fall on day boundaries.
+    on non-business days. If *keep_midnight_ticks* is None, ticks at 00:00
+    stay, because daily ticks fall on day boundaries.
 
     Parameters
     ----------
@@ -356,8 +360,8 @@ class HourLocator(BusdayLocator):
     """Business-day-aware `matplotlib.dates.HourLocator`.
 
     Place ticks at the given hours, then drop those outside business
-    days or business hours. By default, ticks at 00:00 are dropped,
-    because the ticks step in less than a day.
+    days or business hours. If *keep_midnight_ticks* is None, ticks at
+    00:00 are dropped, because the ticks step in less than a day.
 
     Parameters
     ----------
@@ -388,8 +392,8 @@ class MinuteLocator(BusdayLocator):
     """Business-day-aware `matplotlib.dates.MinuteLocator`.
 
     Place ticks at the given minutes, then drop those outside business
-    days or business hours. By default, ticks at 00:00 are dropped,
-    because the ticks step in less than a day.
+    days or business hours. If *keep_midnight_ticks* is None, ticks at
+    00:00 are dropped, because the ticks step in less than a day.
 
     Parameters
     ----------
@@ -421,8 +425,8 @@ class SecondLocator(BusdayLocator):
     """Business-day-aware `matplotlib.dates.SecondLocator`.
 
     Place ticks at the given seconds, then drop those outside business
-    days or business hours. By default, ticks at 00:00 are dropped,
-    because the ticks step in less than a day.
+    days or business hours. If *keep_midnight_ticks* is None, ticks at
+    00:00 are dropped, because the ticks step in less than a day.
 
     Parameters
     ----------
@@ -454,8 +458,8 @@ class MicrosecondLocator(BusdayLocator):
     """Business-day-aware `matplotlib.dates.MicrosecondLocator`.
 
     Place ticks at the given microseconds, then drop those outside business
-    days or business hours. By default, ticks at 00:00 are dropped,
-    because the ticks step in less than a day.
+    days or business hours. If *keep_midnight_ticks* is None, ticks at
+    00:00 are dropped, because the ticks step in less than a day.
 
     Parameters
     ----------
@@ -491,6 +495,12 @@ class MidBusdayLocator(mdates.DateLocator):
     it to centre day labels in their session, also if the hours differ
     between weekdays. In data mode, a day without data gets no tick.
 
+    Parameters
+    ----------
+    tz : str, datetime.tzinfo or None, optional
+        Ignored. The parameter comes from `matplotlib.dates.DateLocator`;
+        the busday scale reads datetimes as naive wall-clock time.
+
     Examples
     --------
     Centre day labels as minor ticks:
@@ -522,14 +532,14 @@ class MidBusdayLocator(mdates.DateLocator):
             return []
 
         bushours_dict = _require_bushours(self.axis)
-        busday_map = getattr(getattr(self.axis, "_scale", None), "_map", None)
+        busday_map = _scale_map(self.axis)
         if busday_map is None:  # no axis yet (Matplotlib's _DummyAxis)
             # dict[int, list] fits the Mapping[str | int, ...] parameter at run time.
             busday_map = BusdayMap(bushours=cast(Any, bushours_dict), **busday_kwargs)
-        knots = busday_map._knots
-        if knots is not None:
-            busdays = busdays[np.isin(busdays, knots.x.astype("datetime64[D]"))]
-        weekday = (busdays.view("int64") + 3) % 7  # epoch (1970-01-01) was Thursday = 3
+        data = busday_map.data
+        if data is not None:
+            busdays = busdays[np.isin(busdays, data.astype("datetime64[D]"))]
+        weekday = _weekday_from_days(busdays)
         # A closed weekday has no interval; np.is_busday has dropped it already.
         opens = np.array([d[0][0] if d else 0.0 for d in bushours_dict.values()])
         closes = np.array([d[-1][1] if d else 0.0 for d in bushours_dict.values()])
@@ -562,7 +572,7 @@ def _add_close_at_edge(
     days = dropped.astype("datetime64[D]")
     on_busday = np.is_busday(days, **busday_kwargs)
     hours = (dropped - days) / np.timedelta64(1, "h")
-    weekday = (days.view("int64") + 3) % 7  # epoch (1970-01-01) was Thursday = 3
+    weekday = _weekday_from_days(days)
     is_close = np.array(
         [
             busday and any(abs(h - end) < 1e-9 and end < 24 for _, end in bushours[wd])
@@ -581,9 +591,14 @@ def _add_close_at_edge(
     return np.sort(np.concatenate([kept, closes[at_edge & free]]))
 
 
+def _scale_map(axis: AxisLike) -> BusdayMap | None:
+    """Return the `BusdayMap` of the busday scale on *axis*, or None."""
+    return getattr(getattr(axis, "_scale", None), "busday_map", None)
+
+
 def _busday_map(axis: AxisLike) -> BusdayMap:
     """Return the `BusdayMap` of the busday scale on *axis*."""
-    busday_map = getattr(getattr(axis, "_scale", None), "_map", None)
+    busday_map = _scale_map(axis)
     if busday_map is None:
         raise ValueError(
             "BusdayAutoLocator requires a 'busday' scale axis. "
@@ -607,10 +622,12 @@ class BusdayAutoLocator(mticker.Locator):
         `BusdayMap.ticks`. If None, chosen from the view, as
         `matplotlib.dates.AutoDateLocator` does.
     minticks : int, optional
-        Fewest ticks for the automatic frequency.
+        Fewest ticks for the automatic frequency. If above *maxticks*,
+        *maxticks*.
     maxticks : int or None, optional
-        Most ticks for the automatic frequency. If None, Matplotlib's
-        default for each frequency (11 or 12).
+        Most ticks for the automatic frequency. If None, the most that
+        `matplotlib.dates.AutoDateLocator` allows for each frequency (11 or
+        12).
 
     Examples
     --------

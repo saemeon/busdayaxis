@@ -89,6 +89,9 @@
   `maxticks`, as `BusdayMap.ticks` does; the ticks that follow zoom choose
   their frequency in the browser (see the API overview). Where they set an
   axis title, `title=` comes before the offset text.
+- `BusdayMap` properties `weekmask`, `holidays`, `bushours`, `spacing` and
+  `data` (read-only), and a `repr` that shows the settings. `weekmask` and
+  `holidays` have the form of `numpy.busdaycalendar`.
 
 ### Changed
 
@@ -174,6 +177,27 @@
   They now share exactly one position. Functions that aggregate equal x
   values, such as `sns.lineplot` with the scale set first, now join a point
   at the close and one at the next open.
+- A weekday that `weekmask` makes a business day but that has no hours in a
+  dict `bushours` (`bushours={"Mon": (9, 17)}, weekmask="1111111"` leaves
+  Saturday and Sunday without hours) is now closed. Before, it got day ticks
+  that shared one position with the next business day's tick. If no business
+  day has hours, a `ValueError` is raised.
+- `bushours` takes any mapping (for example a `MappingProxyType`), as its
+  type hint says; before, only a `dict` was read as weekdays and any other
+  mapping raised a misleading `ValueError`.
+- `BusdayMap.ticks` (and the modules that pass `minticks` and `maxticks`
+  on): a `minticks` above `maxticks` now becomes `maxticks`. Before,
+  `ticks(maxticks=3)` kept the default `minticks` of 5 and could give more
+  than 3 ticks (7 ticks every 12 hours over 3 business days).
+- `busdayaxis.plotly.rangebreaks` with a close at 24:00 and all seven days
+  business days (`bushours=(9, 24), weekmask="1111111"`) gave an hour break
+  from 24:00 plus 1 ms, which plotly.js ignores: nothing was cut out. The
+  break now starts 1 ms after midnight.
+- The ticks that follow zoom (`plotly.zoom_ticks`, `bokeh.zoom_ticker`,
+  `dygraphs.axis`) leave out a tick frequency by one rule: its estimated
+  ticks over the range exceed the module's limit. Before, each module had
+  its own rule. `dygraphs.axis` with numbers as `dates` names `dates` in its
+  error.
 
 ## [0.3.1] — 2026-10-20
 

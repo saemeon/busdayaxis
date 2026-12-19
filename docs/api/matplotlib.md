@@ -128,6 +128,8 @@ busdayaxis.mark_gaps(ax, color="steelblue", alpha=0.4)  # keyword args forwarded
 
 The marks follow zoom and pan. A second call replaces the marks of the first.
 
+In data mode (`data=`), `mark_gaps` also marks each data gap: a step between two data points that is longer than `maxgap`. `maxgap` is business time, not calendar time: a float is in units of 24 business hours (one unit of the axis), and a timedelta counts business hours. With `bushours=(9, 17)`, `maxgap=1` is three business days.
+
 ### Holidays from an exchange calendar
 
 `holidays_from_exchange` gets the `holidays=` list from an `exchange_calendars` or `pandas_market_calendars` calendar:

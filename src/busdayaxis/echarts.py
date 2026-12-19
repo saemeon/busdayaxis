@@ -96,7 +96,9 @@ def breaks(
     ------
     ValueError
         If *busday_map* uses ``spacing="equal"``, which breaks cannot give,
-        or if *start* or *end* is None and the map has no data.
+        or if no range is given.
+    TypeError
+        If *start* or *end* holds numbers and *epoch_ms* is False.
 
     Examples
     --------
@@ -109,7 +111,7 @@ def breaks(
         bmap = busdayaxis.BusdayMap(bushours=(9, 17), holidays=["2025-01-01"])
         option["xAxis"] = {"type": "time", "breaks": becharts.breaks(bmap, lo, hi)}
     """
-    if busday_map._spacing == "equal":
+    if busday_map.spacing == "equal":
         raise ValueError(
             "Axis breaks keep time proportional and cannot give "
             "spacing='equal'; plot busday_map.to_busday(dates) on a value axis."
@@ -180,7 +182,9 @@ def axis(
     Raises
     ------
     ValueError
-        As for `breaks`.
+        If no range is given, or as for `BusdayMap.ticks`.
+    TypeError
+        If *start* or *end* holds numbers and *epoch_ms* is False.
 
     Examples
     --------

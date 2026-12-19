@@ -49,6 +49,10 @@ class Busday(Temporal):
 
     Parameters
     ----------
+    values, norm : None
+        Fields of ``so.Temporal`` for semantic scales (colour, size), which a
+        coordinate scale does not use. Any other value raises a TypeError,
+        so that an argument given by position is not lost.
     bushours, weekmask, holidays, busdaycal, spacing, maxgap : optional
         As for `BusdayScale`.
     data : array_like, "auto" or None, optional
@@ -59,7 +63,8 @@ class Busday(Temporal):
     Raises
     ------
     TypeError
-        If an argument is given by position; all arguments are keywords.
+        If an argument is given by position, or *values* or *norm* is not
+        None; the other arguments are keywords.
 
     Examples
     --------

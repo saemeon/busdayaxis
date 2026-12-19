@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 import matplotlib.dates as mdates
 import numpy as np
 
-from busdayaxis._core import US_PER_DAY, intraday_fraction  # noqa: F401
+from busdayaxis._core import US_PER_DAY
 
 if TYPE_CHECKING:
     from numpy.typing import ArrayLike, NDArray

@@ -76,6 +76,13 @@ def axis(
         positions), ``tick_labels`` (a dict from position to label) and
         ``label`` (the axis title, see *title*).
 
+    Raises
+    ------
+    ValueError
+        If no range is given, or as for `BusdayMap.ticks`.
+    TypeError
+        If *start* or *end* holds numbers, not dates.
+
     Examples
     --------
 
@@ -160,7 +167,10 @@ def link_zoom(
     ------
     TypeError
         If the scale of *axis* is not a ``LinearScale`` (for example the
-        ``DateScale`` of ``bqplot.pyplot.plot(dates, y)``).
+        ``DateScale`` of ``bqplot.pyplot.plot(dates, y)``), or if *start* or
+        *end* holds numbers, not dates.
+    ValueError
+        If no range is given, or as for `BusdayMap.ticks`.
 
     Examples
     --------

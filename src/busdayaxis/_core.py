@@ -214,7 +214,7 @@ def _normalize_bushours(
     - ``{weekday: (start, end) | [(start, end), ...]}``: intervals per day;
       weekdays not in the dict get ``[(0, 24)]`` (Mon–Fri) or ``[]`` (weekend)
     """
-    if isinstance(bushours, dict):
+    if isinstance(bushours, Mapping):
         int_dict: dict[int, list[tuple[float, float]]] = {}
         for k, v in bushours.items():
             if isinstance(k, str) and k in WEEKDAYS_MAP:
@@ -376,7 +376,6 @@ def _busday_float_to_datetime(
     bushours_dict: dict[int, list[tuple[float, float]]],
     calendar_days: NDArray[np.datetime64],
     cumulative: NDArray[np.int64],
-    weights: NDArray[np.float64],
 ) -> NDArray[np.datetime64]:
     """Return business-day floats as datetimes.
 
@@ -678,9 +677,10 @@ def parse_freq(freq: str) -> tuple[int, int]:
     """Return ``(frequency, interval)`` for a tick frequency such as ``"2h"``.
 
     Units: ``"ms"``, ``"s"``, ``"min"``, ``"h"``, ``"D"`` (business days), ``"W"``
-    (5 business days), ``"MS"`` or ``"M"`` (month start), ``"QS"`` and
-    ``"YS"`` or ``"Y"``. Raise a ValueError for other strings and for an
-    interval of 0.
+    (weeks; returned as 5 business days, which `BusdayMap.ticks` reads as the
+    first business day of each calendar week), ``"MS"`` or ``"M"`` (month
+    start), ``"QS"`` and ``"YS"`` or ``"Y"``. Raise a ValueError for other
+    strings and for an interval of 0.
     """
     match = re.fullmatch(r"(\d*)\s*([A-Za-z]+)", freq.strip())
     if (
@@ -782,6 +782,24 @@ def format_ticks(
 #####################################################################
 
 
+def _format_hours(intervals: list[tuple[float, float]]) -> str:
+    """Return intervals as ``(9, 17)``, or ``[(9, 12), (13, 17)]`` for several."""
+    pairs = [f"({s:g}, {e:g})" for s, e in intervals]
+    return pairs[0] if len(pairs) == 1 else f"[{', '.join(pairs)}]"
+
+
+def _format_bushours(bushours: dict[int, list[tuple[float, float]]]) -> str:
+    """Return *bushours* in the shortest input form that gives them."""
+    if all(bushours[i] == bushours[0] for i in range(7)):
+        return _format_hours(bushours[0])
+    days = [
+        f"{WEEKDAYS[i]!r}: {_format_hours(bushours[i])}"
+        for i in range(7)
+        if bushours[i]
+    ]
+    return "{" + ", ".join(days) + "}"
+
+
 class BusdayMap:
     """Map datetimes to business time and back, for any plotting library.
 
@@ -797,32 +815,36 @@ class BusdayMap:
         Business hours: one ``(start, end)`` interval or a list of intervals
         for every day, or a dict from weekday to intervals. See
         `BusdayScale`.
-    weekmask : str, array-like or None, optional
+    weekmask : str, array_like or None, optional
         Which weekdays are business days, as for `numpy.is_busday`. If None,
         Monday to Friday, or as `BusdayScale` describes for a dict
         *bushours* and for data mode.
-    holidays : array-like or None, optional
+    holidays : array_like or None, optional
         Dates that are not business days, whatever the *weekmask*.
     busdaycal : numpy.busdaycalendar or None, optional
         Calendar of business days. If given, *weekmask* and *holidays* are
         ignored.
-    data : array-like or None, optional
+    data : array_like or None, optional
         Data mode: the data whose gaps the axis leaves out. As for
         `BusdayScale`, except that ``"auto"`` needs a plot and so is not
         accepted here. If None, no data mode.
     spacing : {"time", "equal"}, optional
-        Width of a step between two data points in data mode.
+        Width of a step between two data points in data mode. Without
+        *data*, it has no effect until `with_data` gives data.
     maxgap : float, datetime.timedelta, numpy.timedelta64 or None, optional
-        Steps longer than *maxgap* are gaps in data mode. A float is in
-        days. If None, found from the steps; see `BusdayScale`.
+        Steps longer than *maxgap* are gaps in data mode. Measured in
+        business time, not calendar time: a float is in units of 24 business
+        hours (one unit of the axis); a timedelta counts business hours. If
+        None, found from the steps; see `BusdayScale`.
 
     Raises
     ------
     ValueError
         If *bushours* has an interval outside 0 to 24, intervals that
         overlap, a weekday twice or no business hours in the whole week, if
-        *data* is a string, if *spacing* is not ``"time"`` or
-        ``"equal"``, or if *maxgap* is not positive.
+        no business day of *weekmask* has business hours, if *data* is a
+        string, if *spacing* is not ``"time"`` or ``"equal"``, or if *maxgap*
+        is not positive.
 
     Warns
     -----
@@ -878,7 +900,7 @@ class BusdayMap:
             if weekmask is None:
                 # Mapping form: days with active intervals are business days.
                 # Data mode: the data decides which days stay.
-                if isinstance(bushours, dict):
+                if isinstance(bushours, Mapping):
                     weekmask = "".join(
                         "1" if self._bushours[i] else "0" for i in range(7)
                     )
@@ -889,13 +911,95 @@ class BusdayMap:
             busday_kwargs["weekmask"] = weekmask
             if holidays is not None:
                 busday_kwargs["holidays"] = _normalize_holidays(holidays)
+        # A weekday without business hours is closed, whatever the weekmask
+        # says: as a business day it would get ticks that share one position.
+        given = cast(Any, busday_kwargs["weekmask"])  # any form numpy accepts
+        weekmask_on = np.busdaycalendar(weekmask=given).weekmask
+        is_open = np.asarray(weekmask_on, dtype=bool) & (self._weights > 0)
+        if not is_open.any():
+            raise ValueError(
+                "weekmask and bushours: no business day has business hours, got "
+                f"weekmask {busday_kwargs['weekmask']!r} and bushours {bushours!r}"
+            )
+        busday_kwargs["weekmask"] = "".join("1" if on else "0" for on in is_open)
         self._busday_kwargs = busday_kwargs
         self._calendar_days, self._cumulative = _build_weighted_calendar(
             self._weights, **busday_kwargs
         )
         self._knots: Knots | None = None
+        self._data: NDArray[np.datetime64] | None = None
         if data is not None:
-            self._knots = self._build_knots(to_datetime64(data).ravel())
+            self._set_data(to_datetime64(data).ravel())
+
+    def __repr__(self) -> str:
+        parts = [f"weekmask={self._busday_kwargs['weekmask']!r}"]
+        n_holidays = len(self.holidays)
+        if n_holidays:
+            parts.append(f"holidays={n_holidays} date{'s' * (n_holidays != 1)}")
+        parts.append(f"bushours={_format_bushours(self._bushours)}")
+        if self.data is not None:
+            parts.append(f"data={len(self.data)} points")
+            parts.append(f"spacing={self._spacing!r}")
+            if self._maxgap is not None:
+                parts.append(f"maxgap={self._maxgap:g}")
+        return f"BusdayMap({', '.join(parts)})"
+
+    @property
+    def weekmask(self) -> NDArray[np.bool_]:
+        """Business days of the week, Monday first.
+
+        A copy, in the form of `numpy.busdaycalendar.weekmask`: an array of
+        7 bools. A weekday without business hours is False.
+        """
+        return np.busdaycalendar(weekmask=self._busday_kwargs["weekmask"]).weekmask
+
+    @property
+    def holidays(self) -> NDArray[np.datetime64]:
+        """Holidays: dates on weekdays of `weekmask` that are not business days.
+
+        A copy, in the form of `numpy.busdaycalendar.holidays`: a sorted
+        ``datetime64[D]`` array without duplicates. Holidays on days that
+        `weekmask` closes are left out, as numpy does.
+        """
+        cal = np.busdaycalendar(
+            weekmask=self._busday_kwargs["weekmask"],
+            holidays=self._busday_kwargs.get("holidays", []),
+        )
+        return cal.holidays
+
+    @property
+    def bushours(self) -> dict[int, list[tuple[float, float]]]:
+        """Business hours of each weekday, 0 for Monday to 6 for Sunday.
+
+        A copy: a dict with all 7 weekdays, each with a sorted list of
+        ``(start, end)`` intervals in hours since midnight. A weekday without
+        business hours has an empty list. The hours apply on the business
+        days that `weekmask` and `holidays` give.
+        """
+        return {wd: list(intervals) for wd, intervals in self._bushours.items()}
+
+    @property
+    def spacing(self) -> str:
+        """Width of a step between two data points in data mode.
+
+        ``"time"`` or ``"equal"``; see `BusdayMap`. Without data mode it has
+        no effect.
+        """
+        return self._spacing
+
+    @property
+    def data(self) -> NDArray[np.datetime64] | None:
+        """Data of data mode, or None without data mode.
+
+        A copy of the *data* given to the constructor or to `with_data`, as a
+        flat ``datetime64[us]`` array. None also if *data* had fewer than two
+        distinct points, which gives no data mode.
+        """
+        return None if self._data is None else self._data.copy()
+
+    def _set_data(self, data: NDArray[np.datetime64]) -> None:
+        self._knots = self._build_knots(data)
+        self._data = None if self._knots is None else data.copy()
 
     def with_data(self, data: ArrayLike) -> BusdayMap:
         """Return a copy in data mode, with the gaps of *data*.
@@ -906,7 +1010,7 @@ class BusdayMap:
 
         Parameters
         ----------
-        data : array-like
+        data : array_like
             Datetimes whose gaps the axis leaves out.
 
         Returns
@@ -915,7 +1019,7 @@ class BusdayMap:
             Copy of this map in data mode.
         """
         new = copy.copy(self)
-        new._knots = new._build_knots(to_datetime64(data).ravel())
+        new._set_data(to_datetime64(data).ravel())
         return new
 
     def _build_knots(self, x: NDArray[np.datetime64]) -> Knots | None:
@@ -927,6 +1031,8 @@ class BusdayMap:
                 "busdayaxis data mode: fewer than two distinct data points; "
                 "no gaps are left out.",
                 UserWarning,
+                # Name the caller of BusdayMap() or with_data(), which call
+                # _set_data, which calls this method.
                 stacklevel=4,
             )
         return knots
@@ -944,7 +1050,7 @@ class BusdayMap:
 
     def _from_busday(self, values: ArrayLike) -> NDArray[np.datetime64]:
         return _busday_float_to_datetime(
-            values, self._bushours, self._calendar_days, self._cumulative, self._weights
+            values, self._bushours, self._calendar_days, self._cumulative
         )
 
     def to_busday(self, dates: ArrayLike) -> NDArray[np.float64]:
@@ -955,7 +1061,7 @@ class BusdayMap:
 
         Parameters
         ----------
-        dates : array-like
+        dates : array_like
             Datetimes.
 
         Returns
@@ -979,7 +1085,7 @@ class BusdayMap:
 
         Parameters
         ----------
-        positions : array-like of float
+        positions : array_like of float
             Axis positions.
 
         Returns
@@ -1013,7 +1119,7 @@ class BusdayMap:
 
         Parameters
         ----------
-        dates : array-like
+        dates : array_like
             Datetimes, for example tick dates.
         day_level : bool
             If True (ticks of a day or longer), a date inside a gap moves to
@@ -1059,7 +1165,7 @@ class BusdayMap:
 
         Parameters
         ----------
-        dates : array-like
+        dates : array_like
             Tick dates.
         day_level : bool
             If True (ticks of a day or longer), 00:00 on a business day
@@ -1100,11 +1206,6 @@ class BusdayMap:
         opening = np.busday_offset(first, 0, roll="forward", **self._busday_kwargs)
         return (days == opening) & (dates == days)
 
-    def _weekmask(self) -> NDArray[np.bool_]:
-        """Return the weekmask, Monday first, from the busday settings."""
-        cal = np.busdaycalendar(weekmask=self._busday_kwargs.get("weekmask", "1111100"))
-        return np.asarray(cal.weekmask, dtype=bool)
-
     def _candidates(
         self, lo: np.datetime64, hi: np.datetime64, freq: int, interval: int
     ) -> NDArray[np.datetime64]:
@@ -1127,7 +1228,7 @@ class BusdayMap:
                 lo.astype("datetime64[D]"), hi.astype("datetime64[D]") + one
             )
             days = days[np.is_busday(days, **self._busday_kwargs)]
-            per_week = int(np.count_nonzero(self._weekmask()))
+            per_week = int(np.count_nonzero(self.weekmask))
             if interval % per_week == 0:
                 # Whole weeks: the first business day of every n-th calendar
                 # week, so a holiday does not shift the ticks to other weekdays.
@@ -1172,7 +1273,7 @@ class BusdayMap:
         freq : str or None, optional
             Tick frequency: an optional number and a unit, for example
             ``"2h"``, ``"30min"``, ``"100ms"``, ``"D"`` (business days),
-            ``"W"`` (the business days of one calendar week), ``"MS"``
+            ``"W"`` (the first business day of each calendar week), ``"MS"``
             (month start), ``"QS"`` or ``"YS"``. At most 10 000 ticks.
             If None, chosen from the view, as
             `matplotlib.dates.AutoDateLocator` does.
@@ -1180,10 +1281,11 @@ class BusdayMap:
             strftime format for every label. If None, concise labels, as
             `matplotlib.dates.ConciseDateFormatter` makes them.
         minticks : int, optional
-            Fewest ticks for the automatic frequency.
+            Fewest ticks for the automatic frequency. If above *maxticks*,
+            *maxticks*.
         maxticks : int or None, optional
             Most ticks for the automatic frequency. If None, Matplotlib's
-            default for each frequency (11 or 12).
+            choice for each frequency (11 or 12).
 
         Returns
         -------
@@ -1201,10 +1303,12 @@ class BusdayMap:
         ------
         ValueError
             If *freq* is not a valid tick frequency or would give more than
-            10 000 ticks, or if no range is given.
+            10 000 ticks, if no range is given, or if *maxticks* is below 1.
         TypeError
             If *start* or *end* holds numbers, not dates.
         """
+        if maxticks is not None and maxticks < 1:
+            raise ValueError(f"maxticks must be at least 1, got {maxticks!r}")
         lo, hi = _range(self, start, end)
         unit, interval = self._freq(lo, hi, freq, minticks, maxticks)
         if freq is not None:
@@ -1255,13 +1359,16 @@ class BusdayMap:
         `matplotlib.dates.AutoDateLocator` does. ``f"{interval}{FREQ_UNIT[unit]}"``
         gives the same ticks back as *freq*.
         """
-        per_week = int(np.count_nonzero(self._weekmask())) or 5
+        per_week = int(np.count_nonzero(self.weekmask))
         if freq is not None:
             unit, interval = parse_freq(freq)
             if unit == DAILY and re.sub(r"[\d\s]", "", freq) == "W":
                 # A week is the business days of one calendar week.
                 interval = interval // 5 * per_week
             return unit, interval
+        if maxticks is not None:
+            # A minticks above maxticks cannot hold; maxticks wins.
+            minticks = min(minticks, maxticks)
         unit, interval = MILLISECONDLY, 1
         for unit, num in enumerate(self._counts(lo, hi)):
             if num < minticks:
@@ -1390,6 +1497,64 @@ def _clear_day_starts(
     return dates[keep]
 
 
+def _zoom_levels(
+    busday_map: BusdayMap,
+    lo: np.datetime64,
+    hi: np.datetime64,
+    limit: int,
+    *,
+    finest: int = MILLISECONDLY,
+    freqs: Sequence[str] | None = None,
+    fmt: str | None = None,
+) -> list[tuple[int, int, Ticks]]:
+    """Return ``(unit, interval, ticks)`` of each tick frequency over a range.
+
+    The levels of the zoom-following ticks of the browser adapters: the
+    browser picks one level for each view.
+
+    Parameters
+    ----------
+    busday_map : BusdayMap
+        The schedule and, in data mode, the data gaps.
+    lo, hi : numpy.datetime64
+        Range, *lo* first.
+    limit : int
+        Most ticks of one frequency over the range. A frequency whose
+        estimated ticks exceed *limit* is left out.
+    finest : int
+        Finest unit (``MINUTELY``, ...) if *freqs* is None.
+    freqs : sequence of str or None
+        Frequencies, coarse to fine, as for `BusdayMap.ticks`. If None, every
+        frequency that `BusdayMap.ticks` can choose, years down to *finest*.
+    fmt : str or None
+        Label format, as for `BusdayMap.ticks`.
+
+    Returns
+    -------
+    list of tuple of (int, int, Ticks)
+        Unit, interval and ticks of each frequency kept, in the order of
+        *freqs*. A frequency without ticks in the range is kept.
+    """
+    if freqs is None:
+        per_week = int(np.count_nonzero(busday_map.weekmask))
+        freqs = [
+            f"{interval}{FREQ_UNIT[unit]}"
+            for unit in range(finest + 1)
+            for interval in _intervals(unit, per_week)
+        ]
+    counts = busday_map._counts(lo, hi)
+    levels = []
+    for freq in freqs:
+        unit, interval = busday_map._freq(lo, hi, freq, 1, None)
+        # Estimate before building: the candidates cover calendar time, so
+        # the finest frequencies of a long range would be slow to build.
+        if counts[unit] / interval > limit:
+            continue
+        ticks = busday_map.ticks(lo, hi, freq=freq, fmt=fmt)
+        levels.append((unit, interval, ticks))
+    return levels
+
+
 # ── Collapsed time, for adapters that cut it out of a date axis ──────────────
 
 _ONE_DAY = np.timedelta64(1, "D")
@@ -1417,11 +1582,14 @@ def _title(title: str | None, offset: str) -> str:
     return f"{title}, {offset}" if offset else title
 
 
-def _from_numbers(value: ArrayLike | None, numbers: str | None) -> ArrayLike | None:
+def _from_numbers(
+    value: ArrayLike | None, numbers: str | None, name: str = "start and end"
+) -> ArrayLike | None:
     """Return *value* as dates if it holds numbers in the unit *numbers*.
 
     Numbers are refused if *numbers* is None: numpy would read them as
-    microseconds, which puts epoch milliseconds in 1970.
+    microseconds, which puts epoch milliseconds in 1970. The error names the
+    parameter *name*.
     """
     if value is None:
         return None
@@ -1431,7 +1599,7 @@ def _from_numbers(value: ArrayLike | None, numbers: str | None) -> ArrayLike | N
         return value
     if numbers is None:
         raise TypeError(
-            f"start and end must be dates, not numbers (got {value!r}). For "
+            f"{name} must be dates, not numbers (got {value!r}). For "
             "epoch milliseconds, pass np.asarray(x).astype('datetime64[ms]')."
         )
     return np.round(arr).astype("int64").astype(f"datetime64[{numbers}]")
@@ -1455,8 +1623,9 @@ def _view(
     if start is not None and end is None:
         dates = to_datetime64(start).ravel()
         dates = dates[~np.isnat(dates)]
-        if np.ndim(start) > 0 and len(dates) > 0:
-            return dates.min(), dates.max()
+        if np.ndim(start) > 0:
+            # An array of plotted dates without one date is no range.
+            return (dates.min(), dates.max()) if len(dates) > 0 else None
     knots = busday_map._knots
     if start is None and knots is not None:
         start = knots.x[0]
@@ -1499,7 +1668,7 @@ def _cut_out(
         dtype="datetime64[D]",
     )
     on_day = np.is_busday(days, **busday_map._busday_kwargs)
-    weekday = (days.astype(np.int64) + 3) % 7
+    weekday = _weekday_from_days(days)
     sessions = []
     for day, is_on, wd in zip(days, on_day, weekday, strict=True):
         if not is_on:

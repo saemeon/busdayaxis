@@ -2,7 +2,7 @@ import datetime as dt
 
 import pytest
 
-from busdayaxis._scale import (
+from busdayaxis._core import (
     _build_weighted_calendar,
     _busday_float_to_datetime,
     _coerce_intervals,
@@ -27,7 +27,7 @@ def _inv(bushours, values, weekmask="1111100"):
     d = _normalize_bushours(bushours)
     w = _total_durations(d)
     cal, cum = _build_weighted_calendar(w, weekmask=weekmask)
-    return _busday_float_to_datetime(values, d, cal, cum, w)
+    return _busday_float_to_datetime(values, d, cal, cum)
 
 
 def test_to_hour_float_int():
@@ -101,7 +101,7 @@ def test_coerce_intervals_invalid_input():
 
 
 def test_normalize_bushours_int_key():
-    from busdayaxis._scale import _normalize_bushours
+    from busdayaxis._core import _normalize_bushours
 
     result = _normalize_bushours({0: (9, 17), 4: (9, 13)})
     assert result[0] == [(9.0, 17.0)]
@@ -109,14 +109,14 @@ def test_normalize_bushours_int_key():
 
 
 def test_normalize_bushours_multi_interval():
-    from busdayaxis._scale import _normalize_bushours
+    from busdayaxis._core import _normalize_bushours
 
     result = _normalize_bushours({0: [(9, 12), (13, 17)]})
     assert result[0] == [(9.0, 12.0), (13.0, 17.0)]
 
 
 def test_normalize_bushours_uniform_list():
-    from busdayaxis._scale import _normalize_bushours
+    from busdayaxis._core import _normalize_bushours
 
     result = _normalize_bushours([(9, 12), (13, 17)])
     assert result[0] == [(9.0, 12.0), (13.0, 17.0)]
@@ -124,14 +124,14 @@ def test_normalize_bushours_uniform_list():
 
 
 def test_normalize_bushours_invalid_key():
-    from busdayaxis._scale import _normalize_bushours
+    from busdayaxis._core import _normalize_bushours
 
     with pytest.raises(ValueError):
         _normalize_bushours({"Funday": (9, 17)})  # type: ignore[arg-type]
 
 
 def test_normalize_bushours_invalid_input():
-    from busdayaxis._scale import _normalize_bushours
+    from busdayaxis._core import _normalize_bushours
 
     with pytest.raises(ValueError):
         _normalize_bushours((9, 17, 5))  # type: ignore[arg-type]
@@ -352,7 +352,7 @@ def test_busday_scale_accepts_legacy_axis_argument(legacy_axis):
         ax.xaxis.get_transform().transform(x),
         reference.get_transform().transform(x),
     )
-    assert scale._bushours_dict[0] == [(9.0, 17.0)]
+    assert scale.busday_map.bushours[0] == [(9.0, 17.0)]
 
     plt.close(fig)
 
@@ -362,7 +362,7 @@ def test_busday_scale_accepts_none_axis():
     from busdayaxis import BusdayScale
 
     scale = BusdayScale(None, bushours=(9, 17))
-    assert scale._bushours_dict[0] == [(9.0, 17.0)]
+    assert scale.busday_map.bushours[0] == [(9.0, 17.0)]
 
 
 def test_busday_scale_with_holidays():
@@ -549,7 +549,7 @@ def test_weekday_from_days_epoch():
     """1970-01-01 was a Thursday; verify the +3 trick for Mon=0 convention."""
     import numpy as np
 
-    from busdayaxis._scale import _weekday_from_days
+    from busdayaxis._core import _weekday_from_days
 
     days = np.array(
         ["1970-01-01", "1970-01-02", "1970-01-05", "1970-01-06"],
@@ -677,7 +677,7 @@ def test_inverse_on_empty_interval_day():
     fwd = _datetime_to_busday_float(
         [dt.datetime(1970, 1, 3, 12)], d, cal, cum, w, weekmask=weekmask
     )
-    inv = _busday_float_to_datetime(fwd, d, cal, cum, w)
+    inv = _busday_float_to_datetime(fwd, d, cal, cum)
     # Should not crash; the result maps to a valid datetime
     assert inv is not None
 
@@ -695,7 +695,7 @@ def test_inverse_per_day_dict_with_closed_day():
         [dt.datetime(1970, 1, 3, 12)], d, cal, cum, w, weekmask=weekmask
     )
     # Inverse: recover a datetime from the Saturday's busday float
-    inv = _busday_float_to_datetime(sat_fwd, d, cal, cum, w)
+    inv = _busday_float_to_datetime(sat_fwd, d, cal, cum)
     assert inv is not None
     assert len(inv) == 1
 
@@ -787,7 +787,8 @@ def test_busday_scale_dict_bushours_derives_weekmask():
     ax.set_xscale("busday", bushours={"Sun": (10, 18), "Mon": (9, 17)})
     # Mon explicitly set, Tue-Fri default to full day, Sat default to closed, Sun set
     scale = ax.xaxis._scale
-    assert scale._busday_kwargs["weekmask"] == "1111101"
+    expected = [True, True, True, True, True, False, True]
+    assert scale.busday_map.weekmask.tolist() == expected
     plt.close(fig)
 
 

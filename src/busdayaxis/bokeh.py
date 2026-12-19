@@ -16,11 +16,10 @@ import numpy as np
 from busdayaxis._core import (
     _MAXTICKS,
     _PER_DAY,
-    FREQ_UNIT,
     BusdayMap,
-    _intervals,
     _range,
     _title,
+    _zoom_levels,
 )
 
 if TYPE_CHECKING:
@@ -138,6 +137,13 @@ def fixed_ticker(
         Keyword arguments for ``p.xaxis.update``: ``ticker``,
         ``major_label_overrides`` and ``axis_label``.
 
+    Raises
+    ------
+    ValueError
+        If no range is given, or as for `BusdayMap.ticks`.
+    TypeError
+        If *start* or *end* holds numbers, not dates.
+
     Examples
     --------
 
@@ -197,6 +203,13 @@ def xticks(
     -------
     list of tuple of (float, str)
         Tick position and label of each tick.
+
+    Raises
+    ------
+    ValueError
+        If no range is given, or as for `BusdayMap.ticks`.
+    TypeError
+        If *start* or *end* holds numbers, not dates.
     """
     lo, hi = _range(busday_map, start, end)
     ticks = busday_map.ticks(
@@ -213,22 +226,13 @@ def _levels(
 
     Every frequency `BusdayMap.ticks` can choose, over the whole range,
     sorted by unit (years first), then interval. A frequency with no ticks,
-    or with more than *limit*, is left out.
+    or with an estimated count above *limit*, is left out.
     """
-    per_week = int(np.count_nonzero(busday_map._weekmask())) or 5
-    counts = busday_map._counts(lo, hi)
-    levels = []
-    for unit, freq in enumerate(FREQ_UNIT):
-        for interval in _intervals(unit, per_week):
-            # Estimate first: candidates cover calendar time, so the
-            # finest frequencies of a long range would be slow to build.
-            if counts[unit] / interval > limit:
-                continue
-            ticks = busday_map.ticks(lo, hi, freq=f"{interval}{freq}")
-            if 0 < len(ticks.positions) <= limit:
-                levels.append(
-                    (unit, interval, ticks.positions.tolist(), list(ticks.labels))
-                )
+    levels = [
+        (unit, interval, ticks.positions.tolist(), list(ticks.labels))
+        for unit, interval, ticks in _zoom_levels(busday_map, lo, hi, limit)
+        if len(ticks.dates)
+    ]
     return levels
 
 
@@ -263,9 +267,10 @@ def zoom_ticker(
     minticks : int, optional
         Fewest ticks for a tick frequency, as for `BusdayMap.ticks`.
     limit : int, optional
-        Most ticks of one tick frequency over the range. Finer
-        frequencies are left out, which limits the size of the page. Zoomed
-        in further, the ticks stay at the finest frequency kept.
+        Most ticks of one tick frequency over the range, as estimated from
+        the business time. Finer frequencies are left out, which limits the
+        size of the page. Zoomed in further, the ticks stay at the finest
+        frequency kept.
     title : str or None, optional
         Axis title. If None, the offset text of the whole range: the year or
         date that the labels leave out. If given, the title, then the offset
@@ -276,6 +281,13 @@ def zoom_ticker(
     dict
         Keyword arguments for ``p.xaxis.update``: ``ticker``, ``formatter``
         and ``axis_label``.
+
+    Raises
+    ------
+    ValueError
+        If no range is given.
+    TypeError
+        If *start* or *end* holds numbers, not dates.
 
     Notes
     -----

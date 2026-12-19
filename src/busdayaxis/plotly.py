@@ -16,8 +16,11 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from busdayaxis._core import (
+    _MAXTICKS,
+    DAILY,
     FORMATS,
     FREQ_UNIT,
+    MINUTELY,
     NEW_UNIT_FORMATS,
     OFFSET_FORMATS,
     RANGE_ERROR,
@@ -28,7 +31,9 @@ from busdayaxis._core import (
     _range,
     _title,
     _view,
+    _weekday_from_days,
 )
+from busdayaxis._core import _zoom_levels as _core_zoom_levels
 
 if TYPE_CHECKING:
     from numpy.typing import ArrayLike, NDArray
@@ -54,13 +59,13 @@ def _pattern_breaks(busday_map: BusdayMap) -> list[dict] | None:
     overlap. plotly.js before 4.3.1 hides the plot when one break overlaps
     two others (plotly.js issue 7270), as weekends and nights do.
     """
-    kwargs = busday_map._busday_kwargs
-    if busday_map._knots is not None:
+    if busday_map.data is not None:
         return None
-    if len(kwargs.get("holidays", ())) > 0:
+    if len(busday_map.holidays) > 0:
         return None
-    weekmask = np.asarray(np.busdaycalendar(weekmask=kwargs["weekmask"]).weekmask)
-    on = [busday_map._bushours[i] for i in range(7) if weekmask[i]]
+    weekmask = busday_map.weekmask
+    bushours = busday_map.bushours
+    on = [bushours[i] for i in range(7) if weekmask[i]]
     full_day = [(0.0, 24.0)]
     if all(weekmask):
         if on and all(day == full_day for day in on):
@@ -74,8 +79,10 @@ def _pattern_breaks(busday_map: BusdayMap) -> list[dict] | None:
         ]
         if not (intervals[-1][1] == 24 and intervals[0][0] == 0):
             pairs.append((intervals[-1][1], intervals[0][0]))
+        # plotly disables an hour break with a bound above 24: a close at
+        # 24:00 starts its break 1 ms after midnight.
         return [
-            {"pattern": "hour", "bounds": [e + _AFTER_CLOSE_H, s]}
+            {"pattern": "hour", "bounds": [e % 24 + _AFTER_CLOSE_H, s]}
             for e, s in pairs
             if e != s
         ]
@@ -129,6 +136,8 @@ def rangebreaks(
         If *busday_map* uses ``spacing="equal"``, which rangebreaks cannot
         give (use ``tickvals(..., numeric=True)``), or if a range is needed
         and not given.
+    TypeError
+        If *start* or *end* holds numbers, not dates.
 
     Notes
     -----
@@ -149,7 +158,7 @@ def rangebreaks(
         bmap = busdayaxis.BusdayMap(bushours=(9, 17), holidays=["2025-01-01"])
         fig.update_xaxes(rangebreaks=bplotly.rangebreaks(bmap, dates[0], dates[-1]))
     """
-    if busday_map._spacing == "equal":
+    if busday_map.spacing == "equal":
         raise ValueError(
             "rangebreaks keep time proportional and cannot give spacing='equal'; "
             "plot busday_map.to_busday(dates) on a linear axis with tickvals()."
@@ -210,6 +219,13 @@ def tickvals(
     -------
     dict
         Keyword arguments for ``fig.update_xaxes``.
+
+    Raises
+    ------
+    ValueError
+        If no range is given, or as for `BusdayMap.ticks`.
+    TypeError
+        If *start* or *end* holds numbers, not dates.
     """
     lo, hi = _range(busday_map, start, end)
     ticks = busday_map.ticks(
@@ -234,7 +250,6 @@ def tickvals(
 # zoom_ticks: the most ticks one level may have over the whole range. Finer
 # levels are left out; zoomed in further, the finest level stays.
 _ZOOM_MAX_TICKS = 5000
-_MAXTICKS_BY_UNIT = [11, 12, 11, 12, 11, 11]
 _ZERO_PART = [0, 1, 1, 0, 0, 0]
 
 
@@ -288,16 +303,18 @@ def zoom_ticks(
     Raises
     ------
     ValueError
-        If no range is given.
+        If no range is given, or as for `BusdayMap.ticks`.
+    TypeError
+        If *start* or *end* holds numbers, not dates.
 
     Notes
     -----
     Python computes the ticks of each frequency (years down to minutes) over
     the whole range; the script picks the frequency that fits the view and
-    labels its ticks. A frequency with more than 5000 ticks over the range
-    is left out; zoomed in further, the finest frequency stays. The script
-    grows with the range: about 0.2 MB for a month of business hours,
-    below 1 MB for ten years.
+    labels its ticks. A frequency with more than 5000 ticks over the range,
+    as estimated from the business time, is left out; zoomed in further,
+    the finest frequency stays. The script grows with the range: about
+    0.2 MB for a month of business hours, below 1 MB for ten years.
 
     The default renderer of JupyterLab and VS Code (``plotly_mimetype``)
     does not run scripts: use ``fig.show(renderer="browser",
@@ -324,7 +341,7 @@ def zoom_ticks(
         "title": title,
         "minticks": minticks,
         "maxticks": maxticks,
-        "most": _MAXTICKS_BY_UNIT,
+        "most": [_MAXTICKS[unit] for unit in range(6)],
         "map": _zoom_map(busday_map, lo, hi),
         "levels": _zoom_levels(busday_map, lo, hi, fmt),
         "formats": {
@@ -336,7 +353,7 @@ def zoom_ticks(
             "zeroPart": _ZERO_PART,
         },
     }
-    per_week = int(np.count_nonzero(busday_map._weekmask())) or 5
+    per_week = int(np.count_nonzero(busday_map.weekmask))
     data["intervals"] = [_intervals(unit, per_week) for unit in range(6)]
     # A "</script>" in a label or title would end the page's script block;
     # "<\/" is the same string to JavaScript.
@@ -355,11 +372,13 @@ def _zoom_map(busday_map: BusdayMap, lo: np.datetime64, hi: np.datetime64) -> di
     days = np.arange(
         lo.astype("datetime64[D]") - one, hi.astype("datetime64[D]") + 2 * one
     )
-    days = days[np.is_busday(days, **busday_map._busday_kwargs)]
-    weekday = (days.view("int64") + 3) % 7  # epoch (1970-01-01) was Thursday = 3
+    days = days[
+        np.is_busday(days, weekmask=busday_map.weekmask, holidays=busday_map.holidays)
+    ]
+    weekday = _weekday_from_days(days)
     hour = np.timedelta64(3_600_000_000, "us")
     edges = [np.array([lo, hi], dtype="datetime64[us]")]
-    for wd, intervals in busday_map._bushours.items():
+    for wd, intervals in busday_map.bushours.items():
         on_day = days[weekday == wd].astype("datetime64[us]")
         for s, e in intervals:
             edges.append(on_day + (s * hour).astype("timedelta64[us]"))
@@ -386,27 +405,21 @@ def _zoom_levels(
     Each tick carries the label variants that `format_ticks` chooses from,
     and the flags the choice needs, so the script only chooses.
     """
-    per_week = int(np.count_nonzero(busday_map._weekmask())) or 5
     day_starts = busday_map._filter_ticks(
-        busday_map._candidates(lo, hi, 2, 1), day_level=True
+        busday_map._candidates(lo, hi, DAILY, 1), day_level=True
     )
-    counts = busday_map._counts(lo, hi)
     levels = []
-    for unit in range(5):  # years ... minutes
-        for interval in _intervals(unit, per_week):
-            if counts[unit] / interval > 2 * _ZOOM_MAX_TICKS:
-                continue  # far too many: skip without making the ticks
+    for unit, interval, ticks in _core_zoom_levels(
+        busday_map, lo, hi, _ZOOM_MAX_TICKS, finest=MINUTELY
+    ):
+        dates = ticks.dates
+        partner = np.full(len(dates), -1, dtype=np.int64)
+        if unit > DAILY:
             freq = f"{interval}{FREQ_UNIT[unit]}"
-            ticks = busday_map.ticks(lo, hi, freq=freq)
-            if len(ticks.dates) > _ZOOM_MAX_TICKS:
-                continue
-            dates = ticks.dates
-            partner = np.full(len(dates), -1, dtype=np.int64)
-            if unit > 2:
-                dates, partner = _with_hidden(busday_map, dates, lo, day_starts, freq)
-            levels.append(
-                _zoom_level(busday_map, dates, partner, unit, interval, fmt, day_starts)
-            )
+            dates, partner = _with_hidden(busday_map, dates, lo, day_starts, freq)
+        levels.append(
+            _zoom_level(busday_map, dates, partner, unit, interval, fmt, day_starts)
+        )
     return levels
 
 
