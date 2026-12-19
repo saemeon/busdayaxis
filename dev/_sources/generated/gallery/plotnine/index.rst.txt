@@ -1,0 +1,120 @@
+
+
+.. _sphx_glr_generated_gallery_plotnine:
+
+plotnine
+--------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On a daily or hourly price chart, every weekend is a flat plateau (or a long straight line) that takes two sevenths of the width, although nothing happened. scale_x_busday(BusdayMap()) leaves the weekends out. Hourly prices that do not move on Saturday and Sunday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotnine/images/thumb/sphx_glr_plot_1_remove_weekend_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotnine/plot_1_remove_weekend`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Problem: Weekends Show as Flat Plateaus</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On an intraday chart, the nights and the weekend take most of the width, and the trading sessions shrink to narrow strips. scale_x_busday with bushours=(9, 17) leaves the off-hours and the weekend out. 15-minute prices that move only from 09:00 to 17:00.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotnine/images/thumb/sphx_glr_plot_2_business_hours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotnine/plot_2_business_hours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Problem: Nights Take Most of the Width</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="With the weekends left out, the exchange holidays still show as flat plateaus. holidays_from_exchange reads the holidays from the exchange calendar, and scale_x_busday leaves them out as well. Hourly prices that move only on NYSE trading days, around Christmas and New Year 2024/25; the NYSE was closed on 25 December, 1 January and 9 January (a national day of mourning).">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotnine/images/thumb/sphx_glr_plot_3_holidays_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotnine/plot_3_holidays`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Problem: Holidays Still Show Next to the Weekends</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="When the data itself has gaps (a trading halt, missing days, irregular timestamps), the plot draws long straight lines across the missing time. Data mode, BusdayMap(data=df[&quot;time&quot;]), takes the gaps from the data, with no schedule; scale_x_busday cuts each gap down to one step. With spacing=&quot;equal&quot; every data point gets the same width, and the axis keeps its date labels. Hourly prices, 09:00 to 17:00 on business days; no data on Thursday 9 January (a trading halt).">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotnine/images/thumb/sphx_glr_plot_4_data_gaps_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotnine/plot_4_data_gaps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Problem: Gaps in the Data Drawn as Long Lines</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A price rises during trading hours and stands still at night and over the weekend. On a date axis, geom_smooth(method=&quot;lm&quot;) fits a straight line in calendar time: the nights and the weekend weigh as much as the trading hours, so the line runs above the data in some sessions and below it in others. plotnine transforms x before the statistics, so with scale_x_busday the line is fitted in business time and follows the data. Its slope is per business hour.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotnine/images/thumb/sphx_glr_plot_trend_line_plotnine_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotnine/plot_trend_line_plotnine`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Trend line in business time</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /generated/gallery/plotnine/plot_1_remove_weekend
+   /generated/gallery/plotnine/plot_2_business_hours
+   /generated/gallery/plotnine/plot_3_holidays
+   /generated/gallery/plotnine/plot_4_data_gaps
+   /generated/gallery/plotnine/plot_trend_line_plotnine
+

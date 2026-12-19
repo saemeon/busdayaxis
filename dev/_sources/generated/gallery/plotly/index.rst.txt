@@ -1,0 +1,228 @@
+
+
+.. _sphx_glr_generated_gallery_plotly:
+
+plotly
+------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="rangebreaks from a BusdayMap cut the weekends out of plotly&#x27;s date axis. Hourly prices that do not move on Saturday and Sunday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_1_remove_weekend_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_1_remove_weekend`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Remove weekends</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="busdayaxis cuts the nights and the weekend out of plotly&#x27;s date axis and labels it with its own ticks. 15-minute prices that move only from 09:00 to 17:00, Monday to Friday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_2_business_hours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_2_business_hours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Business hours</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="busdayaxis cuts the lunch breaks, nights, weekend and holiday out of plotly&#x27;s date axis; its ticks skip the holiday. Trading from 09:00 to 12:00 and 13:30 to 17:00; Monday 20 January is a holiday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_3_lunch_and_holiday_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_3_lunch_and_holiday`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A lunch break and a holiday</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Data mode (``BusdayMap(data=dates)``) cuts out the nights, the weekend and the halt, as far as the data shows them; each gap keeps one step. With spacing=&quot;equal&quot; every data point gets the same width, on a numeric axis. Hourly prices, 09:00 to 17:00 on weekdays; no data on Thursday 9 January (a halt).">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_4_data_gaps_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_4_data_gaps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Gaps in the data: a trading halt</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="BusdayMap(bushours=(9.5, 16)) cuts exactly the closed time. The usual plotly recipe (``pattern=&quot;hour&quot;`` with bounds [16, 9]) cuts whole hours only: it leaves an empty half hour before each 09:30 open.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_5_half_hour_open_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_5_half_hour_open`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A session that opens at a half hour (09:30 to 16:00)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="tickvals puts the ticks on business days only, evenly spaced. With rangebreaks alone, plotly places its ticks in calendar time: a tick on a cut-out day (a weekend or holiday) moves to the edge of the break, crowds its neighbours and names a date that is not on the axis.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_6_tick_labels_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_6_tick_labels`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Tick labels on an axis with the weekends and holidays cut out</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="tickvals labels the axis once; when you zoom in, plotly keeps those ticks. zoom_ticks gives a script that labels the axis again after each zoom and pan, with the ticks of BusdayMap.ticks for the new view: months, days, hours or minutes.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_7_zoom_ticks_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_7_zoom_ticks`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Ticks that follow zoom and pan</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On a calendar axis, a task of five working days that crosses a weekend is drawn seven days long. rangebreaks cut the weekends and the holiday (Monday 20 January) out of the axis of px.timeline, so each bar is as long as its working days.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_8_gantt_working_days_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_8_gantt_working_days`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Gantt chart in working days</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A busday axis joins Friday&#x27;s close to Monday&#x27;s open; a reader may not see that time is left out there. busday_map.gaps(start, end) gives the date of each join: each session close and, in data mode, the middle of each data gap. A dotted line marks each join: on a date axis with rangebreaks at the date, on a numeric axis at the position, busday_map.to_busday(gaps).">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_9_gap_marks_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_9_gap_marks`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Mark where time is left out</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Charts that share an x axis need one map. In data mode, make it from the dates of all series (``np.union1d``): a gap is then left out only where every series has one. Two assets, hourly from 09:00 to 17:00; asset A has a halt on Wednesday afternoon, asset B has no data on Thursday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_9b_linked_charts_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_9b_linked_charts`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Linked charts with different data</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="go.Candlestick takes the same rangebreaks as a line: hourly candles without nights, lunch breaks, the weekend or a holiday. Hourly prices, 09:00 to 12:00 and 13:00 to 17:00; Thursday 9 January is a holiday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_9c_candlesticks_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_9c_candlesticks`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Candlesticks in business hours</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /generated/gallery/plotly/plot_plotly_1_remove_weekend
+   /generated/gallery/plotly/plot_plotly_2_business_hours
+   /generated/gallery/plotly/plot_plotly_3_lunch_and_holiday
+   /generated/gallery/plotly/plot_plotly_4_data_gaps
+   /generated/gallery/plotly/plot_plotly_5_half_hour_open
+   /generated/gallery/plotly/plot_plotly_6_tick_labels
+   /generated/gallery/plotly/plot_plotly_7_zoom_ticks
+   /generated/gallery/plotly/plot_plotly_8_gantt_working_days
+   /generated/gallery/plotly/plot_plotly_9_gap_marks
+   /generated/gallery/plotly/plot_plotly_9b_linked_charts
+   /generated/gallery/plotly/plot_plotly_9c_candlesticks
+

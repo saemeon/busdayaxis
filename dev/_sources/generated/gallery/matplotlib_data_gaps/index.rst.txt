@@ -1,0 +1,104 @@
+
+
+.. _sphx_glr_generated_gallery_matplotlib_data_gaps:
+
+Matplotlib: gaps in the data
+----------------------------
+
+Data mode leaves out the time without data as well, for example a trading halt.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="In data mode, the axis takes the time to collapse from the data, not from settings. A step between two data points that is clearly larger than the typical step is a gap: the axis cuts it to one typical step.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_data_gaps/images/thumb/sphx_glr_plot_9b_data_mode_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_data_gaps/plot_9b_data_mode`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Leave Out the Time Without Data</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Daily data often misses days that no calendar setting names, such as a local holiday. On the default busday scale, each such day is an empty slot; in data mode, the slot is gone.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_data_gaps/images/thumb/sphx_glr_plot_9c_data_mode_bars_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_data_gaps/plot_9c_data_mode_bars`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Data Mode with Bars and Unknown Holidays</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="In data mode the axis leaves out the gaps that the data shows. It knows only the data it was set with: after new points arrive, set the scale again, or their nights and halts stay in. For the other libraries, make the map again from all dates (``BusdayMap(data=dates)``) and set the axis again with it. Hourly prices, 09:00 to 17:00; the new data has a halt on Thursday afternoon.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_data_gaps/images/thumb/sphx_glr_plot_9e_new_data_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_data_gaps/plot_9e_new_data`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">New Data Arrives</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The busday scale can learn the time to leave out in two ways:">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_data_gaps/images/thumb/sphx_glr_plot_9f_calendar_vs_data_mode_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_data_gaps/plot_9f_calendar_vs_data_mode`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Calendar or Data Mode</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /generated/gallery/matplotlib_data_gaps/plot_9b_data_mode
+   /generated/gallery/matplotlib_data_gaps/plot_9c_data_mode_bars
+   /generated/gallery/matplotlib_data_gaps/plot_9e_new_data
+   /generated/gallery/matplotlib_data_gaps/plot_9f_calendar_vs_data_mode
+

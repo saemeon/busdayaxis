@@ -1,0 +1,102 @@
+
+
+.. _sphx_glr_generated_gallery_matplotlib_ticks:
+
+Matplotlib: ticks and gap marks
+-------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="MidBusdayLocator places one tick in the middle of each business day. Use it on the minor ticks to centre day labels in the business day, not at 12:00.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_ticks/images/thumb/sphx_glr_plot_4_mid_busday_locator_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_ticks/plot_4_mid_busday_locator`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Centring Day Labels with MidBusdayLocator</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="MidBusdayLocator marks the middle of each business day, also when the business hours differ between weekdays.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_ticks/images/thumb/sphx_glr_plot_5_mid_busday_locator_mixed_bushours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_ticks/plot_5_mid_busday_locator_mixed_bushours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">MidBusdayLocator with Mixed Bushours</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="busdayaxis.mark_gaps marks every gap that the axis collapses (between sessions, nights, weekends, holidays), so the reader sees that time is left out. Styles:">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_ticks/images/thumb/sphx_glr_plot_8_mark_gaps_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_ticks/plot_8_mark_gaps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Mark Gap Boundaries</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The busdayaxis locators on the same data:">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_ticks/images/thumb/sphx_glr_plot_9_locators_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_ticks/plot_9_locators`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Locator Showcase</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /generated/gallery/matplotlib_ticks/plot_4_mid_busday_locator
+   /generated/gallery/matplotlib_ticks/plot_5_mid_busday_locator_mixed_bushours
+   /generated/gallery/matplotlib_ticks/plot_8_mark_gaps
+   /generated/gallery/matplotlib_ticks/plot_9_locators
+

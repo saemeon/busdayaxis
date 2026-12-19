@@ -1,0 +1,13 @@
+[
+  {
+    "name": "dev",
+    "version": "dev",
+    "url": "https://saemeon.github.io/busdayaxis/dev/"
+  },
+  {
+    "name": "0.3.1 (latest)",
+    "version": "0.3.1",
+    "url": "https://saemeon.github.io/busdayaxis/0.3.1/",
+    "preferred": true
+  }
+]

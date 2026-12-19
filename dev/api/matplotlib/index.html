@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Matplotlib &#8212; busdayaxis</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../_static/documentation_options.js?v=2344dbbb"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api/matplotlib';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://saemeon.github.io/busdayaxis/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://saemeon.github.io/busdayaxis/api/matplotlib/" />
+    <link rel="index" title="Index" href="../../genindex/" />
+    <link rel="search" title="Search" href="../../search/" />
+    <link rel="next" title="plotly" href="../plotly/" />
+    <link rel="prev" title="API" href="../" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.4.0" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search/"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">busdayaxis</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../recipes/">
+    Recipes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../generated/gallery/">
+    Examples
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/saemeon/busdayaxis" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../recipes/">
+    Recipes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../generated/gallery/">
+    Examples
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/saemeon/busdayaxis" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Matplotlib</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotly/">plotly</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../busdaymap/">BusdayMap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../altair/">Altair</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../bokeh/">Bokeh and hvPlot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../bqplot/">bqplot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../dygraphs/">dygraphs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../echarts/">ECharts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../highcharts/">Highcharts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotnine/">plotnine</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pyqtgraph/">pyqtgraph</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../" class="nav-link">API</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Matplotlib</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="matplotlib">
+<h1>Matplotlib<a class="headerlink" href="#matplotlib" title="Link to this heading">#</a></h1>
+<p>The busday scale and its locators, for Matplotlib and for the libraries that draw on Matplotlib axes. For other plotting libraries, see <a class="reference internal" href="../busdaymap/"><span class="std std-doc">BusdayMap</span></a> and the library pages.</p>
+<section id="usage">
+<h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">#</a></h2>
+<p>Two equivalent ways set the scale:</p>
+<section id="string-based">
+<h3>String-based<a class="headerlink" href="#string-based" title="Link to this heading">#</a></h3>
+<p>Pass <code class="docutils literal notranslate"><span class="pre">&quot;busday&quot;</span></code> and the keyword arguments of <a class="reference internal" href="#busdayaxis.BusdayScale" title="busdayaxis.BusdayScale"><code class="xref py py-class docutils literal notranslate"><span class="pre">BusdayScale</span></code></a> to <code class="docutils literal notranslate"><span class="pre">set_xscale</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">busdayaxis</span>  <span class="c1"># registers the scale</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">dates</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
+
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">)</span>  <span class="c1"># compress weekends (Mon–Fri default)</span>
+<span class="c1"># or</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">))</span>           <span class="c1"># numeric hours</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;09:00&quot;</span><span class="p">,</span> <span class="s2">&quot;17:00&quot;</span><span class="p">))</span>  <span class="c1"># ISO time strings</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">time</span><span class="p">(</span><span class="mi">9</span><span class="p">),</span> <span class="n">datetime</span><span class="o">.</span><span class="n">time</span><span class="p">(</span><span class="mi">17</span><span class="p">)))</span>  <span class="c1"># datetime.time</span>
+<span class="c1"># or — multiple intervals (e.g. collapse a lunch break)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">[(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="mi">17</span><span class="p">)])</span>
+<span class="c1"># or</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span>  <span class="c1"># per-day business hours</span>
+    <span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;Mon&quot;</span><span class="p">:</span> <span class="p">[(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="mi">17</span><span class="p">)],</span> <span class="s2">&quot;Fri&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">13</span><span class="p">)}</span>
+<span class="p">)</span>
+<span class="c1"># or</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span>  <span class="c1"># custom week mask and holidays</span>
+    <span class="s2">&quot;busday&quot;</span><span class="p">,</span>
+    <span class="n">weekmask</span><span class="o">=</span><span class="s2">&quot;Sun Mon Tue Wed Thu&quot;</span><span class="p">,</span>
+    <span class="n">holidays</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;2025-01-01&quot;</span><span class="p">]</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="class-based">
+<h3>Class-based<a class="headerlink" href="#class-based" title="Link to this heading">#</a></h3>
+<p>Pass a <code class="docutils literal notranslate"><span class="pre">BusdayScale</span></code> to <code class="docutils literal notranslate"><span class="pre">set_xscale</span></code>. The class is typed, so IDEs complete its
+parameters and show its documentation.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">busdayaxis</span><span class="w"> </span><span class="kn">import</span> <span class="n">BusdayScale</span>
+
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="n">BusdayScale</span><span class="p">())</span>  <span class="c1"># compress weekends (Mon–Fri default)</span>
+<span class="c1"># or</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="n">BusdayScale</span><span class="p">(</span><span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">)))</span>  <span class="c1"># single session, all days</span>
+<span class="c1"># or</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="n">BusdayScale</span><span class="p">(</span><span class="n">bushours</span><span class="o">=</span><span class="p">[(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="mi">17</span><span class="p">)]))</span>  <span class="c1"># morning + afternoon</span>
+<span class="c1"># or</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span>  <span class="c1"># per-day business hours, with a lunch break on Mondays</span>
+    <span class="n">BusdayScale</span><span class="p">(</span><span class="n">bushours</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;Mon&quot;</span><span class="p">:</span> <span class="p">[(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="mi">17</span><span class="p">)],</span> <span class="s2">&quot;Fri&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">13</span><span class="p">)})</span>
+<span class="p">)</span>
+<span class="c1"># or</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span>  <span class="c1"># custom week mask and holidays</span>
+    <span class="n">BusdayScale</span><span class="p">(</span><span class="n">weekmask</span><span class="o">=</span><span class="s2">&quot;Sun Mon Tue Wed Thu&quot;</span><span class="p">,</span> <span class="n">holidays</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;2025-01-01&quot;</span><span class="p">])</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">BusdayScale()</span></code> and <code class="docutils literal notranslate"><span class="pre">ax.set_xscale(&quot;busday&quot;)</span></code> both leave out Saturdays and Sundays, and nothing else.</p>
+</section>
+<section id="custom-tick-placement">
+<h3>Custom tick placement<a class="headerlink" href="#custom-tick-placement" title="Link to this heading">#</a></h3>
+<p>The default ticks are <code class="docutils literal notranslate"><span class="pre">BusdayAutoLocator</span></code> and <code class="docutils literal notranslate"><span class="pre">BusdayConciseFormatter</span></code>. As on Matplotlib’s own scales, <code class="docutils literal notranslate"><span class="pre">set_xscale</span></code> sets them. A busday locator, a <code class="docutils literal notranslate"><span class="pre">DateFormatter</span></code> or a <code class="docutils literal notranslate"><span class="pre">BusdayConciseFormatter</span></code> set before <code class="docutils literal notranslate"><span class="pre">set_xscale</span></code> is kept; any other locator or formatter is replaced, so set it after <code class="docutils literal notranslate"><span class="pre">set_xscale</span></code>. For other ticks, <code class="docutils literal notranslate"><span class="pre">busdayaxis</span></code> wraps every standard Matplotlib date locator. Each wrapper takes the ticks of the wrapped locator and drops those on non-business days or outside business hours. A session close shares its position with the next open, so a tick at the close (for example <code class="docutils literal notranslate"><span class="pre">HourLocator(byhour=17)</span></code>) stays only at the right edge of the view.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">busdayaxis</span></code> locator</p></th>
+<th class="head"><p>Wraps</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AutoDateLocator</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mdates.AutoDateLocator</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">WeekdayLocator</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mdates.WeekdayLocator</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DayLocator</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mdates.DayLocator</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">HourLocator</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mdates.HourLocator</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MinuteLocator</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mdates.MinuteLocator</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SecondLocator</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mdates.SecondLocator</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MicrosecondLocator</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mdates.MicrosecondLocator</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MidBusdayLocator</span></code></p></td>
+<td><p><em>(custom — see below)</em></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>All locators read <code class="docutils literal notranslate"><span class="pre">weekmask</span></code>, <code class="docutils literal notranslate"><span class="pre">holidays</span></code> and <code class="docutils literal notranslate"><span class="pre">bushours</span></code> from the axis, so they follow the active <code class="docutils literal notranslate"><span class="pre">BusdayScale</span></code>.</p>
+<p>To wrap any other locator, use the base class <code class="docutils literal notranslate"><span class="pre">BusdayLocator</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.dates</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mdates</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">busdayaxis</span>
+
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">))</span>
+
+<span class="c1"># Hourly ticks only within business hours</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_locator</span><span class="p">(</span><span class="n">busdayaxis</span><span class="o">.</span><span class="n">HourLocator</span><span class="p">())</span>
+
+<span class="c1"># Every other business day</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_locator</span><span class="p">(</span><span class="n">busdayaxis</span><span class="o">.</span><span class="n">DayLocator</span><span class="p">(</span><span class="n">interval</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+
+<span class="c1"># Every Monday that is a business day</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_locator</span><span class="p">(</span><span class="n">busdayaxis</span><span class="o">.</span><span class="n">WeekdayLocator</span><span class="p">(</span><span class="n">byweekday</span><span class="o">=</span><span class="n">mdates</span><span class="o">.</span><span class="n">MO</span><span class="p">))</span>
+
+<span class="c1"># Wrap a custom locator</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_locator</span><span class="p">(</span><span class="n">busdayaxis</span><span class="o">.</span><span class="n">BusdayLocator</span><span class="p">(</span><span class="n">my_custom_locator</span><span class="p">))</span>
+</pre></div>
+</div>
+<section id="midbusdaylocator">
+<h4>MidBusdayLocator<a class="headerlink" href="#midbusdaylocator" title="Link to this heading">#</a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">MidBusdayLocator</span></code> places one tick per business day, after half of the day’s business hours. It is not a wrapper. The tick stays in the centre of the day on the axis, also with a lunch break or per-day business hours. In data mode, a day without data gets no tick.</p>
+<p>Use it to centre the day labels:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">))</span>
+
+<span class="c1"># Major ticks at session boundaries, minor ticks centred for day labels</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_minor_locator</span><span class="p">(</span><span class="n">busdayaxis</span><span class="o">.</span><span class="n">MidBusdayLocator</span><span class="p">())</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_minor_formatter</span><span class="p">(</span><span class="n">mdates</span><span class="o">.</span><span class="n">DateFormatter</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">%a</span><span class="s2">&quot;</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="marking-gap-boundaries">
+<h3>Marking gap boundaries<a class="headerlink" href="#marking-gap-boundaries" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">mark_gaps</span></code> draws a mark at every gap the axis collapses: end of session, night, weekend or holiday. It has three styles:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">busdayaxis</span><span class="o">.</span><span class="n">mark_gaps</span><span class="p">(</span><span class="n">ax</span><span class="p">)</span>                        <span class="c1"># &quot;vline&quot;: thin dashed vertical line (default)</span>
+<span class="n">busdayaxis</span><span class="o">.</span><span class="n">mark_gaps</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">&quot;broken&quot;</span><span class="p">)</span>        <span class="c1"># diagonal slash marks at top and bottom</span>
+<span class="n">busdayaxis</span><span class="o">.</span><span class="n">mark_gaps</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">&quot;both&quot;</span><span class="p">)</span>          <span class="c1"># vline + slash marks combined</span>
+<span class="n">busdayaxis</span><span class="o">.</span><span class="n">mark_gaps</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;steelblue&quot;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.4</span><span class="p">)</span>  <span class="c1"># keyword args forwarded to artists</span>
+</pre></div>
+</div>
+<p>The marks follow zoom and pan. A second call replaces the marks of the first.</p>
+<p>In data mode (<code class="docutils literal notranslate"><span class="pre">data=</span></code>), <code class="docutils literal notranslate"><span class="pre">mark_gaps</span></code> also marks each data gap: a step between two data points that is longer than <code class="docutils literal notranslate"><span class="pre">maxgap</span></code>. <code class="docutils literal notranslate"><span class="pre">maxgap</span></code> is business time, not calendar time: a float is in units of 24 business hours (one unit of the axis), and a timedelta counts business hours. With <code class="docutils literal notranslate"><span class="pre">bushours=(9,</span> <span class="pre">17)</span></code>, <code class="docutils literal notranslate"><span class="pre">maxgap=1</span></code> is three business days.</p>
+</section>
+<section id="holidays-from-an-exchange-calendar">
+<h3>Holidays from an exchange calendar<a class="headerlink" href="#holidays-from-an-exchange-calendar" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">holidays_from_exchange</span></code> gets the <code class="docutils literal notranslate"><span class="pre">holidays=</span></code> list from an <code class="docutils literal notranslate"><span class="pre">exchange_calendars</span></code> or <code class="docutils literal notranslate"><span class="pre">pandas_market_calendars</span></code> calendar:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas_market_calendars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mcal</span>   <span class="c1"># or: import exchange_calendars as xcals</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">busdayaxis</span>
+
+<span class="n">cal</span> <span class="o">=</span> <span class="n">mcal</span><span class="o">.</span><span class="n">get_calendar</span><span class="p">(</span><span class="s2">&quot;NYSE&quot;</span><span class="p">)</span>          <span class="c1"># or: xcals.get_calendar(&quot;XNYS&quot;)</span>
+<span class="n">holidays</span> <span class="o">=</span> <span class="n">busdayaxis</span><span class="o">.</span><span class="n">holidays_from_exchange</span><span class="p">(</span><span class="n">cal</span><span class="p">,</span> <span class="s2">&quot;2025-01-01&quot;</span><span class="p">,</span> <span class="s2">&quot;2025-12-31&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">weekmask</span><span class="o">=</span><span class="n">cal</span><span class="o">.</span><span class="n">weekmask</span><span class="p">,</span> <span class="n">holidays</span><span class="o">=</span><span class="n">holidays</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The holidays are the closed days within the exchange’s own trading week (<code class="docutils literal notranslate"><span class="pre">cal.weekmask</span></code>). Pass that week to the scale too: some exchanges trade Sunday to Thursday (<code class="docutils literal notranslate"><span class="pre">XSAU</span></code>, <code class="docutils literal notranslate"><span class="pre">TASE</span></code>), and the default week is Monday to Friday.</p>
+</section>
+</section>
+<section id="scale">
+<h2>Scale<a class="headerlink" href="#scale" title="Link to this heading">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="busdayaxis.register_scale">
+<span class="sig-prename descclassname"><span class="pre">busdayaxis.</span></span><span class="sig-name descname"><span class="pre">register_scale</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.register_scale" title="Link to this definition">#</a></dt>
+<dd><p>Register the <code class="docutils literal notranslate"><span class="pre">&quot;busday&quot;</span></code> scale with Matplotlib.</p>
+<p><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">busdayaxis</span></code> calls this function, so you need not call it. A
+second call has no effect.</p>
+<p>After registration, <code class="docutils literal notranslate"><span class="pre">ax.set_xscale(&quot;busday&quot;,</span> <span class="pre">...)</span></code> is available for the
+rest of the Python session. <code class="docutils literal notranslate"><span class="pre">set_xscale</span></code> passes its keyword arguments
+to <a class="reference internal" href="#busdayaxis.BusdayScale" title="busdayaxis.BusdayScale"><code class="xref py py-obj docutils literal notranslate"><span class="pre">busdayaxis.BusdayScale</span></code></a>.</p>
+<p class="rubric">Examples</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">busdayaxis</span>          <span class="c1"># registers the scale</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">dates</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">&quot;2025-01-01&quot;</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">&quot;D&quot;</span><span class="p">)</span>
+<span class="n">values</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">dates</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">))</span>  <span class="c1"># keywords go to BusdayScale</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="busdayaxis.BusdayScale">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">busdayaxis.</span></span><span class="sig-name descname"><span class="pre">BusdayScale</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bushours</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(0,</span> <span class="pre">24)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weekmask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">holidays</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">busdaycal</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spacing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'time'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxgap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.BusdayScale" title="Link to this definition">#</a></dt>
+<dd><p>Matplotlib scale that collapses off-hours and non-business days.</p>
+<p>Map datetimes to business time. Days and hours outside the schedule
+take no space on the axis.</p>
+<p><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">busdayaxis</span></code> registers the scale as <code class="docutils literal notranslate"><span class="pre">&quot;busday&quot;</span></code>. Pass the
+parameters below to <code class="docutils literal notranslate"><span class="pre">ax.set_xscale(&quot;busday&quot;,</span> <span class="pre">...)</span></code>. A leading
+<code class="docutils literal notranslate"><span class="pre">matplotlib.axis.Axis</span></code> argument, as in <code class="docutils literal notranslate"><span class="pre">BusdayScale(ax.xaxis,</span> <span class="pre">...)</span></code>,
+is accepted and ignored.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl>
+<dt><strong>bushours</strong><span class="classifier">tuple, list of tuple or dict, optional</span></dt><dd><p>Business hours: one <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code> interval or a list of intervals
+for every day, or a dict from weekday to intervals. Gaps between
+intervals (for example a lunch break) take no space on the axis, as
+nights and weekends do.</p>
+<p>A start or end is an int or float (hours since midnight, <code class="docutils literal notranslate"><span class="pre">9.5</span></code> is
+09:30), an ISO time string such as <code class="docutils literal notranslate"><span class="pre">&quot;09:30&quot;</span></code>, or a
+<code class="docutils literal notranslate"><span class="pre">datetime.time</span></code>. A weekday key is an int <code class="docutils literal notranslate"><span class="pre">0..6</span></code> or a name
+<code class="docutils literal notranslate"><span class="pre">&quot;Mon&quot;</span></code> to <code class="docutils literal notranslate"><span class="pre">&quot;Sun&quot;</span></code>.</p>
+<p>Two forms:</p>
+<ul>
+<li><dl>
+<dt><code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code> or <code class="docutils literal notranslate"><span class="pre">[(start,</span> <span class="pre">end),</span> <span class="pre">...]</span></code>:</dt><dd><p>The same sessions on every day. <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code> is short for a
+list with one interval. Intervals must not overlap; their order
+does not matter. The weekmask still applies, so its off-days
+take no space.</p>
+<p>Example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">)</span>                    <span class="c1"># numeric hours</span>
+<span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;09:00&quot;</span><span class="p">,</span> <span class="s2">&quot;17:00&quot;</span><span class="p">)</span>         <span class="c1"># ISO time strings</span>
+<span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="n">dt</span><span class="o">.</span><span class="n">time</span><span class="p">(</span><span class="mi">9</span><span class="p">),</span> <span class="n">dt</span><span class="o">.</span><span class="n">time</span><span class="p">(</span><span class="mi">17</span><span class="p">))</span>  <span class="c1"># datetime.time objects</span>
+</pre></div>
+</div>
+<p>Several intervals, to collapse a lunch break:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">bushours</span><span class="o">=</span><span class="p">[(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="mi">17</span><span class="p">)]</span>
+</pre></div>
+</div>
+<p>To include weekends:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">),</span> <span class="n">weekmask</span><span class="o">=</span><span class="s2">&quot;1111111&quot;</span>  <span class="c1"># Mon–Sun</span>
+</pre></div>
+</div>
+</dd>
+</dl>
+</li>
+<li><dl>
+<dt><code class="docutils literal notranslate"><span class="pre">{weekday:</span> <span class="pre">(start,</span> <span class="pre">end)</span> <span class="pre">|</span> <span class="pre">[(start,</span> <span class="pre">end),</span> <span class="pre">...]}</span></code>:</dt><dd><p>One schedule per weekday. Each value is one <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code>
+tuple or a list of tuples. Weekdays not in the dict get:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Day</p></th>
+<th class="head"><p>Key</p></th>
+<th class="head"><p>Hours</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Mon</p></td>
+<td><p>0</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[(0,</span> <span class="pre">24)]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Tue</p></td>
+<td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[(0,</span> <span class="pre">24)]</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Wed</p></td>
+<td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[(0,</span> <span class="pre">24)]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Thu</p></td>
+<td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[(0,</span> <span class="pre">24)]</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Fri</p></td>
+<td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[(0,</span> <span class="pre">24)]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Sat</p></td>
+<td><p>5</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Sun</p></td>
+<td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>If <em>weekmask</em> is None, the days with at least one interval are
+the business days. So <code class="docutils literal notranslate"><span class="pre">{&quot;Sun&quot;:</span> <span class="pre">(10,</span> <span class="pre">18)}</span></code> includes Sundays
+without a <em>weekmask</em>.</p>
+<p>Example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">bushours</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;Sun&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">18</span><span class="p">)}</span>  <span class="c1"># Sundays with custom hours, weekdays 00-24</span>
+</pre></div>
+</div>
+<p>Lunch break on Monday, early Friday close:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">bushours</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;Mon&quot;</span><span class="p">:</span> <span class="p">[(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="mi">17</span><span class="p">)],</span> <span class="s2">&quot;Fri&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">13</span><span class="p">)}</span>
+</pre></div>
+</div>
+<p>FX trading hours:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">bushours</span><span class="o">=</span><span class="p">{</span>
+    <span class="s2">&quot;Sun&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mi">22</span><span class="p">,</span> <span class="mi">24</span><span class="p">),</span>
+    <span class="c1"># Monday - Thursday 00:00-24:00</span>
+    <span class="s2">&quot;Fri&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">22</span><span class="p">),</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</dd>
+</dl>
+</li>
+</ul>
+</dd>
+<dt><strong>weekmask</strong><span class="classifier">str, array_like or None, optional</span></dt><dd><p>Which weekdays are business days, as for <code class="xref py py-obj docutils literal notranslate"><span class="pre">numpy.is_busday</span></code>
+(<code class="docutils literal notranslate"><span class="pre">&quot;1&quot;</span></code> on, <code class="docutils literal notranslate"><span class="pre">&quot;0&quot;</span></code> off). If None:</p>
+<ul class="simple">
+<li><p>dict <em>bushours</em>: the days with at least one interval.</p></li>
+<li><p>data mode: Monday to Friday, plus Saturday or Sunday if the data
+has points on it.</p></li>
+<li><p>otherwise: <code class="docutils literal notranslate"><span class="pre">&quot;1111100&quot;</span></code> (Monday to Friday).</p></li>
+</ul>
+<p>A string of 7 characters (Monday first), three-letter day names
+separated by spaces, or any other form that <code class="xref py py-obj docutils literal notranslate"><span class="pre">numpy.is_busday</span></code>
+accepts:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">weekmask</span><span class="o">=</span><span class="s2">&quot;1111100&quot;</span>              <span class="c1"># Mon–Fri</span>
+<span class="n">weekmask</span><span class="o">=</span><span class="s2">&quot;Mon Tue Wed Thu Fri&quot;</span>  <span class="c1"># the same</span>
+<span class="n">weekmask</span><span class="o">=</span><span class="s2">&quot;Sun Mon Tue Wed Thu&quot;</span>  <span class="c1"># Middle-Eastern work week</span>
+<span class="n">weekmask</span><span class="o">=</span><span class="s2">&quot;1111111&quot;</span>              <span class="c1"># every day is a business day</span>
+</pre></div>
+</div>
+</dd>
+<dt><strong>holidays</strong><span class="classifier">array_like or None, optional</span></dt><dd><p>Dates that are not business days, whatever the <em>weekmask</em>. They
+take no space on the axis, as weekends do. ISO strings,
+<code class="docutils literal notranslate"><span class="pre">datetime.date</span></code>, <code class="docutils literal notranslate"><span class="pre">numpy.datetime64</span></code> or <code class="docutils literal notranslate"><span class="pre">pandas.Timestamp</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">holidays</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;2025-01-01&quot;</span><span class="p">,</span> <span class="s2">&quot;2025-12-25&quot;</span><span class="p">]</span>
+</pre></div>
+</div>
+</dd>
+<dt><strong>busdaycal</strong><span class="classifier">numpy.busdaycalendar or None, optional</span></dt><dd><p>Calendar of business days. If given, <em>weekmask</em> and <em>holidays</em> are
+ignored. Use it to share one calendar between several axes.</p>
+<p><em>busdaycal</em> sets which days are business days only; <em>bushours</em> sets
+the hours. The two are independent.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">busdaycalendar</span><span class="p">(</span><span class="n">weekmask</span><span class="o">=</span><span class="s2">&quot;Mon Tue Wed Thu Fri&quot;</span><span class="p">,</span>
+                        <span class="n">holidays</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;2025-01-01&quot;</span><span class="p">])</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">busdaycal</span><span class="o">=</span><span class="n">cal</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd>
+<dt><strong>data</strong><span class="classifier">array_like, “auto” or None, optional</span></dt><dd><p>Data mode: the data whose gaps the axis leaves out. A step between
+two neighbouring data points that is longer than <em>maxgap</em> is a gap.
+The axis shrinks a gap to the width of one typical step (the upper
+quartile of the steps). Ticks inside a gap are dropped or move to
+the next data point. Half a typical step next to each data point
+stays to scale, so a bar centred on a point keeps its shape. If
+None, no data mode.</p>
+<ul class="simple">
+<li><p>array_like of datetimes or Matplotlib date numbers: the data.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>: the x values of the artists on the Axes, and on Axes
+that share this axis, when the scale is set: lines, scatter
+points, filled areas, line collections and bars (by their centre).
+Set the scale after you plot. Data plotted later does not change
+the axis; set the scale again to update it.</p></li>
+</ul>
+<p><em>bushours</em>, <em>weekmask</em>, <em>holidays</em> and <em>busdaycal</em> collapse their
+off-times first; the data mode then shrinks the gaps that remain.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">dates</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">dates</span><span class="p">,</span> <span class="n">spacing</span><span class="o">=</span><span class="s2">&quot;equal&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd>
+<dt><strong>spacing</strong><span class="classifier">{“time”, “equal”}, optional</span></dt><dd><p>Width of a step between two data points in data mode.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;time&quot;</span></code>: proportional to business time; a gap gets the width
+of one typical step.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;equal&quot;</span></code>: the same width for every step, gaps included: one
+entry after the other, as on a discontinuous time axis.</p></li>
+</ul>
+<p>Without <em>data</em>, it has no effect.</p>
+</dd>
+<dt><strong>maxgap</strong><span class="classifier">float, datetime.timedelta, numpy.timedelta64 or None, optional</span></dt><dd><p>Steps longer than <em>maxgap</em> are gaps in data mode. Measured in
+business time, not calendar time: after <em>bushours</em>, <em>weekmask</em>,
+<em>holidays</em> and <em>busdaycal</em> collapsed their off-times. A float is in
+units of 24 business hours (one unit of the axis); a timedelta
+counts business hours. With <code class="docutils literal notranslate"><span class="pre">bushours=(9,</span> <span class="pre">17)</span></code>, <code class="docutils literal notranslate"><span class="pre">maxgap=1</span></code> and
+<code class="docutils literal notranslate"><span class="pre">maxgap=timedelta(days=1)</span></code> are both three business days (24
+business hours). If None, 1.5 times the typical step (the upper
+quartile of the steps); if the steps are irregular (trades at random
+times), the limit is higher, so that their longer steps are not
+gaps.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>ValueError</dt><dd><p>If <em>bushours</em> has an interval outside 0 to 24, intervals that
+overlap, a weekday twice or no business hours in the whole week, if
+<em>data</em> is a string other than <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>, if <em>spacing</em>
+is not <code class="docutils literal notranslate"><span class="pre">&quot;time&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;equal&quot;</span></code>, or if <em>maxgap</em> is not positive.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul>
+<li><p><strong>Clipping:</strong> a time outside <em>bushours</em> maps to the position of the
+session boundary. With <code class="docutils literal notranslate"><span class="pre">bushours=(9,</span> <span class="pre">17)</span></code>, 08:30 and 09:00 map to
+the same position (the session open). With several intervals, a time
+in a gap (for example a lunch break) maps to the end of the interval
+before it. So the inverse returns a time on a session boundary or
+inside a session, not the original time.</p></li>
+<li><p><strong>Time zones:</strong> the scale reads naive datetimes as wall-clock time. It
+reads time-zone-aware datetimes in UTC, with a warning. For local
+business hours, convert to the market’s time zone and remove the
+time zone before you plot:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">dates</span> <span class="o">=</span> <span class="n">dates_utc</span><span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="s2">&quot;America/New_York&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">rcParams[&quot;timezone&quot;]</span></code> does not change the scale or the busdayaxis
+locators. The default formatter labels in wall-clock time too; if you
+set your own date formatter, pass <code class="docutils literal notranslate"><span class="pre">tz=&quot;UTC&quot;</span></code> so that the labels do
+not shift.</p>
+</li>
+<li><p><strong>Ticks and labels:</strong> as on Matplotlib’s own scales, <code class="docutils literal notranslate"><span class="pre">set_xscale</span></code>
+sets the scale’s default locator and formatter. Set your own after
+<code class="docutils literal notranslate"><span class="pre">set_xscale</span></code>; a formatter set before it is replaced, except a
+<code class="docutils literal notranslate"><span class="pre">DateFormatter</span></code> or a <code class="docutils literal notranslate"><span class="pre">BusdayConciseFormatter</span></code>. A busday locator
+set before it is kept.</p></li>
+<li><p><strong>Missing values:</strong> <code class="docutils literal notranslate"><span class="pre">NaN</span></code> and <code class="docutils literal notranslate"><span class="pre">NaT</span></code> x values become <code class="docutils literal notranslate"><span class="pre">NaN</span></code> (a gap
+in the line), as on any other Matplotlib scale. Dates outside
+1678–2262 become <code class="docutils literal notranslate"><span class="pre">NaN</span></code> too.</p></li>
+</ul>
+<p class="rubric">Examples</p>
+<p>Collapse weekends only (Monday to Friday):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Collapse nights and weekends:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Collapse a lunch break (12:00–13:00), nights and weekends:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">[(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="mi">17</span><span class="p">)])</span>
+</pre></div>
+</div>
+<p>Hours per weekday: early close on Friday, lunch break on Monday:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;Mon&quot;</span><span class="p">:</span> <span class="p">[(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="mi">17</span><span class="p">)],</span> <span class="s2">&quot;Fri&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">13</span><span class="p">)})</span>
+</pre></div>
+</div>
+<p>Sundays with their own hours; the weekmask follows <em>bushours</em>
+(Saturday off):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;Sun&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">18</span><span class="p">)})</span>
+</pre></div>
+</div>
+<p>FX session: opens Sunday 22:00, closes Friday 22:00, full days between:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;Sun&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mi">22</span><span class="p">,</span> <span class="mi">24</span><span class="p">),</span> <span class="s2">&quot;Fri&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">22</span><span class="p">)})</span>
+</pre></div>
+</div>
+<p>Middle-Eastern work week (Sunday to Thursday) with a holiday:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">weekmask</span><span class="o">=</span><span class="s2">&quot;Sun Mon Tue Wed Thu&quot;</span><span class="p">,</span>
+              <span class="n">holidays</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;2025-01-01&quot;</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>A <code class="xref py py-obj docutils literal notranslate"><span class="pre">numpy.busdaycalendar</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">busdaycalendar</span><span class="p">(</span><span class="n">weekmask</span><span class="o">=</span><span class="s2">&quot;1111100&quot;</span><span class="p">,</span> <span class="n">holidays</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;2025-12-25&quot;</span><span class="p">])</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">busdaycal</span><span class="o">=</span><span class="n">cal</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Ticks of your choice with <a class="reference internal" href="#busdayaxis.BusdayLocator" title="busdayaxis.BusdayLocator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BusdayLocator</span></code></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.dates</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mdates</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_locator</span><span class="p">(</span>
+    <span class="n">BusdayLocator</span><span class="p">(</span><span class="n">mdates</span><span class="o">.</span><span class="n">HourLocator</span><span class="p">(</span><span class="n">byhour</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">18</span><span class="p">)))</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<dl class="py property">
+<dt class="sig sig-object py" id="busdayaxis.BusdayScale.busday_map">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">busday_map</span></span><a class="headerlink" href="#busdayaxis.BusdayScale.busday_map" title="Link to this definition">#</a></dt>
+<dd><p><a class="reference internal" href="../busdaymap/#busdayaxis.BusdayMap" title="busdayaxis.BusdayMap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BusdayMap</span></code></a> behind this scale.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="busdayaxis.BusdayScale.get_transform">
+<span class="sig-name descname"><span class="pre">get_transform</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.BusdayScale.get_transform" title="Link to this definition">#</a></dt>
+<dd><p>Return the <code class="xref py py-obj docutils literal notranslate"><span class="pre">Transform</span></code> object associated with this scale.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="busdayaxis.BusdayScale.set_default_locators_and_formatters">
+<span class="sig-name descname"><span class="pre">set_default_locators_and_formatters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">axis</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.BusdayScale.set_default_locators_and_formatters" title="Link to this definition">#</a></dt>
+<dd><p>Set the locators and formatters of <em>axis</em> to instances suitable for
+this scale.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="busdayaxis.BusdayScale.limit_range_for_scale">
+<span class="sig-name descname"><span class="pre">limit_range_for_scale</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">minpos</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.BusdayScale.limit_range_for_scale" title="Link to this definition">#</a></dt>
+<dd><p>Return the range <em>vmin</em>, <em>vmax</em>, restricted to the
+domain supported by this scale (if any).</p>
+<p><em>minpos</em> should be the minimum positive value in the data.
+This is used by log scales to determine a minimum value.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="locators">
+<h2>Locators<a class="headerlink" href="#locators" title="Link to this heading">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="busdayaxis.AutoDateLocator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">busdayaxis.</span></span><span class="sig-name descname"><span class="pre">AutoDateLocator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_midnight_ticks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.AutoDateLocator" title="Link to this definition">#</a></dt>
+<dd><p>Business-day-aware <code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.AutoDateLocator</span></code>.</p>
+<p>Drop the ticks of <code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.AutoDateLocator</span></code> that fall
+outside business days or business hours. Ticks a week or more apart
+(days 1, 8, 15, 22; month starts) at 00:00 on an off-day move to the
+next business day instead.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>*args, **kwargs</strong></dt><dd><p>Passed to <code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.AutoDateLocator</span></code>.</p>
+</dd>
+<dt><strong>keep_midnight_ticks</strong><span class="classifier">bool or None, optional</span></dt><dd><p>If True, keep ticks at 00:00 on business days, also outside
+<em>bushours</em>. If None, keep them for locators that step in days or
+longer, so that day labels stay aligned, and drop them for finer
+locators.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="busdayaxis.BusdayLocator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">busdayaxis.</span></span><span class="sig-name descname"><span class="pre">BusdayLocator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base_locator</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_midnight_ticks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.BusdayLocator" title="Link to this definition">#</a></dt>
+<dd><p>Tick locator that drops ticks outside business days and hours.</p>
+<p>Wrap a Matplotlib date locator and drop its ticks on non-business days
+and outside <em>bushours</em>. A session close (17:00 for <code class="docutils literal notranslate"><span class="pre">(9,</span> <span class="pre">17)</span></code>) shares
+its axis position with the next open, so it gets a tick only at the
+right edge of the view, where no open follows. In data mode, ticks
+inside a data gap are dropped or move to the next data point. The
+locator reads <em>bushours</em> and the business days from the scale.</p>
+<p>The scale’s default locator is <a class="reference internal" href="#busdayaxis.BusdayAutoLocator" title="busdayaxis.BusdayAutoLocator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BusdayAutoLocator</span></code></a>; set a
+<a class="reference internal" href="#busdayaxis.BusdayLocator" title="busdayaxis.BusdayLocator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BusdayLocator</span></code></a> to choose the ticks yourself. The axis must use the
+<code class="docutils literal notranslate"><span class="pre">&quot;busday&quot;</span></code> scale; otherwise the locator raises a ValueError when it
+makes ticks.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>base_locator</strong><span class="classifier">matplotlib.dates.DateLocator or None, optional</span></dt><dd><p>Locator that proposes the ticks. If None, a
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.AutoDateLocator</span></code>. Its time zone is set to UTC,
+because the busday scale reads datetimes as naive wall-clock time;
+<code class="docutils literal notranslate"><span class="pre">rcParams[&quot;timezone&quot;]</span></code>, a <code class="docutils literal notranslate"><span class="pre">tz=</span></code> argument of <em>base_locator</em> and
+<a class="reference internal" href="#busdayaxis.BusdayLocator.set_tzinfo" title="busdayaxis.BusdayLocator.set_tzinfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_tzinfo</span></code></a> have no effect.</p>
+</dd>
+<dt><strong>*args</strong><span class="classifier">bool or None</span></dt><dd><p>Deprecated: <em>keep_midnight_ticks</em> by position, as in v0.2.1. A
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">DeprecationWarning</span></code> is issued.</p>
+</dd>
+<dt><strong>keep_midnight_ticks</strong><span class="classifier">bool or None, optional</span></dt><dd><p>If True, keep ticks at 00:00 on business days, also outside
+<em>bushours</em>. If None, keep them for locators that step in days or
+longer, so that day labels stay aligned, and drop them for finer
+locators.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Hourly ticks during business hours (9–17):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_locator</span><span class="p">(</span>
+    <span class="n">BusdayLocator</span><span class="p">(</span><span class="n">mdates</span><span class="o">.</span><span class="n">HourLocator</span><span class="p">())</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>Daily ticks on business days only:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_locator</span><span class="p">(</span><span class="n">BusdayLocator</span><span class="p">(</span><span class="n">mdates</span><span class="o">.</span><span class="n">DayLocator</span><span class="p">()))</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="busdayaxis.BusdayLocator.set_tzinfo">
+<span class="sig-name descname"><span class="pre">set_tzinfo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tz</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.BusdayLocator.set_tzinfo" title="Link to this definition">#</a></dt>
+<dd><p>Keep the locator in wall-clock time; a time zone has no effect.</p>
+<p>The busday scale reads datetimes as naive wall-clock time, so the
+base locator makes its ticks in UTC. A time zone here would shift
+the ticks away from the business hours on the axis.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>tz</strong><span class="classifier">datetime.tzinfo or None</span></dt><dd><p>Ignored. If not None or UTC, a <code class="xref py py-obj docutils literal notranslate"><span class="pre">UserWarning</span></code> is issued.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="busdayaxis.BusdayLocator.datalim_to_dt">
+<span class="sig-name descname"><span class="pre">datalim_to_dt</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.BusdayLocator.datalim_to_dt" title="Link to this definition">#</a></dt>
+<dd><p>Convert axis data interval to datetime objects.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="busdayaxis.BusdayLocator.viewlim_to_dt">
+<span class="sig-name descname"><span class="pre">viewlim_to_dt</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.BusdayLocator.viewlim_to_dt" title="Link to this definition">#</a></dt>
+<dd><p>Convert the view interval to datetime objects.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="busdayaxis.BusdayLocator.nonsingular">
+<span class="sig-name descname"><span class="pre">nonsingular</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmax</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.BusdayLocator.nonsingular" title="Link to this definition">#</a></dt>
+<dd><p>Given the proposed upper and lower extent, adjust the range
+if it is too close to being singular (i.e. a range of ~0).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="busdayaxis.BusdayLocator.tick_values">
+<span class="sig-name descname"><span class="pre">tick_values</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmax</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.BusdayLocator.tick_values" title="Link to this definition">#</a></dt>
+<dd><p>Return the values of the located ticks given <strong>vmin</strong> and <strong>vmax</strong>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>To get tick locations with the vmin and vmax values defined
+automatically for the associated <code class="docutils literal notranslate"><span class="pre">axis</span></code> simply call
+the Locator instance:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">loc</span><span class="p">))</span>
+<span class="go">&lt;type &#39;Locator&#39;&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">loc</span><span class="p">())</span>
+<span class="go">[1, 2, 3, 4]</span>
+</pre></div>
+</div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="busdayaxis.DayLocator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">busdayaxis.</span></span><span class="sig-name descname"><span class="pre">DayLocator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_midnight_ticks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.DayLocator" title="Link to this definition">#</a></dt>
+<dd><p>Business-day-aware <code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.DayLocator</span></code>.</p>
+<p>Place one tick per day (or every <em>interval</em> days), then drop those
+on non-business days. If <em>keep_midnight_ticks</em> is None, ticks at 00:00
+stay, because daily ticks fall on day boundaries.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>*args, **kwargs</strong></dt><dd><p>Passed to <code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.DayLocator</span></code>.</p>
+</dd>
+<dt><strong>keep_midnight_ticks</strong><span class="classifier">bool or None, optional</span></dt><dd><p>If True, keep ticks at 00:00 on business days, also outside
+<em>bushours</em>. If None, keep them for locators that step in days or
+longer, so that day labels stay aligned, and drop them for finer
+locators.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="busdayaxis.HourLocator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">busdayaxis.</span></span><span class="sig-name descname"><span class="pre">HourLocator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_midnight_ticks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.HourLocator" title="Link to this definition">#</a></dt>
+<dd><p>Business-day-aware <code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.HourLocator</span></code>.</p>
+<p>Place ticks at the given hours, then drop those outside business
+days or business hours. If <em>keep_midnight_ticks</em> is None, ticks at
+00:00 are dropped, because the ticks step in less than a day.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>*args, **kwargs</strong></dt><dd><p>Passed to <code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.HourLocator</span></code>.</p>
+</dd>
+<dt><strong>keep_midnight_ticks</strong><span class="classifier">bool or None, optional</span></dt><dd><p>If True, keep ticks at 00:00 on business days, also outside
+<em>bushours</em>. If None, keep them for locators that step in days or
+longer, so that day labels stay aligned, and drop them for finer
+locators.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="busdayaxis.MicrosecondLocator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">busdayaxis.</span></span><span class="sig-name descname"><span class="pre">MicrosecondLocator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_midnight_ticks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.MicrosecondLocator" title="Link to this definition">#</a></dt>
+<dd><p>Business-day-aware <code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.MicrosecondLocator</span></code>.</p>
+<p>Place ticks at the given microseconds, then drop those outside business
+days or business hours. If <em>keep_midnight_ticks</em> is None, ticks at
+00:00 are dropped, because the ticks step in less than a day.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>*args, **kwargs</strong></dt><dd><p>Passed to <code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.MicrosecondLocator</span></code>.</p>
+</dd>
+<dt><strong>keep_midnight_ticks</strong><span class="classifier">bool or None, optional</span></dt><dd><p>If True, keep ticks at 00:00 on business days, also outside
+<em>bushours</em>. If None, keep them for locators that step in days or
+longer, so that day labels stay aligned, and drop them for finer
+locators.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="busdayaxis.MidBusdayLocator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">busdayaxis.</span></span><span class="sig-name descname"><span class="pre">MidBusdayLocator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tz</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.MidBusdayLocator" title="Link to this definition">#</a></dt>
+<dd><p>Tick locator with one tick in the middle of each business day.</p>
+<p>The tick halves the day’s width on the axis: it lies after half of the
+day’s business hours, so a lunch break does not move it off centre. Use
+it to centre day labels in their session, also if the hours differ
+between weekdays. In data mode, a day without data gets no tick.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>tz</strong><span class="classifier">str, datetime.tzinfo or None, optional</span></dt><dd><p>Ignored. The parameter comes from <code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.DateLocator</span></code>;
+the busday scale reads datetimes as naive wall-clock time.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Centre day labels as minor ticks:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_minor_locator</span><span class="p">(</span><span class="n">busdayaxis</span><span class="o">.</span><span class="n">MidBusdayLocator</span><span class="p">())</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_minor_formatter</span><span class="p">(</span><span class="n">mdates</span><span class="o">.</span><span class="n">DateFormatter</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">%a</span><span class="s2">&quot;</span><span class="p">))</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="busdayaxis.MidBusdayLocator.tick_values">
+<span class="sig-name descname"><span class="pre">tick_values</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmax</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.MidBusdayLocator.tick_values" title="Link to this definition">#</a></dt>
+<dd><p>Return the values of the located ticks given <strong>vmin</strong> and <strong>vmax</strong>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>To get tick locations with the vmin and vmax values defined
+automatically for the associated <code class="docutils literal notranslate"><span class="pre">axis</span></code> simply call
+the Locator instance:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">loc</span><span class="p">))</span>
+<span class="go">&lt;type &#39;Locator&#39;&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">loc</span><span class="p">())</span>
+<span class="go">[1, 2, 3, 4]</span>
+</pre></div>
+</div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="busdayaxis.MinuteLocator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">busdayaxis.</span></span><span class="sig-name descname"><span class="pre">MinuteLocator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_midnight_ticks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.MinuteLocator" title="Link to this definition">#</a></dt>
+<dd><p>Business-day-aware <code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.MinuteLocator</span></code>.</p>
+<p>Place ticks at the given minutes, then drop those outside business
+days or business hours. If <em>keep_midnight_ticks</em> is None, ticks at
+00:00 are dropped, because the ticks step in less than a day.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>*args, **kwargs</strong></dt><dd><p>Passed to <code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.MinuteLocator</span></code>.</p>
+</dd>
+<dt><strong>keep_midnight_ticks</strong><span class="classifier">bool or None, optional</span></dt><dd><p>If True, keep ticks at 00:00 on business days, also outside
+<em>bushours</em>. If None, keep them for locators that step in days or
+longer, so that day labels stay aligned, and drop them for finer
+locators.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="busdayaxis.SecondLocator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">busdayaxis.</span></span><span class="sig-name descname"><span class="pre">SecondLocator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_midnight_ticks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.SecondLocator" title="Link to this definition">#</a></dt>
+<dd><p>Business-day-aware <code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.SecondLocator</span></code>.</p>
+<p>Place ticks at the given seconds, then drop those outside business
+days or business hours. If <em>keep_midnight_ticks</em> is None, ticks at
+00:00 are dropped, because the ticks step in less than a day.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>*args, **kwargs</strong></dt><dd><p>Passed to <code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.SecondLocator</span></code>.</p>
+</dd>
+<dt><strong>keep_midnight_ticks</strong><span class="classifier">bool or None, optional</span></dt><dd><p>If True, keep ticks at 00:00 on business days, also outside
+<em>bushours</em>. If None, keep them for locators that step in days or
+longer, so that day labels stay aligned, and drop them for finer
+locators.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="busdayaxis.WeekdayLocator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">busdayaxis.</span></span><span class="sig-name descname"><span class="pre">WeekdayLocator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_midnight_ticks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.WeekdayLocator" title="Link to this definition">#</a></dt>
+<dd><p>Business-day-aware <code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.WeekdayLocator</span></code>.</p>
+<p>Place ticks on the given weekdays, then drop those on non-business
+days (for example public holidays). If <em>keep_midnight_ticks</em> is None,
+ticks at 00:00 stay, because weekday ticks fall on day boundaries.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>*args, **kwargs</strong></dt><dd><p>Passed to <code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.WeekdayLocator</span></code>.</p>
+</dd>
+<dt><strong>keep_midnight_ticks</strong><span class="classifier">bool or None, optional</span></dt><dd><p>If True, keep ticks at 00:00 on business days, also outside
+<em>bushours</em>. If None, keep them for locators that step in days or
+longer, so that day labels stay aligned, and drop them for finer
+locators.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="default-ticks">
+<h2>Default ticks<a class="headerlink" href="#default-ticks" title="Link to this heading">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="busdayaxis.BusdayAutoLocator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">busdayaxis.</span></span><span class="sig-name descname"><span class="pre">BusdayAutoLocator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">minticks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxticks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.BusdayAutoLocator" title="Link to this definition">#</a></dt>
+<dd><p>Tick locator of the busday scale, from <a class="reference internal" href="../busdaymap/#busdayaxis.BusdayMap.ticks" title="busdayaxis.BusdayMap.ticks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BusdayMap.ticks</span></code></a>.</p>
+<p>Work as <code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.AutoDateLocator</span></code> does, but measure the view in
+business time and place ticks on business time only. Other plotting
+libraries get the same ticks from the same <a class="reference internal" href="../busdaymap/#busdayaxis.BusdayMap" title="busdayaxis.BusdayMap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BusdayMap</span></code></a>. It is the
+default locator of the busday scale; use it with <a class="reference internal" href="#busdayaxis.BusdayConciseFormatter" title="busdayaxis.BusdayConciseFormatter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BusdayConciseFormatter</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>freq</strong><span class="classifier">str or None, optional</span></dt><dd><p>Tick frequency, for example <code class="docutils literal notranslate"><span class="pre">&quot;2h&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;D&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;MS&quot;</span></code>; see
+<a class="reference internal" href="../busdaymap/#busdayaxis.BusdayMap.ticks" title="busdayaxis.BusdayMap.ticks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BusdayMap.ticks</span></code></a>. If None, chosen from the view, as
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.AutoDateLocator</span></code> does.</p>
+</dd>
+<dt><strong>minticks</strong><span class="classifier">int, optional</span></dt><dd><p>Fewest ticks for the automatic frequency. If above <em>maxticks</em>,
+<em>maxticks</em>.</p>
+</dd>
+<dt><strong>maxticks</strong><span class="classifier">int or None, optional</span></dt><dd><p>Most ticks for the automatic frequency. If None, the most that
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.AutoDateLocator</span></code> allows for each frequency (11 or
+12).</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_locator</span><span class="p">(</span><span class="n">busdayaxis</span><span class="o">.</span><span class="n">BusdayAutoLocator</span><span class="p">())</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">busdayaxis</span><span class="o">.</span><span class="n">BusdayConciseFormatter</span><span class="p">())</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="busdayaxis.BusdayAutoLocator.tick_values">
+<span class="sig-name descname"><span class="pre">tick_values</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmax</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.BusdayAutoLocator.tick_values" title="Link to this definition">#</a></dt>
+<dd><p>Return the values of the located ticks given <strong>vmin</strong> and <strong>vmax</strong>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>To get tick locations with the vmin and vmax values defined
+automatically for the associated <code class="docutils literal notranslate"><span class="pre">axis</span></code> simply call
+the Locator instance:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">loc</span><span class="p">))</span>
+<span class="go">&lt;type &#39;Locator&#39;&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">loc</span><span class="p">())</span>
+<span class="go">[1, 2, 3, 4]</span>
+</pre></div>
+</div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="busdayaxis.BusdayConciseFormatter">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">busdayaxis.</span></span><span class="sig-name descname"><span class="pre">BusdayConciseFormatter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fmt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.BusdayConciseFormatter" title="Link to this definition">#</a></dt>
+<dd><p>Tick formatter of the busday scale: concise labels or one format.</p>
+<p>Concise labels show only the parts that change over the ticks, with an
+offset text for the rest, as <code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.ConciseDateFormatter</span></code>
+does. A month name stands only on a tick that opens the month (the first
+business day); another first tick of a month shows month and day.
+The labels are those that <a class="reference internal" href="../busdaymap/#busdayaxis.BusdayMap.ticks" title="busdayaxis.BusdayMap.ticks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BusdayMap.ticks</span></code></a> gives other libraries.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>fmt</strong><span class="classifier">str or None, optional</span></dt><dd><p>strftime format for every label. If None, concise labels, as
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">matplotlib.dates.ConciseDateFormatter</span></code> makes them.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="busdayaxis.BusdayConciseFormatter.format_ticks">
+<span class="sig-name descname"><span class="pre">format_ticks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.BusdayConciseFormatter.format_ticks" title="Link to this definition">#</a></dt>
+<dd><p>Return the tick label strings for all <em>values</em>.</p>
+<p>This is the public API for generating tick labels.  It calls
+<code class="docutils literal notranslate"><span class="pre">set_locs</span></code> to configure context-dependent formatting state before
+delegating to <code class="docutils literal notranslate"><span class="pre">__call__</span></code> for each individual value.</p>
+<p>The output may contain mathtext or LaTeX markup.</p>
+<p>Use this method (rather than <code class="docutils literal notranslate"><span class="pre">__call__</span></code>) whenever formatting a
+complete set of tick values, so that formatters which need to see
+all tick locations (e.g. to determine precision, offsets, or which
+date components to display) can work correctly.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="busdayaxis.BusdayConciseFormatter.format_data_short">
+<span class="sig-name descname"><span class="pre">format_data_short</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.BusdayConciseFormatter.format_data_short" title="Link to this definition">#</a></dt>
+<dd><p>Return a short string representation of <em>value</em> for the mouseover
+tooltip (the coordinate display in the interactive figure window).</p>
+<p>This should return concise, plain text (no mathtext / LaTeX).
+The precision is typically adapted to the current axis resolution
+so that neighbouring pixels produce distinguishable labels.</p>
+<p>Defaults to <code class="xref py py-obj docutils literal notranslate"><span class="pre">Formatter.format_data</span></code>; subclasses should override
+this to provide a plain-text representation that is independent
+of the current tick locations.</p>
+<p>Note: The mouseover text can be customized by setting the
+<code class="docutils literal notranslate"><span class="pre">Axes.fmt_xdata</span></code> and <code class="docutils literal notranslate"><span class="pre">Axes.fmt_ydata</span></code> attributes.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="utilities">
+<h2>Utilities<a class="headerlink" href="#utilities" title="Link to this heading">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="busdayaxis.mark_gaps">
+<span class="sig-prename descclassname"><span class="pre">busdayaxis.</span></span><span class="sig-name descname"><span class="pre">mark_gaps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">style</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'vline'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.mark_gaps" title="Link to this definition">#</a></dt>
+<dd><p>Mark the places where a <code class="docutils literal notranslate"><span class="pre">&quot;busday&quot;</span></code> x axis collapses time.</p>
+<p>A mark goes at the end of each session (overnight, weekend, holiday) in
+the view. In data mode (<code class="docutils literal notranslate"><span class="pre">data=</span></code>), a data gap is marked in the middle of
+its shrunk step. On a view change (zoom, pan, new limits), the marks are
+drawn again. A second call replaces the marks of the first. If the x
+axis no longer uses the <code class="docutils literal notranslate"><span class="pre">&quot;busday&quot;</span></code> scale, the marks are removed at the
+next view change.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>ax</strong><span class="classifier">matplotlib.axes.Axes</span></dt><dd><p>Axes whose x axis uses the <code class="docutils literal notranslate"><span class="pre">&quot;busday&quot;</span></code> scale.</p>
+</dd>
+<dt><strong>style</strong><span class="classifier">{“vline”, “broken”, “both”}, optional</span></dt><dd><p>Kind of mark:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;vline&quot;</span></code>: a thin vertical line at each gap.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;broken&quot;</span></code>: two diagonal slash marks, at the top and bottom of
+the axes, at each gap (as on a broken axis).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;both&quot;</span></code>: the line and the slash marks.</p></li>
+</ul>
+</dd>
+<dt><strong>**kwargs</strong></dt><dd><p>Passed to the artists, for example <code class="docutils literal notranslate"><span class="pre">color</span></code>, <code class="docutils literal notranslate"><span class="pre">linewidth</span></code>,
+<code class="docutils literal notranslate"><span class="pre">linestyle</span></code> (line only), <code class="docutils literal notranslate"><span class="pre">alpha</span></code> or <code class="docutils literal notranslate"><span class="pre">zorder</span></code>. <code class="docutils literal notranslate"><span class="pre">size</span></code> is the
+size of the slash marks, in points.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>list of matplotlib.artist.Artist</dt><dd><p>Artists of the marks. The list is updated in place when the marks are
+drawn again.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>ValueError</dt><dd><p>If <em>style</em> is not one of the values above, or if the x axis of <em>ax</em>
+does not use the <code class="docutils literal notranslate"><span class="pre">&quot;busday&quot;</span></code> scale.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Without keywords, the line is gray, 0.8 wide and dashed; the slash marks
+are black, 1.5 wide and size 10.</p>
+<p>In data mode, a data gap is a step between two data points that is
+longer than <em>maxgap</em> of the scale, in business time, not calendar time;
+see <a class="reference internal" href="#busdayaxis.BusdayScale" title="busdayaxis.BusdayScale"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BusdayScale</span></code></a>.</p>
+<p class="rubric">Examples</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">))</span>
+<span class="n">busdayaxis</span><span class="o">.</span><span class="n">mark_gaps</span><span class="p">(</span><span class="n">ax</span><span class="p">)</span>                          <span class="c1"># thin dashed vlines</span>
+<span class="n">busdayaxis</span><span class="o">.</span><span class="n">mark_gaps</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">&quot;broken&quot;</span><span class="p">)</span>          <span class="c1"># slash marks only</span>
+<span class="n">busdayaxis</span><span class="o">.</span><span class="n">mark_gaps</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">&quot;both&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;steelblue&quot;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.4</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+<section id="seaborn-pandas-mplfinance-prophet">
+<h2>seaborn, pandas, mplfinance, Prophet<a class="headerlink" href="#seaborn-pandas-mplfinance-prophet" title="Link to this heading">#</a></h2>
+<p>These libraries (and seaborn’s objects interface, <code class="docutils literal notranslate"><span class="pre">seaborn.objects</span></code>) draw on Matplotlib axes, so the busday scale applies without an adapter. Set the scale on the axes after the library has drawn. The tests in <code class="docutils literal notranslate"><span class="pre">tests/test_works_with.py</span></code> check, for each library, that Fri 17:00 and Mon 09:00 share one position with <code class="docutils literal notranslate"><span class="pre">bushours=(9,</span> <span class="pre">17)</span></code>.</p>
+<section id="seaborn">
+<h3>seaborn<a class="headerlink" href="#seaborn" title="Link to this heading">#</a></h3>
+<p>Works. Problem shown: weekends in a daily price chart, drawn as straight lines.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sns</span><span class="o">.</span><span class="n">lineplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">df</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;date&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;close&quot;</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">&quot;stock&quot;</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>If you set the scale first, seaborn computes in axis coordinates and maps the values back. A point at a close then comes back as the next open (Fri 17:00 as Mon 09:00), at the same position. Functions that aggregate equal x values, such as <code class="docutils literal notranslate"><span class="pre">sns.lineplot</span></code>, then join the two into one point with their mean.</p>
+<p>Example: <a class="reference internal" href="../../generated/gallery/matplotlib_other_libraries/plot_seaborn/"><span class="std std-doc">seaborn</span></a>.</p>
+</section>
+<section id="seaborn-objects">
+<span id="seabornobjects"></span><h3>seaborn.objects<a class="headerlink" href="#seaborn-objects" title="Link to this heading">#</a></h3>
+<p>Use the scale <code class="docutils literal notranslate"><span class="pre">busdayaxis.seaborn.Busday</span></code> in <code class="docutils literal notranslate"><span class="pre">.scale(x=...)</span></code>, like <code class="docutils literal notranslate"><span class="pre">so.Temporal</span></code>. seaborn then sets the busday scale on every axes it draws, facets included. It takes the parameters of <code class="docutils literal notranslate"><span class="pre">set_xscale(&quot;busday&quot;,</span> <span class="pre">...)</span></code>; with <code class="docutils literal notranslate"><span class="pre">data=&quot;auto&quot;</span></code> it takes the data gaps from the values seaborn passes it. Problem shown: nights and a weekend in an intraday chart, drawn as straight lines.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">busdayaxis.seaborn</span><span class="w"> </span><span class="kn">import</span> <span class="n">Busday</span>
+
+<span class="n">so</span><span class="o">.</span><span class="n">Plot</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;time&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;price&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">so</span><span class="o">.</span><span class="n">Line</span><span class="p">())</span><span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">Busday</span><span class="p">(</span><span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">)))</span>
+</pre></div>
+</div>
+<p>Ticks and labels are those of the busday scale: <code class="docutils literal notranslate"><span class="pre">.tick()</span></code> and <code class="docutils literal notranslate"><span class="pre">.label()</span></code> have no effect. <code class="docutils literal notranslate"><span class="pre">Busday</span></code> overrides private methods of seaborn’s scales; it is tested with seaborn 0.13.2. Without the adapter, set the scale on each axes after <code class="docutils literal notranslate"><span class="pre">.plot()</span></code>: <code class="docutils literal notranslate"><span class="pre">so.Plot</span></code> sets its own x scale and drops a busday scale set before.</p>
+<p id="module-busdayaxis.seaborn">Busday scale for <code class="docutils literal notranslate"><span class="pre">seaborn.objects</span></code> (<code class="docutils literal notranslate"><span class="pre">so.Plot.scale</span></code>); needs seaborn.</p>
+<p>Classic seaborn (<code class="docutils literal notranslate"><span class="pre">sns.lineplot</span></code>) needs no adapter: set the scale on the axes.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="busdayaxis.seaborn.Busday">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">busdayaxis.seaborn.</span></span><span class="sig-name descname"><span class="pre">Busday</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">norm</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">bushours</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(0,</span> <span class="pre">24)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weekmask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">holidays</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">busdaycal</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spacing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'time'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxgap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#busdayaxis.seaborn.Busday" title="Link to this definition">#</a></dt>
+<dd><p>Busday scale for <code class="docutils literal notranslate"><span class="pre">seaborn.objects</span></code>.</p>
+<p>A scale like <code class="docutils literal notranslate"><span class="pre">so.Temporal</span></code>: <code class="docutils literal notranslate"><span class="pre">so.Plot(...).scale(x=Busday(...))</span></code>.
+seaborn sets the busday scale on each axes it draws, facets included.
+Ticks and labels are those of the busday scale; <code class="docutils literal notranslate"><span class="pre">.tick()</span></code> and
+<code class="docutils literal notranslate"><span class="pre">.label()</span></code> have no effect.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>values, norm</strong><span class="classifier">None</span></dt><dd><p>Fields of <code class="docutils literal notranslate"><span class="pre">so.Temporal</span></code> for semantic scales (colour, size), which a
+coordinate scale does not use. Any other value raises a TypeError,
+so that an argument given by position is not lost.</p>
+</dd>
+<dt><strong>bushours, weekmask, holidays, busdaycal, spacing, maxgap</strong><span class="classifier">optional</span></dt><dd><p>As for <code class="xref py py-obj docutils literal notranslate"><span class="pre">BusdayScale</span></code>.</p>
+</dd>
+<dt><strong>data</strong><span class="classifier">array_like, “auto” or None, optional</span></dt><dd><p>As for <code class="xref py py-obj docutils literal notranslate"><span class="pre">BusdayScale</span></code>. If <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>, the data gaps come from the
+values that seaborn passes to the scale (in each facet, the values
+it draws).</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>TypeError</dt><dd><p>If an argument is given by position, or <em>values</em> or <em>norm</em> is not
+None; the other arguments are keywords.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">seaborn.objects</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">so</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">busdayaxis.seaborn</span><span class="w"> </span><span class="kn">import</span> <span class="n">Busday</span>
+
+<span class="p">(</span>
+    <span class="n">so</span><span class="o">.</span><span class="n">Plot</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;time&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;price&quot;</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">so</span><span class="o">.</span><span class="n">Line</span><span class="p">())</span>
+    <span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">Busday</span><span class="p">(</span><span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">)))</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<p>Example: <a class="reference internal" href="../../generated/gallery/matplotlib_other_libraries/plot_seaborn_objects/"><span class="std std-doc">seaborn.objects</span></a>.</p>
+</section>
+<section id="pandas-plot">
+<h3>pandas <code class="docutils literal notranslate"><span class="pre">.plot</span></code><a class="headerlink" href="#pandas-plot" title="Link to this heading">#</a></h3>
+<p>Pass <code class="docutils literal notranslate"><span class="pre">x_compat=True</span></code>. For a regular index (business days or hourly data, with or without <code class="docutils literal notranslate"><span class="pre">index.freq</span></code>) pandas plots periods, not dates, and the busday axis then shows the wrong dates; the scale warns when it gets periods. For other indexes the flag changes nothing. Problem shown: nights and weekends in an intraday chart, drawn as plateaus.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">series</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">x_compat</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Example: <a class="reference internal" href="../../generated/gallery/matplotlib_other_libraries/plot_pandas/"><span class="std std-doc">pandas</span></a>.</p>
+</section>
+<section id="mplfinance">
+<h3>mplfinance<a class="headerlink" href="#mplfinance" title="Link to this heading">#</a></h3>
+<p>Pass <code class="docutils literal notranslate"><span class="pre">show_nontrading=True</span></code>. Without it, mplfinance plots row numbers, not dates. Pass your own axes (<code class="docutils literal notranslate"><span class="pre">ax=</span></code>, external axes) and set the scale after <code class="docutils literal notranslate"><span class="pre">mpf.plot</span></code>. If you set it before, Matplotlib gets the axis limits wrong, as for <code class="docutils literal notranslate"><span class="pre">Axes.vlines</span></code> (see <a class="reference internal" href="../../generated/gallery/matplotlib_internals/plot_9d_known_limitations/"><span class="std std-doc">known limitations</span></a>). Problem shown: gaps in the data itself (a trading halt, a day without data), left out with data mode.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">mpf</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">df</span><span class="p">,</span>
+    <span class="nb">type</span><span class="o">=</span><span class="s2">&quot;candle&quot;</span><span class="p">,</span>
+    <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span>
+    <span class="n">show_nontrading</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">update_width_config</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;candle_width&quot;</span><span class="p">:</span> <span class="mf">0.6</span> <span class="o">/</span> <span class="mi">24</span><span class="p">},</span>  <span class="c1"># in days</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>mplfinance sizes candles from calendar time; give them a narrow width. Data mode reads the corners of each candle, so wide candles hide the gaps.</p>
+<p>Example: <a class="reference internal" href="../../generated/gallery/matplotlib_other_libraries/plot_mplfinance/"><span class="std std-doc">mplfinance</span></a>.</p>
+</section>
+<section id="prophet">
+<h3>Prophet<a class="headerlink" href="#prophet" title="Link to this heading">#</a></h3>
+<p>Works. <code class="docutils literal notranslate"><span class="pre">model.plot</span></code> returns a Matplotlib figure, or draws on the axes you pass with <code class="docutils literal notranslate"><span class="pre">ax=</span></code>. For the plotly figure of <code class="docutils literal notranslate"><span class="pre">plot_plotly</span></code>, use <a class="reference internal" href="../plotly/"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">busdayaxis.plotly.rangebreaks</span></code></span></a>. Problem shown: a forecast drawn across weekends.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">forecast</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">)</span>
+
+<span class="n">fig</span> <span class="o">=</span> <span class="n">plot_plotly</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">forecast</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">update_xaxes</span><span class="p">(</span><span class="n">rangebreaks</span><span class="o">=</span><span class="n">bplotly</span><span class="o">.</span><span class="n">rangebreaks</span><span class="p">(</span><span class="n">busdayaxis</span><span class="o">.</span><span class="n">BusdayMap</span><span class="p">()))</span>
+</pre></div>
+</div>
+<p>Example: <a class="reference internal" href="../../generated/gallery/matplotlib_other_libraries/plot_prophet/"><span class="std std-doc">Prophet</span></a>.</p>
+</section>
+<section id="ticks">
+<h3>Ticks<a class="headerlink" href="#ticks" title="Link to this heading">#</a></h3>
+<p>The default ticks (<code class="docutils literal notranslate"><span class="pre">BusdayAutoLocator</span></code>, <code class="docutils literal notranslate"><span class="pre">BusdayConciseFormatter</span></code>) count business time; <code class="docutils literal notranslate"><span class="pre">busdayaxis</span></code> gives the other libraries the same ticks. A date formatter that a library sets itself stays; mplfinance sets one. For the busday labels there, set the formatter after the scale:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">busdayaxis</span><span class="o">.</span><span class="n">BusdayConciseFormatter</span><span class="p">())</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="alternatives">
+<h2>Alternatives<a class="headerlink" href="#alternatives" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Matplotlib’s own recipe (<a class="reference external" href="https://matplotlib.org/stable/gallery/ticks/date_index_formatter.html">custom tick formatter for time series</a>) plots against the row number and formats the ticks as dates. It removes every gap in the data, but other data with real dates cannot share the axis.</p></li>
+<li><p>mplfinance with <code class="docutils literal notranslate"><span class="pre">show_nontrading=False</span></code> (its default) does the same for candlestick charts.</p></li>
+<li><p>pandas leaves weekends out for a series with <code class="docutils literal notranslate"><span class="pre">freq=&quot;B&quot;</span></code>, but not holidays or business hours.</p></li>
+<li><p>brokenaxes and break_axes cut out a few ranges that you list by hand.</p></li>
+<li><p>exchange_calendars and pandas_market_calendars give trading days and hours, but no axis; they can give busdayaxis its holidays (<a class="reference internal" href="../../generated/gallery/matplotlib_weekends_holidays/plot_1b_holidays_from_exchange/"><span class="std std-doc">Holidays from Exchange Calendar</span></a>).</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">API</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../plotly/"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">plotly</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#usage">Usage</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#string-based">String-based</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#class-based">Class-based</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#custom-tick-placement">Custom tick placement</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#midbusdaylocator">MidBusdayLocator</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#marking-gap-boundaries">Marking gap boundaries</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#holidays-from-an-exchange-calendar">Holidays from an exchange calendar</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scale">Scale</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.register_scale"><code class="docutils literal notranslate"><span class="pre">register_scale()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.BusdayScale"><code class="docutils literal notranslate"><span class="pre">BusdayScale</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.BusdayScale.busday_map"><code class="docutils literal notranslate"><span class="pre">BusdayScale.busday_map</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.BusdayScale.get_transform"><code class="docutils literal notranslate"><span class="pre">BusdayScale.get_transform()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.BusdayScale.set_default_locators_and_formatters"><code class="docutils literal notranslate"><span class="pre">BusdayScale.set_default_locators_and_formatters()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.BusdayScale.limit_range_for_scale"><code class="docutils literal notranslate"><span class="pre">BusdayScale.limit_range_for_scale()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#locators">Locators</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.AutoDateLocator"><code class="docutils literal notranslate"><span class="pre">AutoDateLocator</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.BusdayLocator"><code class="docutils literal notranslate"><span class="pre">BusdayLocator</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.BusdayLocator.set_tzinfo"><code class="docutils literal notranslate"><span class="pre">BusdayLocator.set_tzinfo()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.BusdayLocator.datalim_to_dt"><code class="docutils literal notranslate"><span class="pre">BusdayLocator.datalim_to_dt()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.BusdayLocator.viewlim_to_dt"><code class="docutils literal notranslate"><span class="pre">BusdayLocator.viewlim_to_dt()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.BusdayLocator.nonsingular"><code class="docutils literal notranslate"><span class="pre">BusdayLocator.nonsingular()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.BusdayLocator.tick_values"><code class="docutils literal notranslate"><span class="pre">BusdayLocator.tick_values()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.DayLocator"><code class="docutils literal notranslate"><span class="pre">DayLocator</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.HourLocator"><code class="docutils literal notranslate"><span class="pre">HourLocator</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.MicrosecondLocator"><code class="docutils literal notranslate"><span class="pre">MicrosecondLocator</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.MidBusdayLocator"><code class="docutils literal notranslate"><span class="pre">MidBusdayLocator</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.MidBusdayLocator.tick_values"><code class="docutils literal notranslate"><span class="pre">MidBusdayLocator.tick_values()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.MinuteLocator"><code class="docutils literal notranslate"><span class="pre">MinuteLocator</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.SecondLocator"><code class="docutils literal notranslate"><span class="pre">SecondLocator</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.WeekdayLocator"><code class="docutils literal notranslate"><span class="pre">WeekdayLocator</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#default-ticks">Default ticks</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.BusdayAutoLocator"><code class="docutils literal notranslate"><span class="pre">BusdayAutoLocator</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.BusdayAutoLocator.tick_values"><code class="docutils literal notranslate"><span class="pre">BusdayAutoLocator.tick_values()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.BusdayConciseFormatter"><code class="docutils literal notranslate"><span class="pre">BusdayConciseFormatter</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.BusdayConciseFormatter.format_ticks"><code class="docutils literal notranslate"><span class="pre">BusdayConciseFormatter.format_ticks()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.BusdayConciseFormatter.format_data_short"><code class="docutils literal notranslate"><span class="pre">BusdayConciseFormatter.format_data_short()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#utilities">Utilities</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.mark_gaps"><code class="docutils literal notranslate"><span class="pre">mark_gaps()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#seaborn-pandas-mplfinance-prophet">seaborn, pandas, mplfinance, Prophet</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#seaborn">seaborn</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#seaborn-objects">seaborn.objects</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#busdayaxis.seaborn.Busday"><code class="docutils literal notranslate"><span class="pre">Busday</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pandas-plot">pandas <code class="docutils literal notranslate"><span class="pre">.plot</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mplfinance">mplfinance</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#prophet">Prophet</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ticks">Ticks</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#alternatives">Alternatives</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, Simon Niederberger.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

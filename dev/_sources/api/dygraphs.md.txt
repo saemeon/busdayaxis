@@ -1,0 +1,43 @@
+# dygraphs
+
+`busdayaxis.dygraphs` gives a busday x axis to [dygraphs](https://github.com/saemeon/dygraphs), the Python wrapper of the dygraphs JavaScript library. It returns keyword arguments for `Dygraph.axis("x", ...)` and does not import dygraphs.
+
+dygraphs has no date axis with breaks, so the route is a numeric axis:
+
+- Plot `busday_map.to_busday(dates)` as the x values.
+- `axis(busday_map, dates)` gives a JavaScript `ticker` with the busdayaxis ticks, a `value_formatter` that shows the real date in the legend, and the offset text (the year or date the tick labels leave out) as the axis label.
+
+```python
+from dygraphs import Dygraph
+
+import busdayaxis
+from busdayaxis import dygraphs as bdygraphs
+
+busday_map = busdayaxis.BusdayMap(bushours=(9, 17))
+chart = Dygraph({"x": busday_map.to_busday(dates).tolist(), "price": prices})
+chart.axis("x", **bdygraphs.axis(busday_map, dates))
+```
+
+The ticks follow zoom. `axis` computes the ticks of the full range at several frequencies (`ZOOM_FREQS`: years down to 5 minutes). When the view changes, the ticker takes the finest frequency whose ticks in view fit the axis width (dygraphs' `pixelsPerLabel`). With `freq=` the ticks are fixed.
+
+## Examples
+
+[dygraphs examples](../generated/gallery/dygraphs/index.rst)
+
+## Alternatives
+
+dygraphs can shade weekends, not remove them. We found no other package for this (December 2026).
+
+## Limits
+
+- The axis label (the offset text) is that of the full range; it does not follow zoom.
+- Python computes the ticks of each frequency for the full range and writes them into the page. A frequency with more than `limit` ticks is left out, so on long data the finest frequencies may be missing.
+- The legend shows the date of the nearest data point, from a table with one date per data point, not from an inverse map in JavaScript.
+- Synchronised charts (`Dygraph(group=...)`) share the x range; this works only if all charts use the same `BusdayMap`.
+
+## API
+
+```{eval-rst}
+.. automodule:: busdayaxis.dygraphs
+   :members: axis
+```

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    #vis.vega-embed {
+      width: 100%;
+      display: flex;
+    }
+
+    #vis.vega-embed details,
+    #vis.vega-embed details summary {
+      position: relative;
+    }
+  </style>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vega@6"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vega-lite@6.4.1"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vega-embed@7"></script>
+</head>
+<body>
+  <div id="vis"></div>
+  <script>
+    (function(vegaEmbed) {
+      var spec = {"config": {"view": {"continuousWidth": 300, "continuousHeight": 300}}, "layer": [{"data": {"name": "data-16aa8ed4c5f8eaf7edecfc5836c57493"}, "mark": {"type": "rect", "color": "grey", "opacity": 0.15}, "encoding": {"x": {"field": "start", "type": "temporal"}, "x2": {"field": "end"}}}, {"data": {"name": "data-42d30c9c4f6b51b3c1a066dc0b61386a"}, "mark": {"type": "line", "color": "#1f77b4", "point": true, "strokeWidth": 1.3}, "encoding": {"tooltip": [{"field": "date", "format": "%a %d %b %H:%M", "type": "temporal"}, {"field": "price", "format": ".2f", "type": "quantitative"}], "x": {"field": "date", "title": null, "type": "temporal"}, "y": {"field": "price", "scale": {"zero": false}, "title": null, "type": "quantitative"}}}], "height": 170, "title": "Altair temporal axis", "width": 720, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json", "datasets": {"data-16aa8ed4c5f8eaf7edecfc5836c57493": [{"start": "2025-01-06T16:00:00", "end": "2025-01-07T09:00:00"}, {"start": "2025-01-07T16:00:00", "end": "2025-01-08T09:00:00"}, {"start": "2025-01-08T16:00:00", "end": "2025-01-10T09:00:00"}, {"start": "2025-01-10T16:00:00", "end": "2025-01-13T09:00:00"}], "data-42d30c9c4f6b51b3c1a066dc0b61386a": [{"date": "2025-01-06T09:00:00", "pos": 14352.375, "stamp": "Mon 06 09:00", "price": 99.75942057242396}, {"date": "2025-01-06T10:00:00", "pos": 14352.416666666668, "stamp": "Mon 06 10:00", "price": 99.36306871432275}, {"date": "2025-01-06T11:00:00", "pos": 14352.458333333336, "stamp": "Mon 06 11:00", "price": 99.28903479555599}, {"date": "2025-01-06T12:00:00", "pos": 14352.500000000004, "stamp": "Mon 06 12:00", "price": 99.41427160117173}, {"date": "2025-01-06T13:00:00", "pos": 14352.541666666672, "stamp": "Mon 06 13:00", "price": 99.75308931676923}, {"date": "2025-01-06T14:00:00", "pos": 14352.58333333334, "stamp": "Mon 06 14:00", "price": 99.78591997351974}, {"date": "2025-01-06T15:00:00", "pos": 14352.625000000007, "stamp": "Mon 06 15:00", "price": 99.62048070961791}, {"date": "2025-01-06T16:00:00", "pos": 14352.666666666675, "stamp": "Mon 06 16:00", "price": 99.38594012086533}, {"date": "2025-01-07T09:00:00", "pos": 14352.708333333343, "stamp": "Tue 07 09:00", "price": 99.60918452787327}, {"date": "2025-01-07T10:00:00", "pos": 14352.750000000011, "stamp": "Tue 07 10:00", "price": 100.0977027452406}, {"date": "2025-01-07T11:00:00", "pos": 14352.791666666679, "stamp": "Tue 07 11:00", "price": 100.17961332876865}, {"date": "2025-01-07T12:00:00", "pos": 14352.833333333347, "stamp": "Tue 07 12:00", "price": 99.80895016275899}, {"date": "2025-01-07T13:00:00", "pos": 14352.875000000015, "stamp": "Tue 07 13:00", "price": 99.52201983036277}, {"date": "2025-01-07T14:00:00", "pos": 14352.916666666682, "stamp": "Tue 07 14:00", "price": 99.99973122487575}, {"date": "2025-01-07T15:00:00", "pos": 14352.95833333335, "stamp": "Tue 07 15:00", "price": 100.06059579343906}, {"date": "2025-01-07T16:00:00", "pos": 14353.000000000018, "stamp": "Tue 07 16:00", "price": 99.54064046045184}, {"date": "2025-01-08T09:00:00", "pos": 14353.041666666686, "stamp": "Wed 08 09:00", "price": 99.5156469425405}, {"date": "2025-01-08T10:00:00", "pos": 14353.083333333354, "stamp": "Wed 08 10:00", "price": 99.16836938667734}, {"date": "2025-01-08T11:00:00", "pos": 14353.125000000022, "stamp": "Wed 08 11:00", "price": 98.98115296418973}, {"date": "2025-01-08T12:00:00", "pos": 14353.16666666669, "stamp": "Wed 08 12:00", "price": 98.83624282706619}, {"date": "2025-01-08T13:00:00", "pos": 14353.208333333358, "stamp": "Wed 08 13:00", "price": 98.62473918623488}, {"date": "2025-01-08T14:00:00", "pos": 14353.250000000025, "stamp": "Wed 08 14:00", "price": 98.78846960816449}, {"date": "2025-01-08T15:00:00", "pos": 14353.291666666693, "stamp": "Wed 08 15:00", "price": 98.76977310830377}, {"date": "2025-01-08T16:00:00", "pos": 14353.333333333361, "stamp": "Wed 08 16:00", "price": 98.59511913344731}, {"date": "2025-01-10T09:00:00", "pos": 14353.37500000003, "stamp": "Fri 10 09:00", "price": 98.7162840043802}, {"date": "2025-01-10T10:00:00", "pos": 14353.416666666697, "stamp": "Fri 10 10:00", "price": 98.9620447009034}, {"date": "2025-01-10T11:00:00", "pos": 14353.458333333365, "stamp": "Fri 10 11:00", "price": 98.47425384392638}, {"date": "2025-01-10T12:00:00", "pos": 14353.500000000033, "stamp": "Fri 10 12:00", "price": 98.39840992102708}, {"date": "2025-01-10T13:00:00", "pos": 14353.5416666667, "stamp": "Fri 10 13:00", "price": 98.10889797992013}, {"date": "2025-01-10T14:00:00", "pos": 14353.583333333369, "stamp": "Fri 10 14:00", "price": 98.0579337750481}, {"date": "2025-01-10T15:00:00", "pos": 14353.625000000036, "stamp": "Fri 10 15:00", "price": 97.67862056081562}, {"date": "2025-01-10T16:00:00", "pos": 14353.666666666704, "stamp": "Fri 10 16:00", "price": 97.684683588261}, {"date": "2025-01-13T09:00:00", "pos": 14353.708333333372, "stamp": "Mon 13 09:00", "price": 97.67358101838181}, {"date": "2025-01-13T10:00:00", "pos": 14353.75000000004, "stamp": "Mon 13 10:00", "price": 97.58440374445621}, {"date": "2025-01-13T11:00:00", "pos": 14353.791666666708, "stamp": "Mon 13 11:00", "price": 97.27761989494572}, {"date": "2025-01-13T12:00:00", "pos": 14353.833333333376, "stamp": "Mon 13 12:00", "price": 97.16199853782427}, {"date": "2025-01-13T13:00:00", "pos": 14353.875000000044, "stamp": "Mon 13 13:00", "price": 96.84389144637173}, {"date": "2025-01-13T14:00:00", "pos": 14353.916666666712, "stamp": "Mon 13 14:00", "price": 96.45016038025787}, {"date": "2025-01-13T15:00:00", "pos": 14353.95833333338, "stamp": "Mon 13 15:00", "price": 96.51520224009872}, {"date": "2025-01-13T16:00:00", "pos": 14354.000000000047, "stamp": "Mon 13 16:00", "price": 96.19399483926684}]}};
+      var embedOpt = {"mode": "vega-lite"};
+
+      function showError(el, error){
+          el.innerHTML = ('<div style="color:red;">'
+                          + '<p>JavaScript Error: ' + error.message + '</p>'
+                          + "<p>This usually means there's a typo in your chart specification. "
+                          + "See the javascript console for the full traceback.</p>"
+                          + '</div>');
+          throw error;
+      }
+      const el = document.getElementById('vis');
+      vegaEmbed("#vis", spec, embedOpt)
+        .catch(error => showError(el, error));
+    })(vegaEmbed);
+
+  </script>
+</body>
+</html>

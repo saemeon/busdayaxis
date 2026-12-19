@@ -1,0 +1,138 @@
+
+
+.. _sphx_glr_generated_gallery_bokeh:
+
+Bokeh and hvPlot
+----------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On a price chart, every weekend is a flat plateau (or a long straight line) that takes two sevenths of the width. busdayaxis plots the business time BusdayMap().to_busday(dates) on a linear axis: the weekends are gone, and the ticks follow zoom (``zoom_ticker``).">
+
+.. only:: html
+
+  .. image:: /generated/gallery/bokeh/images/thumb/sphx_glr_plot_bokeh_1_remove_weekend_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/bokeh/plot_bokeh_1_remove_weekend`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Remove weekends</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On an intraday chart, the nights and the weekend take most of the width. busdayaxis leaves the off-hours out. 15-minute prices, trading 09:00 to 17:00. Zoom in to see hourly ticks.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/bokeh/images/thumb/sphx_glr_plot_bokeh_2_business_hours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/bokeh/plot_bokeh_2_business_hours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Business hours</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A chart without weekends still shows exchange holidays, and an intraday chart shows the lunch break. busdayaxis leaves out the holiday, the weekend and the lunch breaks. Trading from 09:00 to 12:00 and 13:30 to 17:00; Monday 20 January is a holiday. The ticks are fixed (``fixed_ticker``, plain values): they do not change when you zoom.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/bokeh/images/thumb/sphx_glr_plot_bokeh_3_lunch_and_holiday_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/bokeh/plot_bokeh_3_lunch_and_holiday`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A holiday next to the weekend, and a lunch break</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Gaps in the data (nights, a weekend, a trading halt) show as long straight lines. Data mode (``BusdayMap(data=dates)``) leaves out the gaps the data shows; each keeps one step. With spacing=&quot;equal&quot; every data point gets the same width, as on a category axis, so the busier mornings get more room; pan and zoom work, and the ticks follow. Prices every 30 minutes in the morning and every hour in the afternoon; no data on Thursday 9 January.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/bokeh/images/thumb/sphx_glr_plot_bokeh_4_data_gaps_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/bokeh/plot_bokeh_4_data_gaps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Gaps in the data, and equal width per data point</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="hvPlot draws gaps in the data (nights, a weekend, a trading halt) as long lines and has no option to skip them (people ask for a skip_missing_data=True). With busdayaxis, plot a column of business time from BusdayMap(data=dates, spacing=&quot;equal&quot;) as x: every data point gets the same width. hover_cols=[&quot;date&quot;] shows the real date.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/bokeh/images/thumb/sphx_glr_plot_bokeh_5_hvplot_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/bokeh/plot_bokeh_5_hvplot`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">hvPlot: skip the missing data</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The usual way to drop the gaps in Bokeh is to plot against the row number and write the dates into the labels. Bokeh then puts ticks at round row numbers (0, 20, 40, ...), so the labels land on arbitrary times (Wed 13:45), and zoomed in, ticks between two rows show bare numbers. busdayaxis puts ticks at day starts and round business hours that follow zoom (``zoom_ticker``). 15-minute prices, 09:00 to 17:00.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/bokeh/images/thumb/sphx_glr_plot_bokeh_6_tick_labels_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/bokeh/plot_bokeh_6_tick_labels`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Date labels on an axis without gaps</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /generated/gallery/bokeh/plot_bokeh_1_remove_weekend
+   /generated/gallery/bokeh/plot_bokeh_2_business_hours
+   /generated/gallery/bokeh/plot_bokeh_3_lunch_and_holiday
+   /generated/gallery/bokeh/plot_bokeh_4_data_gaps
+   /generated/gallery/bokeh/plot_bokeh_5_hvplot
+   /generated/gallery/bokeh/plot_bokeh_6_tick_labels
+

@@ -1,0 +1,140 @@
+
+
+.. _sphx_glr_generated_gallery_matplotlib_other_libraries:
+
+Matplotlib: seaborn, pandas, mplfinance, Prophet
+------------------------------------------------
+
+seaborn (also ``seaborn.objects``), pandas ``.plot``, mplfinance and Prophet draw on Matplotlib axes, so ``ax.set_xscale("busday", ...)`` applies. Set the scale after the library has drawn.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="With data=&quot;auto&quot;, the busday scale takes the times from the plotted candles and leaves out every stretch without data, also gaps that no calendar knows about. Each gap keeps the width of one candle.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_other_libraries/images/thumb/sphx_glr_plot_mplfinance_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_other_libraries/plot_mplfinance`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">mplfinance: gaps in the data itself</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On a date axis, the nights and the weekend take most of the width of an intraday chart. The busday scale with the business hours gives each trading hour the same width.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_other_libraries/images/thumb/sphx_glr_plot_pandas_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_other_libraries/plot_pandas`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">pandas .plot: nights in an intraday chart</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="model.plot draws on a date axis, so a forecast of weekday data runs straight across every weekend. model.plot returns a Matplotlib figure, or draws on the axes you pass: set the busday scale on them. For the plotly figure of prophet.plot.plot_plotly, use busdayaxis.plotly.rangebreaks.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_other_libraries/images/thumb/sphx_glr_plot_prophet_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_other_libraries/plot_prophet`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Prophet: a forecast drawn across weekends</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On a date axis, seaborn draws a straight line across each weekend of daily data, which looks like a price move that never happened. Set the busday scale after seaborn has drawn: weekends take no width.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_other_libraries/images/thumb/sphx_glr_plot_seaborn_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_other_libraries/plot_seaborn`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">seaborn: weekends in a daily price chart</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="sns.histplot makes bins of equal calendar time, so most bins cover nights or the weekend and stay empty. Set the busday scale before histplot: seaborn computes the bins on the axis scale, so every bin covers the same business time. Set after histplot, the scale only squeezes the empty bins to zero width.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_other_libraries/images/thumb/sphx_glr_plot_seaborn_histogram_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_other_libraries/plot_seaborn_histogram`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Histogram of events in business time (seaborn)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On a date axis, so.Plot draws long straight lines across each night and weekend. The scale busdayaxis.seaborn.Busday, set like so.Temporal, puts the busday scale on the axes.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_other_libraries/images/thumb/sphx_glr_plot_seaborn_objects_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_other_libraries/plot_seaborn_objects`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">seaborn.objects: nights and a weekend in an intraday chart</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /generated/gallery/matplotlib_other_libraries/plot_mplfinance
+   /generated/gallery/matplotlib_other_libraries/plot_pandas
+   /generated/gallery/matplotlib_other_libraries/plot_prophet
+   /generated/gallery/matplotlib_other_libraries/plot_seaborn
+   /generated/gallery/matplotlib_other_libraries/plot_seaborn_histogram
+   /generated/gallery/matplotlib_other_libraries/plot_seaborn_objects
+

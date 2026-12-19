@@ -1,0 +1,102 @@
+
+
+.. _sphx_glr_generated_gallery_matplotlib_weekends_holidays:
+
+Matplotlib: weekends and holidays
+---------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="By default, the busday scale collapses weekends (Sat–Sun) to zero width: Friday 24:00 meets Monday 00:00.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_weekends_holidays/images/thumb/sphx_glr_plot_0_remove_weekend_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_weekends_holidays/plot_0_remove_weekend`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Remove Weekends</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Pass the dates to collapse as holidays, in any form that np.is_busday accepts.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_weekends_holidays/images/thumb/sphx_glr_plot_1_holidayday_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_weekends_holidays/plot_1_holidayday`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Exclude Extra Days or Holidays</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A weekmask string sets the business days, in the format of np.is_busday. Here the work week is Sun–Thu, as in parts of the Middle East.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_weekends_holidays/images/thumb/sphx_glr_plot_1_weekmask_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_weekends_holidays/plot_1_weekmask`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Custom Work Week</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="busdayaxis.holidays_from_exchange builds the holidays list from a calendar of pandas_market_calendars or exchange_calendars (duck-typed). Needs pandas_market_calendars.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_weekends_holidays/images/thumb/sphx_glr_plot_1b_holidays_from_exchange_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_weekends_holidays/plot_1b_holidays_from_exchange`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Holidays from Exchange Calendar</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /generated/gallery/matplotlib_weekends_holidays/plot_0_remove_weekend
+   /generated/gallery/matplotlib_weekends_holidays/plot_1_holidayday
+   /generated/gallery/matplotlib_weekends_holidays/plot_1_weekmask
+   /generated/gallery/matplotlib_weekends_holidays/plot_1b_holidays_from_exchange
+

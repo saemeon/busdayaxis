@@ -1,0 +1,120 @@
+
+
+.. _sphx_glr_generated_gallery_altair:
+
+Altair
+------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="busdayaxis plots BusdayMap().to_busday(dates) on a quantitative axis, labelled by busdayaxis.altair.x: the weekends are cut out. Hourly prices that do not move on Saturday and Sunday. Drag to pan, scroll to zoom.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/altair/images/thumb/sphx_glr_plot_altair_1_remove_weekend_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/altair/plot_altair_1_remove_weekend`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Weekends as flat plateaus</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="BusdayMap(bushours=(9, 17)) cuts out the nights and the weekend; ticks and labels are in business time. Intraday prices, trading hours 09:00 to 17:00.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/altair/images/thumb/sphx_glr_plot_altair_2_business_hours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/altair/plot_altair_2_business_hours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Nights take most of the width</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="busdayaxis.holidays_from_exchange reads the holidays from an exchange calendar; BusdayMap(weekmask=..., holidays=...) with the exchange&#x27;s trading week cuts out the weekends and the holidays. Hourly prices around Christmas and New Year 2024/25; the NYSE was closed on 25 December, 1 January and 9 January (a national day of mourning).">
+
+.. only:: html
+
+  .. image:: /generated/gallery/altair/images/thumb/sphx_glr_plot_altair_3_holidays_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/altair/plot_altair_3_holidays`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Holidays next to the weekends</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Data mode, BusdayMap(data=dates), cuts out what the data leaves out; each gap keeps one step. Hourly prices; no data at night, at the weekend and on Thursday 9 January (a trading halt).">
+
+.. only:: html
+
+  .. image:: /generated/gallery/altair/images/thumb/sphx_glr_plot_altair_4_data_gaps_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/altair/plot_altair_4_data_gaps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Gaps in the data drawn as long lines</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On a category axis every data point takes the same width, so the gaps vanish. BusdayMap(data=dates, spacing=&quot;equal&quot;) gives this on a quantitative axis, with sparse date labels, pan and zoom. Altair&#x27;s temporal axis cannot leave out time. The usual workaround, an ordinal axis of date strings, makes every entry a label and stops pan and zoom: scale bindings need a continuous scale.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/altair/images/thumb/sphx_glr_plot_altair_5_ordinal_workaround_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/altair/plot_altair_5_ordinal_workaround`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Equal width per data point, with pan and zoom</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /generated/gallery/altair/plot_altair_1_remove_weekend
+   /generated/gallery/altair/plot_altair_2_business_hours
+   /generated/gallery/altair/plot_altair_3_holidays
+   /generated/gallery/altair/plot_altair_4_data_gaps
+   /generated/gallery/altair/plot_altair_5_ordinal_workaround
+
