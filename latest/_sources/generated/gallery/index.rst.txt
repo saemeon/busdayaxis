@@ -1,0 +1,1706 @@
+:orphan:
+
+Examples
+========
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Matplotlib: weekends and holidays
+---------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="By default, the busday scale collapses weekends (Sat–Sun) to zero width: Friday 24:00 meets Monday 00:00.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_weekends_holidays/images/thumb/sphx_glr_plot_0_remove_weekend_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_weekends_holidays/plot_0_remove_weekend`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Remove Weekends</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Pass the dates to collapse as holidays, in any form that np.is_busday accepts.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_weekends_holidays/images/thumb/sphx_glr_plot_1_holidayday_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_weekends_holidays/plot_1_holidayday`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Exclude Extra Days or Holidays</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A weekmask string sets the business days, in the format of np.is_busday. Here the work week is Sun–Thu, as in parts of the Middle East.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_weekends_holidays/images/thumb/sphx_glr_plot_1_weekmask_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_weekends_holidays/plot_1_weekmask`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Custom Work Week</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="busdayaxis.holidays_from_exchange builds the holidays list from a calendar of pandas_market_calendars or exchange_calendars (duck-typed). Needs pandas_market_calendars.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_weekends_holidays/images/thumb/sphx_glr_plot_1b_holidays_from_exchange_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_weekends_holidays/plot_1b_holidays_from_exchange`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Holidays from Exchange Calendar</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Matplotlib: business hours
+--------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A bushours tuple sets the same business hours for every day. The axis collapses all other hours; the default weekmask still collapses weekends.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_business_hours/images/thumb/sphx_glr_plot_2_bushours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_business_hours/plot_2_bushours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Uniform Business Hours For All Busdays</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A list of (start, end) tuples in bushours sets several sessions per day. The axis collapses the gaps between them, such as a lunch break.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_business_hours/images/thumb/sphx_glr_plot_2b_lunchbreak_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_business_hours/plot_2b_lunchbreak`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Multiple Intervals Per Day (Lunch Break)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A bushours dict that maps a weekday name to (start, end) gives each weekday its own business hours. The width of a day is proportional to its business hours. Boundaries can be hours, ISO time strings or datetime.time objects.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_business_hours/images/thumb/sphx_glr_plot_3_per_day_bushours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_business_hours/plot_3_per_day_bushours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Per-Day Business Hours</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Matplotlib: ticks and gap marks
+-------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="MidBusdayLocator places one tick in the middle of each business day. Use it on the minor ticks to centre day labels in the business day, not at 12:00.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_ticks/images/thumb/sphx_glr_plot_4_mid_busday_locator_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_ticks/plot_4_mid_busday_locator`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Centring Day Labels with MidBusdayLocator</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="MidBusdayLocator marks the middle of each business day, also when the business hours differ between weekdays.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_ticks/images/thumb/sphx_glr_plot_5_mid_busday_locator_mixed_bushours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_ticks/plot_5_mid_busday_locator_mixed_bushours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">MidBusdayLocator with Mixed Bushours</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="busdayaxis.mark_gaps marks every gap that the axis collapses (between sessions, nights, weekends, holidays), so the reader sees that time is left out. Styles:">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_ticks/images/thumb/sphx_glr_plot_8_mark_gaps_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_ticks/plot_8_mark_gaps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Mark Gap Boundaries</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The busdayaxis locators on the same data:">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_ticks/images/thumb/sphx_glr_plot_9_locators_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_ticks/plot_9_locators`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Locator Showcase</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Matplotlib: gaps in the data
+----------------------------
+
+Data mode leaves out the time without data as well, for example a trading halt.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="In data mode, the axis takes the time to collapse from the data, not from settings. A step between two data points that is clearly larger than the typical step is a gap: the axis cuts it to one typical step.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_data_gaps/images/thumb/sphx_glr_plot_9b_data_mode_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_data_gaps/plot_9b_data_mode`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Leave Out the Time Without Data</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Daily data often misses days that no calendar setting names, such as a local holiday. On the default busday scale, each such day is an empty slot; in data mode, the slot is gone.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_data_gaps/images/thumb/sphx_glr_plot_9c_data_mode_bars_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_data_gaps/plot_9c_data_mode_bars`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Data Mode with Bars and Unknown Holidays</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="In data mode the axis leaves out the gaps that the data shows. It knows only the data it was set with: after new points arrive, set the scale again, or their nights and halts stay in. For the other libraries, make the map again from all dates (``BusdayMap(data=dates)``) and set the axis again with it. Hourly prices, 09:00 to 17:00; the new data has a halt on Thursday afternoon.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_data_gaps/images/thumb/sphx_glr_plot_9e_new_data_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_data_gaps/plot_9e_new_data`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">New Data Arrives</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The busday scale can learn the time to leave out in two ways:">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_data_gaps/images/thumb/sphx_glr_plot_9f_calendar_vs_data_mode_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_data_gaps/plot_9f_calendar_vs_data_mode`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Calendar or Data Mode</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Matplotlib: other chart types
+-----------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="In a heatmap on a date axis, the nights and the weekend take three quarters of the width and stay empty. The busday scale with bushours=(9, 17) gives every half hour of trading the same width.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_chart_types/images/thumb/sphx_glr_plot_heatmap_business_hours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_chart_types/plot_heatmap_business_hours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Heatmap by business hour</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="With time going down the page, as in a log viewer, a date axis gives most of the height to the nights, and the orders of one day crowd into a thin band. The busday scale on the y axis gives each trading day the same height.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_chart_types/images/thumb/sphx_glr_plot_time_on_y_axis_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_chart_types/plot_time_on_y_axis`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Time on the y axis</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Matplotlib: financial charts
+----------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Candlestick with Volume Overlay">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_financial/images/thumb/sphx_glr_plot_candles_volume_overlay_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_financial/plot_candles_volume_overlay`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Candlestick with Volume Overlay</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Candlestick with Volume Panel">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_financial/images/thumb/sphx_glr_plot_candles_volume_panel_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_financial/plot_candles_volume_panel`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Candlestick with Volume Panel</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A candlestick chart on a dark background, as on trading platforms.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_financial/images/thumb/sphx_glr_plot_dark_theme_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_financial/plot_dark_theme`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Dark Theme</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Multi-Panel Financial Chart">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_financial/images/thumb/sphx_glr_plot_stock_macd_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_financial/plot_stock_macd`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Multi-Panel Financial Chart</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Multi-Pane Stock Chart">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_financial/images/thumb/sphx_glr_plot_stock_multipane_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_financial/plot_stock_multipane`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Multi-Pane Stock Chart</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Chart with Stochastic Oscillator">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_financial/images/thumb/sphx_glr_plot_stock_stochastic_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_financial/plot_stock_stochastic`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Chart with Stochastic Oscillator</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="pandas groups daily prices into weeks or months. On a busday axis, a candle fills the business days of its period: place its edges in business time with BusdayMap.to_busday and BusdayMap.from_busday. A week with a holiday then gets a narrower candle. Daily prices on NYSE trading days, January to June 2025.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_financial/images/thumb/sphx_glr_plot_weekly_monthly_candles_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_financial/plot_weekly_monthly_candles`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Weekly and Monthly Candles</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Matplotlib: seaborn, pandas, mplfinance, Prophet
+------------------------------------------------
+
+seaborn (also ``seaborn.objects``), pandas ``.plot``, mplfinance and Prophet draw on Matplotlib axes, so ``ax.set_xscale("busday", ...)`` applies. Set the scale after the library has drawn.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="With data=&quot;auto&quot;, the busday scale takes the times from the plotted candles and leaves out every stretch without data, also gaps that no calendar knows about. Each gap keeps the width of one candle.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_other_libraries/images/thumb/sphx_glr_plot_mplfinance_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_other_libraries/plot_mplfinance`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">mplfinance: gaps in the data itself</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On a date axis, the nights and the weekend take most of the width of an intraday chart. The busday scale with the business hours gives each trading hour the same width.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_other_libraries/images/thumb/sphx_glr_plot_pandas_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_other_libraries/plot_pandas`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">pandas .plot: nights in an intraday chart</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="model.plot draws on a date axis, so a forecast of weekday data runs straight across every weekend. model.plot returns a Matplotlib figure, or draws on the axes you pass: set the busday scale on them. For the plotly figure of prophet.plot.plot_plotly, use busdayaxis.plotly.rangebreaks.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_other_libraries/images/thumb/sphx_glr_plot_prophet_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_other_libraries/plot_prophet`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Prophet: a forecast drawn across weekends</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On a date axis, seaborn draws a straight line across each weekend of daily data, which looks like a price move that never happened. Set the busday scale after seaborn has drawn: weekends take no width.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_other_libraries/images/thumb/sphx_glr_plot_seaborn_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_other_libraries/plot_seaborn`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">seaborn: weekends in a daily price chart</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="sns.histplot makes bins of equal calendar time, so most bins cover nights or the weekend and stay empty. Set the busday scale before histplot: seaborn computes the bins on the axis scale, so every bin covers the same business time. Set after histplot, the scale only squeezes the empty bins to zero width.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_other_libraries/images/thumb/sphx_glr_plot_seaborn_histogram_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_other_libraries/plot_seaborn_histogram`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Histogram of events in business time (seaborn)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On a date axis, so.Plot draws long straight lines across each night and weekend. The scale busdayaxis.seaborn.Busday, set like so.Temporal, puts the busday scale on the axes.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_other_libraries/images/thumb/sphx_glr_plot_seaborn_objects_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_other_libraries/plot_seaborn_objects`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">seaborn.objects: nights and a weekend in an intraday chart</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Matplotlib: artists, internals and limits
+-----------------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Most standard Matplotlib artists work on the busday scale.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_internals/images/thumb/sphx_glr_plot_6_artists_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_internals/plot_6_artists`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Multiple Different Artists</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Matplotlib stores dates as floats: days since 1970-01-01. busdayaxis counts only business time: a position is the business hours since 1970-01-01, divided by 24. One unit is 24 hours of business time, as one unit on a date axis is 24 hours.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_internals/images/thumb/sphx_glr_plot_7_under_the_hood_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_internals/plot_7_under_the_hood`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Under the Hood</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="If a non-linear x scale (such as &quot;busday&quot; or &quot;log&quot;) is set before Axes.vlines, Matplotlib can expand the axis limits too far and try to make a very large number of ticks. The cause seems to be the autoscaling of the LineCollection of vlines; it is not specific to busday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_internals/images/thumb/sphx_glr_plot_9d_known_limitations_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_internals/plot_9d_known_limitations`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Problem with Non-Linear Scales and vlines</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+plotly
+------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="rangebreaks from a BusdayMap cut the weekends out of plotly&#x27;s date axis. Hourly prices that do not move on Saturday and Sunday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_1_remove_weekend_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_1_remove_weekend`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Remove weekends</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="busdayaxis cuts the nights and the weekend out of plotly&#x27;s date axis and labels it with its own ticks. 15-minute prices that move only from 09:00 to 17:00, Monday to Friday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_2_business_hours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_2_business_hours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Business hours</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="busdayaxis cuts the lunch breaks, nights, weekend and holiday out of plotly&#x27;s date axis; its ticks skip the holiday. Trading from 09:00 to 12:00 and 13:30 to 17:00; Monday 20 January is a holiday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_3_lunch_and_holiday_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_3_lunch_and_holiday`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A lunch break and a holiday</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Data mode (``BusdayMap(data=dates)``) cuts out the nights, the weekend and the halt, as far as the data shows them; each gap keeps one step. With spacing=&quot;equal&quot; every data point gets the same width, on a numeric axis. Hourly prices, 09:00 to 17:00 on weekdays; no data on Thursday 9 January (a halt).">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_4_data_gaps_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_4_data_gaps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Gaps in the data: a trading halt</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="BusdayMap(bushours=(9.5, 16)) cuts exactly the closed time. The usual plotly recipe (``pattern=&quot;hour&quot;`` with bounds [16, 9]) cuts whole hours only: it leaves an empty half hour before each 09:30 open.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_5_half_hour_open_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_5_half_hour_open`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A session that opens at a half hour (09:30 to 16:00)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="tickvals puts the ticks on business days only, evenly spaced. With rangebreaks alone, plotly places its ticks in calendar time: a tick on a cut-out day (a weekend or holiday) moves to the edge of the break, crowds its neighbours and names a date that is not on the axis.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_6_tick_labels_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_6_tick_labels`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Tick labels on an axis with the weekends and holidays cut out</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="tickvals labels the axis once; when you zoom in, plotly keeps those ticks. zoom_ticks gives a script that labels the axis again after each zoom and pan, with the ticks of BusdayMap.ticks for the new view: months, days, hours or minutes.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_7_zoom_ticks_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_7_zoom_ticks`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Ticks that follow zoom and pan</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On a calendar axis, a task of five working days that crosses a weekend is drawn seven days long. rangebreaks cut the weekends and the holiday (Monday 20 January) out of the axis of px.timeline, so each bar is as long as its working days.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_8_gantt_working_days_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_8_gantt_working_days`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Gantt chart in working days</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A busday axis joins Friday&#x27;s close to Monday&#x27;s open; a reader may not see that time is left out there. busday_map.gaps(start, end) gives the date of each join: each session close and, in data mode, the middle of each data gap. A dotted line marks each join: on a date axis with rangebreaks at the date, on a numeric axis at the position, busday_map.to_busday(gaps).">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_9_gap_marks_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_9_gap_marks`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Mark where time is left out</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Charts that share an x axis need one map. In data mode, make it from the dates of all series (``np.union1d``): a gap is then left out only where every series has one. Two assets, hourly from 09:00 to 17:00; asset A has a halt on Wednesday afternoon, asset B has no data on Thursday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_9b_linked_charts_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_9b_linked_charts`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Linked charts with different data</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="go.Candlestick takes the same rangebreaks as a line: hourly candles without nights, lunch breaks, the weekend or a holiday. Hourly prices, 09:00 to 12:00 and 13:00 to 17:00; Thursday 9 January is a holiday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotly/images/thumb/sphx_glr_plot_plotly_9c_candlesticks_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotly/plot_plotly_9c_candlesticks`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Candlesticks in business hours</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Altair
+------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="busdayaxis plots BusdayMap().to_busday(dates) on a quantitative axis, labelled by busdayaxis.altair.x: the weekends are cut out. Hourly prices that do not move on Saturday and Sunday. Drag to pan, scroll to zoom.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/altair/images/thumb/sphx_glr_plot_altair_1_remove_weekend_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/altair/plot_altair_1_remove_weekend`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Weekends as flat plateaus</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="BusdayMap(bushours=(9, 17)) cuts out the nights and the weekend; ticks and labels are in business time. Intraday prices, trading hours 09:00 to 17:00.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/altair/images/thumb/sphx_glr_plot_altair_2_business_hours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/altair/plot_altair_2_business_hours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Nights take most of the width</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="busdayaxis.holidays_from_exchange reads the holidays from an exchange calendar; BusdayMap(weekmask=..., holidays=...) with the exchange&#x27;s trading week cuts out the weekends and the holidays. Hourly prices around Christmas and New Year 2024/25; the NYSE was closed on 25 December, 1 January and 9 January (a national day of mourning).">
+
+.. only:: html
+
+  .. image:: /generated/gallery/altair/images/thumb/sphx_glr_plot_altair_3_holidays_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/altair/plot_altair_3_holidays`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Holidays next to the weekends</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Data mode, BusdayMap(data=dates), cuts out what the data leaves out; each gap keeps one step. Hourly prices; no data at night, at the weekend and on Thursday 9 January (a trading halt).">
+
+.. only:: html
+
+  .. image:: /generated/gallery/altair/images/thumb/sphx_glr_plot_altair_4_data_gaps_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/altair/plot_altair_4_data_gaps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Gaps in the data drawn as long lines</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On a category axis every data point takes the same width, so the gaps vanish. BusdayMap(data=dates, spacing=&quot;equal&quot;) gives this on a quantitative axis, with sparse date labels, pan and zoom. Altair&#x27;s temporal axis cannot leave out time. The usual workaround, an ordinal axis of date strings, makes every entry a label and stops pan and zoom: scale bindings need a continuous scale.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/altair/images/thumb/sphx_glr_plot_altair_5_ordinal_workaround_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/altair/plot_altair_5_ordinal_workaround`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Equal width per data point, with pan and zoom</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Bokeh and hvPlot
+----------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On a price chart, every weekend is a flat plateau (or a long straight line) that takes two sevenths of the width. busdayaxis plots the business time BusdayMap().to_busday(dates) on a linear axis: the weekends are gone, and the ticks follow zoom (``zoom_ticker``).">
+
+.. only:: html
+
+  .. image:: /generated/gallery/bokeh/images/thumb/sphx_glr_plot_bokeh_1_remove_weekend_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/bokeh/plot_bokeh_1_remove_weekend`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Remove weekends</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On an intraday chart, the nights and the weekend take most of the width. busdayaxis leaves the off-hours out. 15-minute prices, trading 09:00 to 17:00. Zoom in to see hourly ticks.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/bokeh/images/thumb/sphx_glr_plot_bokeh_2_business_hours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/bokeh/plot_bokeh_2_business_hours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Business hours</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A chart without weekends still shows exchange holidays, and an intraday chart shows the lunch break. busdayaxis leaves out the holiday, the weekend and the lunch breaks. Trading from 09:00 to 12:00 and 13:30 to 17:00; Monday 20 January is a holiday. The ticks are fixed (``fixed_ticker``, plain values): they do not change when you zoom.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/bokeh/images/thumb/sphx_glr_plot_bokeh_3_lunch_and_holiday_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/bokeh/plot_bokeh_3_lunch_and_holiday`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A holiday next to the weekend, and a lunch break</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Gaps in the data (nights, a weekend, a trading halt) show as long straight lines. Data mode (``BusdayMap(data=dates)``) leaves out the gaps the data shows; each keeps one step. With spacing=&quot;equal&quot; every data point gets the same width, as on a category axis, so the busier mornings get more room; pan and zoom work, and the ticks follow. Prices every 30 minutes in the morning and every hour in the afternoon; no data on Thursday 9 January.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/bokeh/images/thumb/sphx_glr_plot_bokeh_4_data_gaps_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/bokeh/plot_bokeh_4_data_gaps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Gaps in the data, and equal width per data point</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="hvPlot draws gaps in the data (nights, a weekend, a trading halt) as long lines and has no option to skip them (people ask for a skip_missing_data=True). With busdayaxis, plot a column of business time from BusdayMap(data=dates, spacing=&quot;equal&quot;) as x: every data point gets the same width. hover_cols=[&quot;date&quot;] shows the real date.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/bokeh/images/thumb/sphx_glr_plot_bokeh_5_hvplot_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/bokeh/plot_bokeh_5_hvplot`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">hvPlot: skip the missing data</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The usual way to drop the gaps in Bokeh is to plot against the row number and write the dates into the labels. Bokeh then puts ticks at round row numbers (0, 20, 40, ...), so the labels land on arbitrary times (Wed 13:45), and zoomed in, ticks between two rows show bare numbers. busdayaxis puts ticks at day starts and round business hours that follow zoom (``zoom_ticker``). 15-minute prices, 09:00 to 17:00.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/bokeh/images/thumb/sphx_glr_plot_bokeh_6_tick_labels_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/bokeh/plot_bokeh_6_tick_labels`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Date labels on an axis without gaps</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+bqplot
+------
+
+The pages are static HTML: pan and zoom work, but the busdayaxis ticks stay fixed, because Python recomputes them and no kernel runs here.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="busdayaxis puts BusdayMap().to_busday(dates) on a LinearScale as x, and busdayaxis.bqplot labels the axis: the weekends are cut out. Hourly prices that do not move on Saturday and Sunday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/bqplot/images/thumb/sphx_glr_plot_bqplot_1_remove_weekend_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/bqplot/plot_bqplot_1_remove_weekend`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Remove weekends</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="busdayaxis cuts out the nights and the weekend. 15-minute prices that move only from 09:00 to 17:00, Monday to Friday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/bqplot/images/thumb/sphx_glr_plot_bqplot_2_business_hours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/bqplot/plot_bqplot_2_business_hours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Business hours</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Without the weekends, the exchange holidays and the lunch break still show as plateaus. busdayaxis cuts out the lunch breaks, nights, weekend and holiday; its ticks skip the holiday. Trading from 09:00 to 12:00 and 13:30 to 17:00; Monday 20 January is a holiday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/bqplot/images/thumb/sphx_glr_plot_bqplot_3_lunch_and_holiday_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/bqplot/plot_bqplot_3_lunch_and_holiday`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A lunch break and a holiday</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+dygraphs
+--------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On a daily or hourly price chart, every weekend shows as a flat plateau or a long straight line. With busdayaxis the x values are BusdayMap().to_busday(dates), and busdayaxis.dygraphs.axis labels them: the weekends are gone.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/dygraphs/images/thumb/sphx_glr_plot_dygraphs_1_remove_weekend_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/dygraphs/plot_dygraphs_1_remove_weekend`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Remove weekends</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On an intraday chart, the nights and the weekend take most of the width. busdayaxis cuts them out; its ticks follow zoom. 15-minute prices that move only from 09:00 to 17:00, Monday to Friday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/dygraphs/images/thumb/sphx_glr_plot_dygraphs_2_business_hours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/dygraphs/plot_dygraphs_2_business_hours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Business hours</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Without the weekends, the exchange holidays and the lunch break still show as plateaus. busdayaxis cuts them out; its ticks skip the holiday. Trading from 09:00 to 12:00 and 13:30 to 17:00; Monday 20 January is a holiday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/dygraphs/images/thumb/sphx_glr_plot_dygraphs_3_lunch_and_holiday_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/dygraphs/plot_dygraphs_3_lunch_and_holiday`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A lunch break and a holiday</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Gaps in the data (a halt, a missing day, nights without quotes) show as long straight lines. Data mode (``BusdayMap(data=dates)``) cuts out the nights, the weekend and the halt, as far as the data shows them; each gap keeps one step. With spacing=&quot;equal&quot; every data point gets the same width. Hourly prices, 09:00 to 17:00 on weekdays; no data on Thursday 9 January (a halt).">
+
+.. only:: html
+
+  .. image:: /generated/gallery/dygraphs/images/thumb/sphx_glr_plot_dygraphs_4_data_gaps_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/dygraphs/plot_dygraphs_4_data_gaps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Gaps in the data: a trading halt</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A common way to cut off-time is to plot against the row number and label the axis with the date of each row. The gaps are gone, but the ticks fall on round row numbers: their times shift from day to day (14:00, then 11:00 and 16:00 the next day), and no tick marks a day start. busdayaxis puts its ticks on day starts and round hours, and they follow zoom.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/dygraphs/images/thumb/sphx_glr_plot_dygraphs_5_row_number_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/dygraphs/plot_dygraphs_5_row_number`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Plot against the row number: tick labels at odd times</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+ECharts
+-------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="ECharts 6 can cut the weekends out with axis breaks, but only from a list of intervals that you write yourself. breaks(BusdayMap(), start, end) writes that list. Hourly prices that do not move on Saturday and Sunday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/echarts/images/thumb/sphx_glr_plot_echarts_1_remove_weekend_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/echarts/plot_echarts_1_remove_weekend`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Remove weekends</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="axis(BusdayMap(bushours=(9, 17)), start, end) cuts out the nights and the weekend with ECharts 6 axis breaks and labels the axis with the busdayaxis ticks. 15-minute prices that move only from 09:00 to 17:00, Monday to Friday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/echarts/images/thumb/sphx_glr_plot_echarts_2_business_hours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/echarts/plot_echarts_2_business_hours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Business hours</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="ECharts breaks have no weekmask, no repeat and no holiday calendar; busdayaxis writes one break per pause, and its ticks skip the holiday. Trading from 09:30 to 12:00 and 13:30 to 17:00; Monday 20 January is a holiday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/echarts/images/thumb/sphx_glr_plot_echarts_3_lunch_and_holiday_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/echarts/plot_echarts_3_lunch_and_holiday`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A lunch break, a holiday and a half-hour open</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Data mode (``BusdayMap(data=dates)``) cuts out the nights, the weekend and the halt, as far as the data shows them; each gap keeps one step. Hourly prices, 09:00 to 17:00 on weekdays; no data on Thursday 9 January (a halt).">
+
+.. only:: html
+
+  .. image:: /generated/gallery/echarts/images/thumb/sphx_glr_plot_echarts_4_data_gaps_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/echarts/plot_echarts_4_data_gaps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Gaps in the data: a trading halt</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="ECharts labels both edges of every break; with many breaks the labels pile up into a black band. axis hides the break marks and puts the busdayaxis ticks on the axis instead (``customValues`` with a JavaScript formatter). Half-hourly prices for three months, with a lunch break: 125 breaks.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/echarts/images/thumb/sphx_glr_plot_echarts_5_many_breaks_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/echarts/plot_echarts_5_many_breaks`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A quarter of intraday data: tick labels</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+plotnine
+--------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On a daily or hourly price chart, every weekend is a flat plateau (or a long straight line) that takes two sevenths of the width, although nothing happened. scale_x_busday(BusdayMap()) leaves the weekends out. Hourly prices that do not move on Saturday and Sunday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotnine/images/thumb/sphx_glr_plot_1_remove_weekend_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotnine/plot_1_remove_weekend`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Problem: Weekends Show as Flat Plateaus</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On an intraday chart, the nights and the weekend take most of the width, and the trading sessions shrink to narrow strips. scale_x_busday with bushours=(9, 17) leaves the off-hours and the weekend out. 15-minute prices that move only from 09:00 to 17:00.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotnine/images/thumb/sphx_glr_plot_2_business_hours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotnine/plot_2_business_hours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Problem: Nights Take Most of the Width</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="With the weekends left out, the exchange holidays still show as flat plateaus. holidays_from_exchange reads the holidays from the exchange calendar, and scale_x_busday leaves them out as well. Hourly prices that move only on NYSE trading days, around Christmas and New Year 2024/25; the NYSE was closed on 25 December, 1 January and 9 January (a national day of mourning).">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotnine/images/thumb/sphx_glr_plot_3_holidays_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotnine/plot_3_holidays`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Problem: Holidays Still Show Next to the Weekends</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="When the data itself has gaps (a trading halt, missing days, irregular timestamps), the plot draws long straight lines across the missing time. Data mode, BusdayMap(data=df[&quot;time&quot;]), takes the gaps from the data, with no schedule; scale_x_busday cuts each gap down to one step. With spacing=&quot;equal&quot; every data point gets the same width, and the axis keeps its date labels. Hourly prices, 09:00 to 17:00 on business days; no data on Thursday 9 January (a trading halt).">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotnine/images/thumb/sphx_glr_plot_4_data_gaps_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotnine/plot_4_data_gaps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Problem: Gaps in the Data Drawn as Long Lines</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A price rises during trading hours and stands still at night and over the weekend. On a date axis, geom_smooth(method=&quot;lm&quot;) fits a straight line in calendar time: the nights and the weekend weigh as much as the trading hours, so the line runs above the data in some sessions and below it in others. plotnine transforms x before the statistics, so with scale_x_busday the line is fitted in business time and follows the data. Its slope is per business hour.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/plotnine/images/thumb/sphx_glr_plot_trend_line_plotnine_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/plotnine/plot_trend_line_plotnine`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Trend line in business time</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+pyqtgraph
+---------
+
+pyqtgraph draws in a Qt window: the pictures here are PNG exports. Run an example to pan and zoom; the busdayaxis ticks follow.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="With busdayaxis the x values are BusdayMap().to_busday(dates), and BusdayAxisItem labels them: the weekends are cut out. Hourly prices that do not move on Saturday and Sunday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/pyqtgraph/images/thumb/sphx_glr_plot_pyqtgraph_1_remove_weekend_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/pyqtgraph/plot_pyqtgraph_1_remove_weekend`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Remove weekends</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="busdayaxis cuts the nights and the weekend out; its ticks follow pan and zoom. 15-minute prices that move only from 09:00 to 17:00, Monday to Friday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/pyqtgraph/images/thumb/sphx_glr_plot_pyqtgraph_2_business_hours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/pyqtgraph/plot_pyqtgraph_2_business_hours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Business hours, with a crosshair readout</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="busdayaxis cuts the lunch breaks, nights, weekend and holiday out; its ticks skip the holiday. Trading from 09:00 to 12:00 and 13:30 to 17:00; Monday 20 January is a holiday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/pyqtgraph/images/thumb/sphx_glr_plot_pyqtgraph_3_lunch_and_holiday_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/pyqtgraph/plot_pyqtgraph_3_lunch_and_holiday`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A lunch break and a holiday</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Data mode (``BusdayMap(data=dates)``) cuts out the nights, the weekend and the halt, as far as the data shows them; each gap keeps one step. With spacing=&quot;equal&quot; every data point gets the same width. Hourly prices, 09:00 to 17:00 on weekdays; no data on Thursday 9 January (a halt).">
+
+.. only:: html
+
+  .. image:: /generated/gallery/pyqtgraph/images/thumb/sphx_glr_plot_pyqtgraph_4_data_gaps_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/pyqtgraph/plot_pyqtgraph_4_data_gaps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Gaps in the data: a trading halt</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+   :includehidden:
+
+
+   /generated/gallery/matplotlib_weekends_holidays/index.rst
+   /generated/gallery/matplotlib_business_hours/index.rst
+   /generated/gallery/matplotlib_ticks/index.rst
+   /generated/gallery/matplotlib_data_gaps/index.rst
+   /generated/gallery/matplotlib_chart_types/index.rst
+   /generated/gallery/matplotlib_financial/index.rst
+   /generated/gallery/matplotlib_other_libraries/index.rst
+   /generated/gallery/matplotlib_internals/index.rst
+   /generated/gallery/plotly/index.rst
+   /generated/gallery/altair/index.rst
+   /generated/gallery/bokeh/index.rst
+   /generated/gallery/bqplot/index.rst
+   /generated/gallery/dygraphs/index.rst
+   /generated/gallery/echarts/index.rst
+   /generated/gallery/plotnine/index.rst
+   /generated/gallery/pyqtgraph/index.rst
+
+
+
+.. only:: html
+
+ .. rst-class:: sphx-glr-signature
+
+    `Gallery generated by Sphinx-Gallery <https://sphinx-gallery.github.io>`_

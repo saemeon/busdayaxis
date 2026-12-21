@@ -1,0 +1,66 @@
+
+
+.. _sphx_glr_generated_gallery_matplotlib_chart_types:
+
+Matplotlib: other chart types
+-----------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="In a heatmap on a date axis, the nights and the weekend take three quarters of the width and stay empty. The busday scale with bushours=(9, 17) gives every half hour of trading the same width.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_chart_types/images/thumb/sphx_glr_plot_heatmap_business_hours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_chart_types/plot_heatmap_business_hours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Heatmap by business hour</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="With time going down the page, as in a log viewer, a date axis gives most of the height to the nights, and the orders of one day crowd into a thin band. The busday scale on the y axis gives each trading day the same height.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_chart_types/images/thumb/sphx_glr_plot_time_on_y_axis_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_chart_types/plot_time_on_y_axis`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Time on the y axis</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /generated/gallery/matplotlib_chart_types/plot_heatmap_business_hours
+   /generated/gallery/matplotlib_chart_types/plot_time_on_y_axis
+

@@ -1,0 +1,86 @@
+
+
+.. _sphx_glr_generated_gallery_bqplot:
+
+bqplot
+------
+
+The pages are static HTML: pan and zoom work, but the busdayaxis ticks stay fixed, because Python recomputes them and no kernel runs here.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="busdayaxis puts BusdayMap().to_busday(dates) on a LinearScale as x, and busdayaxis.bqplot labels the axis: the weekends are cut out. Hourly prices that do not move on Saturday and Sunday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/bqplot/images/thumb/sphx_glr_plot_bqplot_1_remove_weekend_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/bqplot/plot_bqplot_1_remove_weekend`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Remove weekends</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="busdayaxis cuts out the nights and the weekend. 15-minute prices that move only from 09:00 to 17:00, Monday to Friday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/bqplot/images/thumb/sphx_glr_plot_bqplot_2_business_hours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/bqplot/plot_bqplot_2_business_hours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Business hours</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Without the weekends, the exchange holidays and the lunch break still show as plateaus. busdayaxis cuts out the lunch breaks, nights, weekend and holiday; its ticks skip the holiday. Trading from 09:00 to 12:00 and 13:30 to 17:00; Monday 20 January is a holiday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/bqplot/images/thumb/sphx_glr_plot_bqplot_3_lunch_and_holiday_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/bqplot/plot_bqplot_3_lunch_and_holiday`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A lunch break and a holiday</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /generated/gallery/bqplot/plot_bqplot_1_remove_weekend
+   /generated/gallery/bqplot/plot_bqplot_2_business_hours
+   /generated/gallery/bqplot/plot_bqplot_3_lunch_and_holiday
+
