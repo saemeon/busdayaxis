@@ -3,7 +3,7 @@ Matplotlib scale that compresses non-business days and off-hours, with business-
 
 ## In progress
 ## Todo
-- [ ] [Release work](#release-work)
+- [ ] [After the release](#after-the-release)
 ## Review
 - [ ] [Neutral core, ticks and plotly adapter](#neutral-core-ticks-and-plotly-adapter) (owner)
 ## Ideas
@@ -68,11 +68,7 @@ done when: each subtask is done with tests, and `sphinx-build -W -b dirhtml docs
 - [x] Docs on Sphinx and Sphinx-Gallery, gallery by library (merged into `dev` 2026-12-18, 0be041e to 026f1d9)
 - [x] CHANGELOG: version heading 0.4.0 (9fe93e9, 2026-12-18)
 - [x] Examples instead of features for four dropped ideas (owner choice 2026-12-18): weekly and monthly candles, new data in data mode, linked charts with one map, plotly candlesticks
-- [ ] Release 0.4.0: push `dev`, merge PR 5 into `main`, publish the GitHub release `v0.4.0` (it runs `publish.yml` and the docs deploy) (owner)
-- Q: Have you reviewed the docs, pushed `dev` and published the release?
-  - why: only you push and release
-  - options: done | later | drop
-  - proposed: done, after the docs review
+- [x] Release 0.4.0 (2026-12-19; docs live 2026-12-21)
 
 #### After the release
 done when: a plotly release bundles plotly.js 4.3.1 and the item below is built with tests. Owner decisions 2026-12-17 and 2026-12-18 (log).
