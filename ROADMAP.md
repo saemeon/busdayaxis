@@ -3,7 +3,6 @@ Matplotlib scale that compresses non-business days and off-hours, with business-
 
 ## In progress
 ## Todo
-- [ ] [After the release](#after-the-release)
 ## Review
 - [ ] [Neutral core, ticks and plotly adapter](#neutral-core-ticks-and-plotly-adapter) (owner)
 ## Ideas
@@ -69,7 +68,3 @@ done when: each subtask is done with tests, and `sphinx-build -W -b dirhtml docs
 - [x] CHANGELOG: version heading 0.4.0 (9fe93e9, 2026-12-18)
 - [x] Examples instead of features for four dropped ideas (owner choice 2026-12-18): weekly and monthly candles, new data in data mode, linked charts with one map, plotly candlesticks
 - [x] Release 0.4.0 (2026-12-19; docs live 2026-12-21)
-
-#### After the release
-done when: the owner has decided on the item below. Owner decisions 2026-12-17 and 2026-12-18 (log).
-- [ ] plotly compact breaks (a weekend pattern, a night pattern and the holidays, not one break per night): not built. plotly 7.3.0 bundles plotly.js 4.4.0, which draws them exactly, but VS Code draws with its own plotly.js 2.35.3, which misplaces points, so the installed plotly does not tell which plotly.js draws (log 2026-12-28). Question: drop the item, or add an opt-in parameter?
