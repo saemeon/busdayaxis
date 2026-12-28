@@ -2,10 +2,12 @@
 
 ## [Unreleased]
 
+## [0.4.1] — 2026-12-28
+
 ### Fixed
 
-- Data mode with daily data stamped 00:00: the day before a data gap gets its
-  daily tick again.
+- Data mode with daily data stamped 00:00: the day before a data gap now gets
+  its daily tick.
 
 ## [0.4.0] — 2026-12-18
 
