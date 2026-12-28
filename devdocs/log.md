@@ -320,3 +320,6 @@ plotly 7.3.0 bundles plotly.js 4.4.0: compact breaks (weekend pattern, night pat
 
 ## [2026-12-28] decision | No compact plotly breaks
 Owner: dropped, no opt-in parameter. `rangebreaks` keeps one break per collapsed interval, which never overlap and draw right in every plotly.js version tested. Look again only if VS Code's renderer bundles plotly.js 4.3.1 or newer.
+
+## [2026-12-28] done | Release 0.4.1
+PR 7 merged (016e227), `v0.4.1` published, on PyPI; the publish and docs workflows ran with the newer actions. The fix is confirmed with the package from PyPI. The plotly tests and examples also pass with plotly 7.3.0 (the lock has 7.2.0). mplfinance 0.12.10b0 imports `six` without declaring it: in a fresh environment `import mplfinance` fails until `six` is installed.
