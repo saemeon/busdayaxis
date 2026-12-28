@@ -314,3 +314,6 @@ PR 5 merged 2026-12-19 (0884d32), `v0.4.0` published, on PyPI. The docs deploy o
 
 ## [2026-12-28] done | Data mode kept no daily tick on the day before a gap
 With daily data stamped 00:00, `_gap_days` took the day before a gap for a gap day (all its time until the next point lies in the gap) and dropped its tick; 0.4.0 has the bug. A day with a data point is now never a gap day. Regression test seen failing on the 0.4.0 code.
+
+## [2026-12-28] finding | plotly compact breaks cannot be chosen from the installed plotly
+plotly 7.3.0 bundles plotly.js 4.4.0: compact breaks (weekend pattern, night patterns, holiday values) put every point on the same pixel as the explicit breaks, in 5 schedules over half a year (123 to 247 breaks become 3 or 4; without hours 26 become 2). But the installed plotly does not decide what draws the chart: the VS Code extension `ms-toolsai.jupyter-renderers` 1.3.0 bundles plotly.js 2.35.3. With 2.35.2 (plotly 5.24.1) the same breaks misplace points by up to 53 px, with 4.1.1 by up to 51 px, without an error. The automatic choice decided on 2026-12-18 would draw wrong charts in VS Code, so it is not built. Exact in all three versions: holidays without hours, and sessions from 00:00 to 17:00. JupyterLab (the extension in plotly.py) draws with the version of plotly.py.
