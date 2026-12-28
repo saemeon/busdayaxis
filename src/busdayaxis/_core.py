@@ -1250,6 +1250,9 @@ class BusdayMap:
         first, last = k.x[0].astype("datetime64[D]"), k.x[-1].astype("datetime64[D]")
         days = np.arange(first, last + np.timedelta64(1, "D"))
         days = days[np.is_busday(days, **self._busday_kwargs)]
+        # A day with data is no gap day: a point at 00:00 before a gap leaves
+        # the rest of its day in the gap.
+        days = days[~np.isin(days, cast(Any, self._data).astype("datetime64[D]"))]
         # A day runs from its 00:00 to the next 00:00, that is from its open
         # to its close in business time.
         start = self._busday(days.astype("datetime64[us]"))

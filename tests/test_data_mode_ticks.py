@@ -178,3 +178,21 @@ def test_a_day_narrowed_by_an_outage_loses_its_tick():
     np.testing.assert_array_equal(ticks.dates, expected.values)
     d = np.diff(ticks.positions)
     np.testing.assert_allclose(d, [0.375, 0.375, 0.25, 0.375, 0.375, 0.375], atol=1e-9)
+
+
+@pytest.mark.parametrize("spacing", ["time", "equal"])
+def test_daily_data_at_midnight_keeps_the_tick_before_a_gap(spacing):
+    # Candles stamped 00:00: the day before a gap has a data point, so it is
+    # no gap day, although all its time until the next point lies in the gap.
+    dates = pd.to_datetime(
+        ["2017-01-01", "2017-01-02", "2017-01-03", "2017-01-06", "2017-01-07"]
+    )
+    bmap = busdayaxis.BusdayMap(data=dates, spacing=spacing)
+    ticks = bmap.ticks(dates[0], dates[-1], freq="D")
+    assert list(pd.DatetimeIndex(ticks.dates)) == list(dates)
+    assert list(ticks.labels) == ["Jan", "02", "03", "06", "07"]
+    # The first day of the data, before a gap, too.
+    dates = pd.to_datetime(["2022-08-01", "2022-08-03", "2022-08-04"])
+    bmap = busdayaxis.BusdayMap(data=dates, spacing=spacing)
+    ticks = bmap.ticks(dates[0], dates[-1], freq="D")
+    assert list(pd.DatetimeIndex(ticks.dates)) == list(dates)

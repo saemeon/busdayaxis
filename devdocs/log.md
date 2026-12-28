@@ -311,3 +311,6 @@ Fixed: any Mapping for `bushours`; an all-NaT dates array gives the range error;
 
 ## [2026-12-21] done | Release 0.4.0
 PR 5 merged 2026-12-19 (0884d32), `v0.4.0` published, on PyPI. The docs deploy of the release failed: the pyqtgraph examples need Qt's system libraries, which the Ubuntu runner lacks. Fixed in ea2984b (PR 6): apt packages, `QT_QPA_PLATFORM=offscreen`, and a manual start, since a re-run of a release uses the workflow file of its tag. To deploy a released version again: `gh workflow run docs.yml --ref main -f version=0.4.0`. It builds the docs from `main`, not from the tag. Live as `latest` since 2026-12-21.
+
+## [2026-12-28] done | Data mode kept no daily tick on the day before a gap
+With daily data stamped 00:00, `_gap_days` took the day before a gap for a gap day (all its time until the next point lies in the gap) and dropped its tick; 0.4.0 has the bug. A day with a data point is now never a gap day. Regression test seen failing on the 0.4.0 code.
