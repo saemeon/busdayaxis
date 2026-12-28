@@ -130,7 +130,7 @@ Most standard Matplotlib artists work on the busday scale.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.685 seconds)
+   **Total running time of the script:** (0 minutes 0.513 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_matplotlib_internals_plot_6_artists.py:

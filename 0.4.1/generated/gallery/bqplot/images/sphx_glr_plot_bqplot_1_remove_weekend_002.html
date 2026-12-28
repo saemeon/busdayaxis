@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>bqplot</title>
+<style>:root {
+  --jp-layout-color0: white;
+  --jp-layout-color1: white;
+  --jp-layout-color2: #eeeeee;
+  --jp-content-font-color1: rgba(0, 0, 0, 0.87);
+  --jp-content-font-color2: rgba(0, 0, 0, 0.54);
+  --jp-border-color0: #bdbdbd;
+  --jp-border-color1: #e0e0e0;
+  --jp-border-width: 1px;
+}</style>
+</head>
+<body>
+
+
+<!-- Load require.js. Delete this if your page already loads require.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@jupyter-widgets/html-manager@^1.0.1/dist/embed-amd.js" crossorigin="anonymous"></script>
+
+<script type="application/vnd.jupyter.widget-state+json">
+{
+  "version_major": 2,
+  "version_minor": 0,
+  "state": {
+    "eb313cb42b424fd2be54d8d0b0fc022d": {
+      "model_name": "LinearScaleModel",
+      "model_module": "bqscales",
+      "model_module_version": "^0.3",
+      "state": {}
+    },
+    "319ffe0f67294910b6de5e6ebcfe2a13": {
+      "model_name": "LinearScaleModel",
+      "model_module": "bqscales",
+      "model_module_version": "^0.3",
+      "state": {}
+    },
+    "790bb9b7a7cb46799db1ec57d911a24a": {
+      "model_name": "LinesModel",
+      "model_module": "bqplot",
+      "model_module_version": "^0.6.1",
+      "state": {
+        "colors": [
+          "#1f77b4"
+        ],
+        "curves_subset": [],
+        "fill_colors": [],
+        "fill_opacities": [],
+        "interactions": {
+          "hover": "tooltip"
+        },
+        "labels": [],
+        "opacities": [],
+        "preserve_domain": {},
+        "scales": {
+          "x": "IPY_MODEL_eb313cb42b424fd2be54d8d0b0fc022d",
+          "y": "IPY_MODEL_319ffe0f67294910b6de5e6ebcfe2a13"
+        },
+        "scales_metadata": {
+          "x": {
+            "orientation": "horizontal",
+            "dimension": "x"
+          },
+          "y": {
+            "orientation": "vertical",
+            "dimension": "y"
+          },
+          "color": {
+            "dimension": "color"
+          }
+        },
+        "selected_style": {},
+        "tooltip_style": {
+          "opacity": 0.9
+        },
+        "unselected_style": {},
+        "x": {
+          "dtype": "float64",
+          "shape": [
+            312
+          ],
+          "type": null
+        },
+        "y": {
+          "dtype": "float64",
+          "shape": [
+            312
+          ],
+          "type": null
+        }
+      },
+      "buffers": [
+        {
+          "encoding": "base64",
+          "path": [
+            "x",
+            "value"
+          ],
+          "data": "AAAAAAAHzEBVVVVVBQfMQKuqqqoKB8xAAAAAABAHzEBVVVVVFQfMQKuqqqoaB8xAAAAAACAHzEBVVVVVJQfMQKuqqqoqB8xAAAAAADAHzEBVVVVVNQfMQKuqqqo6B8xAAAAAAEAHzEBVVVVVRQfMQKuqqqpKB8xAAAAAAFAHzEBVVVVVVQfMQKuqqqpaB8xAAAAAAGAHzEBVVVVVZQfMQKuqqqpqB8xAAAAAAHAHzEBVVVVVdQfMQKuqqqp6B8xAAAAAAIAHzEBVVVVVhQfMQKuqqqqKB8xAAAAAAJAHzEBVVVVVlQfMQKuqqqqaB8xAAAAAAKAHzEBVVVVVpQfMQKuqqqqqB8xAAAAAALAHzEBVVVVVtQfMQKuqqqq6B8xAAAAAAMAHzEBVVVVVxQfMQKuqqqrKB8xAAAAAANAHzEBVVVVV1QfMQKuqqqraB8xAAAAAAOAHzEBVVVVV5QfMQKuqqqrqB8xAAAAAAPAHzEBVVVVV9QfMQKuqqqr6B8xAAAAAAAAIzEAAAAAAAAjMQAAAAAAACMxAAAAAAAAIzEAAAAAAAAjMQAAAAAAACMxAAAAAAAAIzEAAAAAAAAjMQAAAAAAACMxAAAAAAAAIzEAAAAAAAAjMQAAAAAAACMxAAAAAAAAIzEAAAAAAAAjMQAAAAAAACMxAAAAAAAAIzEAAAAAAAAjMQAAAAAAACMxAAAAAAAAIzEAAAAAAAAjMQAAAAAAACMxAAAAAAAAIzEAAAAAAAAjMQAAAAAAACMxAAAAAAAAIzEAAAAAAAAjMQAAAAAAACMxAAAAAAAAIzEAAAAAAAAjMQAAAAAAACMxAAAAAAAAIzEAAAAAAAAjMQAAAAAAACMxAAAAAAAAIzEAAAAAAAAjMQAAAAAAACMxAAAAAAAAIzEAAAAAAAAjMQAAAAAAACMxAAAAAAAAIzEAAAAAAAAjMQAAAAAAACMxAAAAAAAAIzEAAAAAAAAjMQAAAAAAACMxAAAAAAAAIzEAAAAAAAAjMQAAAAAAACMxAAAAAAAAIzEBVVVVVBQjMQKuqqqoKCMxAAAAAABAIzEBVVVVVFQjMQKuqqqoaCMxAAAAAACAIzEBVVVVVJQjMQKuqqqoqCMxAAAAAADAIzEBVVVVVNQjMQKuqqqo6CMxAAAAAAEAIzEBVVVVVRQjMQKuqqqpKCMxAAAAAAFAIzEBVVVVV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"
+        },
+        {
+          "encoding": "base64",
+          "path": [
+            "y",
+            "value"
+          ],
+          "data": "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"
+        }
+      ]
+    },
+    "02659c88f1d34bc08ee7e198cf68cc13": {
+      "model_name": "AxisModel",
+      "model_module": "bqplot",
+      "model_module_version": "^0.6.1",
+      "state": {
+        "label": "2025-Jan",
+        "offset": {},
+        "scale": "IPY_MODEL_eb313cb42b424fd2be54d8d0b0fc022d",
+        "tick_labels": {
+          "14350": "02",
+          "14351": "03",
+          "14352": "06",
+          "14353": "07",
+          "14354": "08",
+          "14355": "09",
+          "14356": "10",
+          "14357": "13",
+          "14358": "14"
+        },
+        "tick_style": {},
+        "tick_values": {
+          "dtype": "float64",
+          "shape": [
+            9
+          ],
+          "type": null
+        }
+      },
+      "buffers": [
+        {
+          "encoding": "base64",
+          "path": [
+            "tick_values",
+            "value"
+          ],
+          "data": "AAAAAAAHzEAAAAAAgAfMQAAAAAAACMxAAAAAAIAIzEAAAAAAAAnMQAAAAACACcxAAAAAAAAKzEAAAAAAgArMQAAAAAAAC8xA"
+        }
+      ]
+    },
+    "b988fddcf4074299813700367afd58e1": {
+      "model_name": "AxisModel",
+      "model_module": "bqplot",
+      "model_module_version": "^0.6.1",
+      "state": {
+        "offset": {},
+        "scale": "IPY_MODEL_319ffe0f67294910b6de5e6ebcfe2a13",
+        "side": "left",
+        "tick_format": ".1f",
+        "tick_labels": {},
+        "tick_style": {}
+      }
+    },
+    "12f95253e38f4684ad1dfa8093936e36": {
+      "model_name": "PanZoomModel",
+      "model_module": "bqplot",
+      "model_module_version": "^0.6.1",
+      "state": {
+        "scales": {
+          "x": [
+            "IPY_MODEL_eb313cb42b424fd2be54d8d0b0fc022d"
+          ]
+        }
+      }
+    },
+    "8b425d8f24a44bcb9eb84b332b5aaedb": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {
+        "height": "260px",
+        "width": "100%"
+      }
+    },
+    "9a541bd2720c4086a5ff593d712dc56f": {
+      "model_name": "LinearScaleModel",
+      "model_module": "bqscales",
+      "model_module_version": "^0.3",
+      "state": {
+        "allow_padding": false,
+        "max": 1.0,
+        "min": 0.0
+      }
+    },
+    "92f4072c300443cb9c24384924218bfc": {
+      "model_name": "LinearScaleModel",
+      "model_module": "bqscales",
+      "model_module_version": "^0.3",
+      "state": {
+        "allow_padding": false,
+        "max": 1.0,
+        "min": 0.0
+      }
+    },
+    "4fbc4223875849749a6b277e39f8e017": {
+      "model_name": "FigureModel",
+      "model_module": "bqplot",
+      "model_module_version": "^0.6.1",
+      "state": {
+        "_dom_classes": [],
+        "axes": [
+          "IPY_MODEL_02659c88f1d34bc08ee7e198cf68cc13",
+          "IPY_MODEL_b988fddcf4074299813700367afd58e1"
+        ],
+        "background_style": {},
+        "fig_margin": {
+          "top": 40,
+          "bottom": 50,
+          "left": 60,
+          "right": 20
+        },
+        "interaction": "IPY_MODEL_12f95253e38f4684ad1dfa8093936e36",
+        "layout": "IPY_MODEL_8b425d8f24a44bcb9eb84b332b5aaedb",
+        "legend_style": {},
+        "legend_text": {},
+        "marks": [
+          "IPY_MODEL_790bb9b7a7cb46799db1ec57d911a24a"
+        ],
+        "scale_x": "IPY_MODEL_9a541bd2720c4086a5ff593d712dc56f",
+        "scale_y": "IPY_MODEL_92f4072c300443cb9c24384924218bfc",
+        "title": "busdayaxis: BusdayMap()",
+        "title_style": {}
+      }
+    },
+    "f19bc6b8ef584b61b16b4f440485009d": {
+      "model_name": "DateScaleModel",
+      "model_module": "bqscales",
+      "model_module_version": "^0.3",
+      "state": {}
+    },
+    "983d79202bf34197993920a7ac17eea8": {
+      "model_name": "LinearScaleModel",
+      "model_module": "bqscales",
+      "model_module_version": "^0.3",
+      "state": {}
+    },
+    "4c6eb06045ab4819b7c00c7a2fb9778c": {
+      "model_name": "LinearScaleModel",
+      "model_module": "bqscales",
+      "model_module_version": "^0.3",
+      "state": {
+        "max": 1.0,
+        "min": 0.0
+      }
+    },
+    "dd9436bdd03846cc9f19156dc6d92f57": {
+      "model_name": "LinesModel",
+      "model_module": "bqplot",
+      "model_module_version": "^0.6.1",
+      "state": {
+        "colors": [
+          "grey"
+        ],
+        "curves_subset": [],
+        "fill": "inside",
+        "fill_colors": [
+          "grey"
+        ],
+        "fill_opacities": [
+          0.15
+        ],
+        "interactions": {
+          "hover": "tooltip"
+        },
+        "labels": [],
+        "opacities": [],
+        "preserve_domain": {},
+        "scales": {
+          "x": "IPY_MODEL_f19bc6b8ef584b61b16b4f440485009d",
+          "y": "IPY_MODEL_4c6eb06045ab4819b7c00c7a2fb9778c"
+        },
+        "scales_metadata": {
+          "x": {
+            "orientation": "horizontal",
+            "dimension": "x"
+          },
+          "y": {
+            "orientation": "vertical",
+            "dimension": "y"
+          },
+          "color": {
+            "dimension": "color"
+          }
+        },
+        "selected_style": {},
+        "stroke_width": 0.0,
+        "tooltip_style": {
+          "opacity": 0.9
+        },
+        "unselected_style": {},
+        "x": {
+          "dtype": "float64",
+          "shape": [
+            4
+          ],
+          "type": "date"
+        },
+        "y": {
+          "dtype": "float64",
+          "shape": [
+            4
+          ],
+          "type": null
+        }
+      },
+      "buffers": [
+        {
+          "encoding": "base64",
+          "path": [
+            "x",
+            "value"
+          ],
+          "data": "AAAAyelCeUIAAADJ6UJ5QgAAgJSOQ3lCAACAlI5DeUI="
+        },
+        {
+          "encoding": "base64",
+          "path": [
+            "y",
+            "value"
+          ],
+          "data": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAAAAA="
+        }
+      ]
+    },
+    "d84c5f35123a4e6ca8aed86b9f1d1d12": {
+      "model_name": "LinesModel",
+      "model_module": "bqplot",
+      "model_module_version": "^0.6.1",
+      "state": {
+        "colors": [
+          "grey"
+        ],
+        "curves_subset": [],
+        "fill": "inside",
+        "fill_colors": [
+          "grey"
+        ],
+        "fill_opacities": [
+          0.15
+        ],
+        "interactions": {
+          "hover": "tooltip"
+        },
+        "labels": [],
+        "opacities": [],
+        "preserve_domain": {},
+        "scales": {
+          "x": "IPY_MODEL_f19bc6b8ef584b61b16b4f440485009d",
+          "y": "IPY_MODEL_4c6eb06045ab4819b7c00c7a2fb9778c"
+        },
+        "scales_metadata": {
+          "x": {
+            "orientation": "horizontal",
+            "dimension": "x"
+          },
+          "y": {
+            "orientation": "vertical",
+            "dimension": "y"
+          },
+          "color": {
+            "dimension": "color"
+          }
+        },
+        "selected_style": {},
+        "stroke_width": 0.0,
+        "tooltip_style": {
+          "opacity": 0.9
+        },
+        "unselected_style": {},
+        "x": {
+          "dtype": "float64",
+          "shape": [
+            4
+          ],
+          "type": "date"
+        },
+        "y": {
+          "dtype": "float64",
+          "shape": [
+            4
+          ],
+          "type": null
+        }
+      },
+      "buffers": [
+        {
+          "encoding": "base64",
+          "path": [
+            "x",
+            "value"
+          ],
+          "data": "AABAkSpFeUIAAECRKkV5QgAAwFzPRXlCAADAXM9FeUI="
+        },
+        {
+          "encoding": "base64",
+          "path": [
+            "y",
+            "value"
+          ],
+          "data": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAAAAA="
+        }
+      ]
+    },
+    "20fcd1ff4436478285c55adfd2235d2f": {
+      "model_name": "LinesModel",
+      "model_module": "bqplot",
+      "model_module_version": "^0.6.1",
+      "state": {
+        "colors": [
+          "#1f77b4"
+        ],
+        "curves_subset": [],
+        "fill_colors": [],
+        "fill_opacities": [],
+        "interactions": {
+          "hover": "tooltip"
+        },
+        "labels": [],
+        "opacities": [],
+        "preserve_domain": {},
+        "scales": {
+          "x": "IPY_MODEL_f19bc6b8ef584b61b16b4f440485009d",
+          "y": "IPY_MODEL_983d79202bf34197993920a7ac17eea8"
+        },
+        "scales_metadata": {
+          "x": {
+            "orientation": "horizontal",
+            "dimension": "x"
+          },
+          "y": {
+            "orientation": "vertical",
+            "dimension": "y"
+          },
+          "color": {
+            "dimension": "color"
+          }
+        },
+        "selected_style": {},
+        "tooltip_style": {
+          "opacity": 0.9
+        },
+        "unselected_style": {},
+        "x": {
+          "dtype": "float64",
+          "shape": [
+            312
+          ],
+          "type": "date"
+        },
+        "y": {
+          "dtype": "float64",
+          "shape": [
+            312
+          ],
+          "type": null
+        }
+      },
+      "buffers": [
+        {
+          "encoding": "base64",
+          "path": [
+            "x",
+            "value"
+          ],
+          "data": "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"
+        },
+        {
+          "encoding": "base64",
+          "path": [
+            "y",
+            "value"
+          ],
+          "data": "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"
+        }
+      ]
+    },
+    "cccab6f48a8543dcb7794994cb861cfa": {
+      "model_name": "AxisModel",
+      "model_module": "bqplot",
+      "model_module_version": "^0.6.1",
+      "state": {
+        "offset": {},
+        "scale": "IPY_MODEL_f19bc6b8ef584b61b16b4f440485009d",
+        "tick_labels": {},
+        "tick_style": {}
+      }
+    },
+    "98d5c6454879488884bb236b495283ca": {
+      "model_name": "AxisModel",
+      "model_module": "bqplot",
+      "model_module_version": "^0.6.1",
+      "state": {
+        "offset": {},
+        "scale": "IPY_MODEL_983d79202bf34197993920a7ac17eea8",
+        "side": "left",
+        "tick_format": ".1f",
+        "tick_labels": {},
+        "tick_style": {}
+      }
+    },
+    "a29b8b278f284f4c837b6134509753c3": {
+      "model_name": "PanZoomModel",
+      "model_module": "bqplot",
+      "model_module_version": "^0.6.1",
+      "state": {
+        "scales": {
+          "x": [
+            "IPY_MODEL_f19bc6b8ef584b61b16b4f440485009d"
+          ]
+        }
+      }
+    },
+    "f3e38218d3e84ae2afa7baae02228c23": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {
+        "height": "260px",
+        "width": "100%"
+      }
+    },
+    "16379ed558254b9db7bb36fd7c775915": {
+      "model_name": "LinearScaleModel",
+      "model_module": "bqscales",
+      "model_module_version": "^0.3",
+      "state": {
+        "allow_padding": false,
+        "max": 1.0,
+        "min": 0.0
+      }
+    },
+    "9909dff923c645c3a829d8961788c545": {
+      "model_name": "LinearScaleModel",
+      "model_module": "bqscales",
+      "model_module_version": "^0.3",
+      "state": {
+        "allow_padding": false,
+        "max": 1.0,
+        "min": 0.0
+      }
+    },
+    "78f672d451cf4d8d91de2149581cff18": {
+      "model_name": "FigureModel",
+      "model_module": "bqplot",
+      "model_module_version": "^0.6.1",
+      "state": {
+        "_dom_classes": [],
+        "axes": [
+          "IPY_MODEL_cccab6f48a8543dcb7794994cb861cfa",
+          "IPY_MODEL_98d5c6454879488884bb236b495283ca"
+        ],
+        "background_style": {},
+        "fig_margin": {
+          "top": 40,
+          "bottom": 50,
+          "left": 60,
+          "right": 20
+        },
+        "interaction": "IPY_MODEL_a29b8b278f284f4c837b6134509753c3",
+        "layout": "IPY_MODEL_f3e38218d3e84ae2afa7baae02228c23",
+        "legend_style": {},
+        "legend_text": {},
+        "marks": [
+          "IPY_MODEL_dd9436bdd03846cc9f19156dc6d92f57",
+          "IPY_MODEL_d84c5f35123a4e6ca8aed86b9f1d1d12",
+          "IPY_MODEL_20fcd1ff4436478285c55adfd2235d2f"
+        ],
+        "scale_x": "IPY_MODEL_16379ed558254b9db7bb36fd7c775915",
+        "scale_y": "IPY_MODEL_9909dff923c645c3a829d8961788c545",
+        "title": "bqplot DateScale",
+        "title_style": {}
+      }
+    }
+  }
+}
+</script>
+<script type="application/vnd.jupyter.widget-view+json">
+{"version_major": 2, "version_minor": 0, "model_id": "78f672d451cf4d8d91de2149581cff18"}
+</script>
+
+</body>
+</html>

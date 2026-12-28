@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>busdayaxis &#8212; busdayaxis</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="_static/documentation_options.js?v=2f6eeb8f"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'index';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://saemeon.github.io/busdayaxis/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.4.1';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://saemeon.github.io/busdayaxis/" />
+    <link rel="index" title="Index" href="genindex/" />
+    <link rel="search" title="Search" href="search/" />
+    <link rel="next" title="API" href="api/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.4.1" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search/"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="#">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">busdayaxis</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api/">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="recipes/">
+    Recipes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="generated/gallery/">
+    Examples
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/saemeon/busdayaxis" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api/">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="recipes/">
+    Recipes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="generated/gallery/">
+    Examples
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/saemeon/busdayaxis" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none"></div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="busdayaxis">
+<h1>busdayaxis<a class="headerlink" href="#busdayaxis" title="Link to this heading">#</a></h1>
+<p>Business-time axes for time-series plots. <code class="docutils literal notranslate"><span class="pre">busdayaxis</span></code> leaves out weekends, holidays, off-hours and, if you want, the gaps in your data, so that every unit on the axis is active time. Your data stays as it is.</p>
+<p>busdayaxis provides the business-time map <code class="docutils literal notranslate"><span class="pre">BusdayMap</span></code> (numpy only) and a module for each plotting library: plotly, seaborn.objects, plotnine, Altair, Bokeh, bqplot, dygraphs, ECharts, Highcharts and pyqtgraph. Matplotlib has the most support: the scale <code class="docutils literal notranslate"><span class="pre">&quot;busday&quot;</span></code>, with its own locators and formatters. busdayaxis was first built for Matplotlib.</p>
+<section id="why">
+<h2>Why<a class="headerlink" href="#why" title="Link to this heading">#</a></h2>
+<p><img alt="Remove weekend gaps" src="https://raw.githubusercontent.com/saemeon/busdayaxis/main/docs/assets/remove_weekend.png" /></p>
+<p>Time series that change only on business days (prices, signals, operational metrics) look distorted on a calendar axis. Weekends and holidays add flat gaps that compress the active periods and skew the slopes. <code class="docutils literal notranslate"><span class="pre">busdayaxis</span></code> removes these gaps. The axis should not depend on the plotting library, so the logic sits in one place and each library gets a thin adapter.</p>
+</section>
+<section id="installation">
+<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>busdayaxis
+</pre></div>
+</div>
+<p>busdayaxis needs only numpy. It installs no plotting library: it works with the ones you have. With Matplotlib installed, <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">busdayaxis</span></code> registers the scale <code class="docutils literal notranslate"><span class="pre">&quot;busday&quot;</span></code>.</p>
+</section>
+<section id="quick-start">
+<h2>Quick Start<a class="headerlink" href="#quick-start" title="Link to this heading">#</a></h2>
+<section id="matplotlib">
+<h3>Matplotlib<a class="headerlink" href="#matplotlib" title="Link to this heading">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">busdayaxis</span>
+
+<span class="n">dates</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">&quot;2026-01-01&quot;</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">&quot;B&quot;</span><span class="p">)</span>
+<span class="n">values</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">dates</span><span class="p">))</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">dates</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;busday&quot;</span><span class="p">,</span> <span class="n">bushours</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">))</span>  <span class="c1"># leave out weekends (default Mon–Fri) and hours outside 09:00–17:00</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="plotly">
+<h3>plotly<a class="headerlink" href="#plotly" title="Link to this heading">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">plotly.graph_objects</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">go</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">busdayaxis</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">busdayaxis</span><span class="w"> </span><span class="kn">import</span> <span class="n">plotly</span> <span class="k">as</span> <span class="n">bplotly</span>
+
+<span class="c1"># Daily data: cut out weekends only. plotly hides points inside a break,</span>
+<span class="c1"># so business hours suit intraday data, not dates at midnight.</span>
+<span class="n">busday_map</span> <span class="o">=</span> <span class="n">busdayaxis</span><span class="o">.</span><span class="n">BusdayMap</span><span class="p">()</span>
+<span class="n">fig</span> <span class="o">=</span> <span class="n">go</span><span class="o">.</span><span class="n">Figure</span><span class="p">(</span><span class="n">go</span><span class="o">.</span><span class="n">Scatter</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">dates</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">values</span><span class="p">)))</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">update_xaxes</span><span class="p">(</span>
+    <span class="n">rangebreaks</span><span class="o">=</span><span class="n">bplotly</span><span class="o">.</span><span class="n">rangebreaks</span><span class="p">(</span><span class="n">busday_map</span><span class="p">,</span> <span class="n">dates</span><span class="p">),</span>  <span class="c1"># plotly&#39;s date axis, off-time cut out</span>
+    <span class="o">**</span><span class="n">bplotly</span><span class="o">.</span><span class="n">tickvals</span><span class="p">(</span><span class="n">busday_map</span><span class="p">,</span> <span class="n">dates</span><span class="p">),</span>  <span class="c1"># business-day ticks and labels</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="supported-libraries">
+<h2>Supported libraries<a class="headerlink" href="#supported-libraries" title="Link to this heading">#</a></h2>
+<p>Each line assumes <code class="docutils literal notranslate"><span class="pre">busday_map</span> <span class="pre">=</span> <span class="pre">busdayaxis.BusdayMap(bushours=(9,</span> <span class="pre">17))</span></code>. The library modules load on their own import, for example <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">busdayaxis</span> <span class="pre">import</span> <span class="pre">plotly</span> <span class="pre">as</span> <span class="pre">bplotly</span></code>; seaborn.objects, plotnine and pyqtgraph import <code class="docutils literal notranslate"><span class="pre">Busday</span></code>, <code class="docutils literal notranslate"><span class="pre">scale_x_busday</span></code> and <code class="docutils literal notranslate"><span class="pre">BusdayAxisItem</span></code> by name.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Library</p></th>
+<th class="head"><p>Call</p></th>
+<th class="head"><p>Page</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Matplotlib, and seaborn, pandas, mplfinance, Prophet on top of it</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ax.set_xscale(&quot;busday&quot;,</span> <span class="pre">bushours=(9,</span> <span class="pre">17))</span></code></p></td>
+<td><p><a class="reference internal" href="api/matplotlib/"><span class="std std-doc">Matplotlib</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>seaborn.objects</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">so.Plot(df,</span> <span class="pre">x=&quot;time&quot;,</span> <span class="pre">y=&quot;price&quot;).add(so.Line()).scale(x=Busday(bushours=(9,</span> <span class="pre">17)))</span></code></p></td>
+<td><p><a class="reference internal" href="api/matplotlib/#seaborn-objects"><span class="std std-ref">seaborn.objects</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>plotly</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fig.update_xaxes(rangebreaks=bplotly.rangebreaks(busday_map,</span> <span class="pre">dates),</span> <span class="pre">**bplotly.tickvals(busday_map,</span> <span class="pre">dates))</span></code></p></td>
+<td><p><a class="reference internal" href="api/plotly/"><span class="std std-doc">plotly</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Altair</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">alt.Chart(df).mark_line().encode(x=baltair.x(busday_map,</span> <span class="pre">start,</span> <span class="pre">end,</span> <span class="pre">field=&quot;pos&quot;),</span> <span class="pre">y=&quot;price&quot;)</span></code></p></td>
+<td><p><a class="reference internal" href="api/altair/"><span class="std std-doc">Altair</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Bokeh, hvPlot</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">p.xaxis.update(**bbokeh.zoom_ticker(busday_map,</span> <span class="pre">start,</span> <span class="pre">end))</span></code></p></td>
+<td><p><a class="reference internal" href="api/bokeh/"><span class="std std-doc">Bokeh and hvPlot</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>bqplot</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bbqplot.link_zoom(x_axis,</span> <span class="pre">busday_map,</span> <span class="pre">start,</span> <span class="pre">end)</span></code></p></td>
+<td><p><a class="reference internal" href="api/bqplot/"><span class="std std-doc">bqplot</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>dygraphs</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">chart.axis(&quot;x&quot;,</span> <span class="pre">**bdygraphs.axis(busday_map,</span> <span class="pre">dates))</span></code></p></td>
+<td><p><a class="reference internal" href="api/dygraphs/"><span class="std std-doc">dygraphs</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>ECharts</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">chart.set_global_opts(xaxis_opts=becharts.axis(busday_map,</span> <span class="pre">start,</span> <span class="pre">end,</span> <span class="pre">js_code=JsCode))</span></code></p></td>
+<td><p><a class="reference internal" href="api/echarts/"><span class="std std-doc">ECharts</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Highcharts</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{&quot;xAxis&quot;:</span> <span class="pre">{&quot;breaks&quot;:</span> <span class="pre">bhighcharts.breaks(busday_map,</span> <span class="pre">start,</span> <span class="pre">end)}}</span></code></p></td>
+<td><p><a class="reference internal" href="api/highcharts/"><span class="std std-doc">Highcharts</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>plotnine</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ggplot(df,</span> <span class="pre">aes(&quot;time&quot;,</span> <span class="pre">&quot;price&quot;))</span> <span class="pre">+</span> <span class="pre">geom_line()</span> <span class="pre">+</span> <span class="pre">scale_x_busday(busday_map)</span></code></p></td>
+<td><p><a class="reference internal" href="api/plotnine/"><span class="std std-doc">plotnine</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>pyqtgraph</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pg.PlotWidget(axisItems={&quot;bottom&quot;:</span> <span class="pre">BusdayAxisItem(busday_map)})</span></code></p></td>
+<td><p><a class="reference internal" href="api/pyqtgraph/"><span class="std std-doc">pyqtgraph</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Any other library</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">busday_map.to_busday(dates)</span></code></p></td>
+<td><p><a class="reference internal" href="api/busdaymap/"><span class="std std-doc">BusdayMap</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Dash, Streamlit, Panel and NiceGUI show the charts of these libraries, so busdayaxis works in them too.</p>
+</section>
+<section id="under-the-hood">
+<h2>Under the Hood<a class="headerlink" href="#under-the-hood" title="Link to this heading">#</a></h2>
+<p>busdayaxis is one transformation: from calendar time to business time. Everything else (the scale, the ticks, the adapters) is built on it.</p>
+<ul>
+<li><p>Plotting libraries store dates as numbers: the time since 1970-01-01. Matplotlib counts it in days; plotly and Bokeh count it in milliseconds. In <strong>days since 1970-01-01</strong>:</p>
+<div class="math notranslate nohighlight">
+\[    \text{calendar-representation} = \frac{\text{hours since 1970-01-01}}{24\ \text{hours}}\]</div>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">busdayaxis</span></code> counts business hours only:</p>
+<div class="math notranslate nohighlight">
+\[    \text{busdayaxis-representation} = \frac{\text{business-hours since 1970-01-01}}{24 \text{ hours}}\]</div>
+<p>Time outside business hours takes no space: a datetime on a non-business day or outside business hours gets the coordinate of the previous close, which is also the coordinate of the next open. For example, with business hours 9:00 to 17:00, “1970-01-05 08:00” (Mon 08:00) gets the same coordinate as “1970-01-02 17:00” (Fri 17:00) and “1970-01-05 09:00” (Mon 09:00).</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">BusdayMap.to_busday</span></code> is this mapping. The Matplotlib scale uses it; other libraries plot these numbers, or cut out the same time with their own tools (plotly’s <code class="docutils literal notranslate"><span class="pre">rangebreaks</span></code>).</p></li>
+</ul>
+<section id="example-1970-01-05-10-00-mon-10-00">
+<span id="example-1970-01-05-1000-mon-1000"></span><h3>Example: “1970-01-05 10:00” (Mon 10:00)<a class="headerlink" href="#example-1970-01-05-10-00-mon-10-00" title="Link to this heading">#</a></h3>
+<ul>
+<li><p>Calendar representation (all hours counted):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>    Thu 1970-01-01   24h (00:00 - 24:00)
+  + Fri 1970-01-02   24h (00:00 - 24:00)
+  + Sat 1970-01-03   24h (00:00 - 24:00)
+  + Sun 1970-01-04   24h (00:00 - 24:00)
+  + Mon 1970-01-05   10h (00:00 - 10:00)
+  ---------------------------------------
+  =                  106h (Total hours since epoch)
+  /                  24h
+  ---------------------------------------
+  =                  4.41666... (calendar coordinate)
+</pre></div>
+</div>
+</li>
+<li><p>busdayaxis representation (business hours only; here 9:00 to 17:00, set with <code class="docutils literal notranslate"><span class="pre">BusdayMap(bushours=(9,</span> <span class="pre">17))</span></code>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>    Thu 1970-01-01   8h (9:00 - 17:00)
+  + Fri 1970-01-02   8h (9:00 - 17:00)
+  + Sat 1970-01-03   0h
+  + Sun 1970-01-04   0h
+  + Mon 1970-01-05   1h (09:00 - 10:00)
+  ---------------------------------------
+  =                 17h (business hours since epoch)
+  /                 24h
+  ---------------------------------------
+  =                 0.708333... (busdayaxis coordinate)
+</pre></div>
+</div>
+</li>
+</ul>
+<p><img alt="Under the Hood" src="https://raw.githubusercontent.com/saemeon/busdayaxis/main/docs/assets/under_the_hood.png" /></p>
+</section>
+</section>
+<section id="license">
+<h2>License<a class="headerlink" href="#license" title="Link to this heading">#</a></h2>
+<p>MIT</p>
+<div class="toctree-wrapper compound">
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="right-next"
+       href="api/"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">API</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why">Why</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#installation">Installation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quick-start">Quick Start</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#matplotlib">Matplotlib</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#plotly">plotly</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#supported-libraries">Supported libraries</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#under-the-hood">Under the Hood</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-1970-01-05-10-00-mon-10-00">Example: “1970-01-05 10:00” (Mon 10:00)</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#license">License</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, Simon Niederberger.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

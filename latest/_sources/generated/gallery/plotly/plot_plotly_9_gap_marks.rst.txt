@@ -116,7 +116,7 @@ sphinx_gallery_thumbnail_path = "assets/thumbs/plot_plotly_9_gap_marks.png"
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.125 seconds)
+   **Total running time of the script:** (0 minutes 0.122 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_plotly_plot_plotly_9_gap_marks.py:

@@ -1,0 +1,84 @@
+
+
+.. _sphx_glr_generated_gallery_matplotlib_business_hours:
+
+Matplotlib: business hours
+--------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A bushours tuple sets the same business hours for every day. The axis collapses all other hours; the default weekmask still collapses weekends.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_business_hours/images/thumb/sphx_glr_plot_2_bushours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_business_hours/plot_2_bushours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Uniform Business Hours For All Busdays</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A list of (start, end) tuples in bushours sets several sessions per day. The axis collapses the gaps between them, such as a lunch break.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_business_hours/images/thumb/sphx_glr_plot_2b_lunchbreak_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_business_hours/plot_2b_lunchbreak`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Multiple Intervals Per Day (Lunch Break)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A bushours dict that maps a weekday name to (start, end) gives each weekday its own business hours. The width of a day is proportional to its business hours. Boundaries can be hours, ISO time strings or datetime.time objects.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_business_hours/images/thumb/sphx_glr_plot_3_per_day_bushours_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_business_hours/plot_3_per_day_bushours`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Per-Day Business Hours</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /generated/gallery/matplotlib_business_hours/plot_2_bushours
+   /generated/gallery/matplotlib_business_hours/plot_2b_lunchbreak
+   /generated/gallery/matplotlib_business_hours/plot_3_per_day_bushours
+

@@ -77,7 +77,7 @@ Times of support tickets over one week, all within office hours (08:00 to
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.452 seconds)
+   **Total running time of the script:** (0 minutes 0.341 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_matplotlib_other_libraries_plot_seaborn_histogram.py:

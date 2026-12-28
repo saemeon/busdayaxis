@@ -1,0 +1,84 @@
+
+
+.. _sphx_glr_generated_gallery_matplotlib_internals:
+
+Matplotlib: artists, internals and limits
+-----------------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Most standard Matplotlib artists work on the busday scale.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_internals/images/thumb/sphx_glr_plot_6_artists_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_internals/plot_6_artists`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Multiple Different Artists</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Matplotlib stores dates as floats: days since 1970-01-01. busdayaxis counts only business time: a position is the business hours since 1970-01-01, divided by 24. One unit is 24 hours of business time, as one unit on a date axis is 24 hours.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_internals/images/thumb/sphx_glr_plot_7_under_the_hood_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_internals/plot_7_under_the_hood`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Under the Hood</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="If a non-linear x scale (such as &quot;busday&quot; or &quot;log&quot;) is set before Axes.vlines, Matplotlib can expand the axis limits too far and try to make a very large number of ticks. The cause seems to be the autoscaling of the LineCollection of vlines; it is not specific to busday.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_internals/images/thumb/sphx_glr_plot_9d_known_limitations_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_internals/plot_9d_known_limitations`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Problem with Non-Linear Scales and vlines</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /generated/gallery/matplotlib_internals/plot_6_artists
+   /generated/gallery/matplotlib_internals/plot_7_under_the_hood
+   /generated/gallery/matplotlib_internals/plot_9d_known_limitations
+

@@ -122,7 +122,7 @@ For comparison: the row number as x, the dates in the labels
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.239 seconds)
+   **Total running time of the script:** (0 minutes 0.203 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_bokeh_plot_bokeh_6_tick_labels.py:

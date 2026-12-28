@@ -1,0 +1,156 @@
+
+
+.. _sphx_glr_generated_gallery_matplotlib_financial:
+
+Matplotlib: financial charts
+----------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Candlestick with Volume Overlay">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_financial/images/thumb/sphx_glr_plot_candles_volume_overlay_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_financial/plot_candles_volume_overlay`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Candlestick with Volume Overlay</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Candlestick with Volume Panel">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_financial/images/thumb/sphx_glr_plot_candles_volume_panel_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_financial/plot_candles_volume_panel`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Candlestick with Volume Panel</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A candlestick chart on a dark background, as on trading platforms.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_financial/images/thumb/sphx_glr_plot_dark_theme_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_financial/plot_dark_theme`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Dark Theme</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Multi-Panel Financial Chart">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_financial/images/thumb/sphx_glr_plot_stock_macd_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_financial/plot_stock_macd`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Multi-Panel Financial Chart</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Multi-Pane Stock Chart">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_financial/images/thumb/sphx_glr_plot_stock_multipane_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_financial/plot_stock_multipane`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Multi-Pane Stock Chart</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Chart with Stochastic Oscillator">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_financial/images/thumb/sphx_glr_plot_stock_stochastic_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_financial/plot_stock_stochastic`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Chart with Stochastic Oscillator</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="pandas groups daily prices into weeks or months. On a busday axis, a candle fills the business days of its period: place its edges in business time with BusdayMap.to_busday and BusdayMap.from_busday. A week with a holiday then gets a narrower candle. Daily prices on NYSE trading days, January to June 2025.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/matplotlib_financial/images/thumb/sphx_glr_plot_weekly_monthly_candles_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/matplotlib_financial/plot_weekly_monthly_candles`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Weekly and Monthly Candles</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /generated/gallery/matplotlib_financial/plot_candles_volume_overlay
+   /generated/gallery/matplotlib_financial/plot_candles_volume_panel
+   /generated/gallery/matplotlib_financial/plot_dark_theme
+   /generated/gallery/matplotlib_financial/plot_stock_macd
+   /generated/gallery/matplotlib_financial/plot_stock_multipane
+   /generated/gallery/matplotlib_financial/plot_stock_stochastic
+   /generated/gallery/matplotlib_financial/plot_weekly_monthly_candles
+
