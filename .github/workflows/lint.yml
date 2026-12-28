@@ -5,16 +5,16 @@ jobs:
   prek:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: j178/prek-action@v1
+      - uses: actions/checkout@v6
+      - uses: j178/prek-action@v2
         env:
           SKIP: ty  # the typecheck job runs ty, with uv
 
   typecheck:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
       - name: Install dependencies
         run: uv sync --group dev
       - name: ty
