@@ -41,6 +41,8 @@ fig.update_xaxes(
     rangebreaks=bplotly.rangebreaks(busday_map, start, end),
     **bplotly.tickvals(busday_map, start, end),
 )
+# On a tick, plotly shows the tick label on hover: format the date here.
+fig.update_traces(hovertemplate="%{x|%a %d %b %H:%M}<br>%{y:.2f}<extra></extra>")
 for gap in gaps:
     fig.add_vline(x=pd.Timestamp(gap), line=dotted)
 fig.update_layout(title="Date axis: a line at each close (weekend, holiday)", **layout)

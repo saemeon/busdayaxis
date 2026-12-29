@@ -32,6 +32,8 @@ fig = go.Figure(go.Scatter(x=dates, y=y, mode="lines+markers"))
 fig.update_xaxes(
     rangebreaks=bplotly.rangebreaks(from_data), **bplotly.tickvals(from_data)
 )
+# On a tick, plotly shows the tick label on hover: format the date here.
+fig.update_traces(hovertemplate="%{x|%a %d %b %H:%M}<br>%{y:.2f}<extra></extra>")
 fig.update_layout(title="busdayaxis: BusdayMap(data=dates)", height=300)
 fig
 

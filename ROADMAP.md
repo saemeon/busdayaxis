@@ -68,3 +68,4 @@ done when: each subtask is done with tests, and `sphinx-build -W -b dirhtml docs
 - [x] CHANGELOG: version heading 0.4.0 (9fe93e9, 2026-12-18)
 - [x] Examples instead of features for four dropped ideas (owner choice 2026-12-18): weekly and monthly candles, new data in data mode, linked charts with one map, plotly candlesticks
 - [x] Release 0.4.0 (2026-12-19; docs live 2026-12-21)
+- [x] Release 0.4.1 (2026-12-28; day tick before a data gap; docs live the same day)

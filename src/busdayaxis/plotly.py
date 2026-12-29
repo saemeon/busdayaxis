@@ -226,6 +226,12 @@ def tickvals(
         If no range is given, or as for `BusdayMap.ticks`.
     TypeError
         If *start* or *end* holds numbers, not dates.
+
+    Notes
+    -----
+    On a point that lies on a tick, plotly shows the tick label on hover, not
+    the date. On a date axis, a date format in the ``hovertemplate`` of the
+    trace shows the date everywhere, for example ``"%{x|%d %b %Y}"``.
     """
     lo, hi = _range(busday_map, start, end)
     ticks = busday_map.ticks(
