@@ -4,7 +4,6 @@ Matplotlib scale that compresses non-business days and off-hours, with business-
 ## In progress
 ## Todo
 ## Review
-- [ ] [Neutral core, ticks and plotly adapter](#neutral-core-ticks-and-plotly-adapter) (owner)
 ## Ideas
 - `examples/plotnine/plot_trend_line_plotnine.py` waits on a Matplotlib window when run as a script without `MPLBACKEND=Agg` (the docs build is not affected)
 - plotly zoom ticks for Dash: a `relayoutData` callback that calls `tickvals` (documented, not built)
@@ -12,15 +11,6 @@ Matplotlib scale that compresses non-business days and off-hours, with business-
 - Ticks that follow zoom in Highcharts (`xAxis.tickPositioner`, about half a day) or ECharts (a `dataZoom` script per host, about a day): only if a user asks. Altair: not feasible (log 2026-12-18)
 
 ## Topics
-
-#### Neutral core, ticks and plotly adapter
-done when: the owner has reviewed PR 5 (branch `dev`) on GitHub and the plotly examples in the docs gallery (`examples/plotly/`) (owner)
-- Content: data mode, `BusdayMap`, `BusdayMap.ticks` with `BusdayAutoLocator`/`BusdayConciseFormatter`, `busdayaxis.plotly` (with `zoom_ticks`, 2026-12-18).
-- Since 2026-12-18 the docs build with Sphinx and Sphinx-Gallery (pydata theme); the gallery lists one folder per library, Matplotlib's topics first. Build: `.venv/bin/sphinx-build -W -b dirhtml docs <out>`.
-- Q: Have you reviewed PR 5 on GitHub and the plotly examples in the docs gallery?
-  - why: the item stays in Review until you have looked at it
-  - options: done | later | drop
-  - proposed: done, after the review
 
 #### Bugs from the 2026-10 review
 done when: each subtask is reproduced and fixed with a regression test, or closed as not a bug in `devdocs/log.md`
