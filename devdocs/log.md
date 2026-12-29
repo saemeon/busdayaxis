@@ -326,3 +326,6 @@ PR 7 merged (016e227), `v0.4.1` published, on PyPI; the publish and docs workflo
 
 ## [2026-12-29] finding | plotly shows the tick label on hover for a point on a tick
 With fixed tick labels (`tickvals`/`ticktext`, so also `bplotly.tickvals` and `zoom_ticks`), plotly.js 4.1.1 and 4.4.0 show the label ("20") instead of the date when a point lies on a tick; `hoverformat` does not help, a date format in the `hovertemplate` (`%{x|%d %b}`) does. Added to the plotly examples, the recipe "Dates on hover" and the docstring of `tickvals`; the candlestick example has no point on a tick. The hover dates of the other libraries are right in their examples (checked in Chrome: Bokeh, hvPlot lines, Altair, dygraphs, ECharts 6.1.0, Highcharts). hvPlot's `ohlc` with a position column as x shows the date from `hover_cols` as raw milliseconds: pass a `HoverTool` and `hover=False`.
+
+## [2026-12-29] done | Neutral core, ticks and plotly adapter
+Owner closed the review question on the roadmap. PR 5 was merged on 2026-12-19 and its content is released in 0.4.0 and 0.4.1.
