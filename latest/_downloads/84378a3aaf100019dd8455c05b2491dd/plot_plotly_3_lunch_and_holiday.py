@@ -33,6 +33,8 @@ fig.update_xaxes(
     rangebreaks=bplotly.rangebreaks(busday_map, dates),
     **bplotly.tickvals(busday_map, dates),
 )
+# On a tick, plotly shows the tick label on hover: format the date here.
+fig.update_traces(hovertemplate="%{x|%a %d %b %H:%M}<br>%{y:.2f}<extra></extra>")
 fig.update_layout(title="busdayaxis: lunch break and holiday cut out", height=300)
 fig
 

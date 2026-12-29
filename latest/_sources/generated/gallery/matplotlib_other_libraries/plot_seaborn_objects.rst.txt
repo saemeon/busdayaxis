@@ -88,7 +88,7 @@ Hourly prices, 09:00 to 17:00 on weekdays.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.237 seconds)
+   **Total running time of the script:** (0 minutes 0.217 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_matplotlib_other_libraries_plot_seaborn_objects.py:

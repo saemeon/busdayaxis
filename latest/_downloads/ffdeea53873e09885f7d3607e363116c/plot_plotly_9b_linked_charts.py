@@ -34,6 +34,8 @@ fig.add_trace(go.Scatter(x=dates_a, y=price_a, name="A"), row=1, col=1)
 fig.add_trace(go.Scatter(x=dates_b, y=price_b, name="B"), row=2, col=1)
 fig.update_xaxes(rangebreaks=bplotly.rangebreaks(shared))
 fig.update_xaxes(**bplotly.tickvals(shared), row=2, col=1)
+# On a tick, plotly shows the tick label on hover: format the date here.
+fig.update_traces(hovertemplate="%{x|%a %d %b %H:%M}<br>%{y:.2f}")
 fig.update_layout(title="busdayaxis: BusdayMap(data=np.union1d(a, b))", height=420)
 fig
 
@@ -49,5 +51,6 @@ fig.add_trace(go.Scatter(x=dates_a, y=price_a, name="A"), row=1, col=1)
 fig.add_trace(go.Scatter(x=dates_b, y=price_b, name="B"), row=2, col=1)
 fig.update_xaxes(rangebreaks=bplotly.rangebreaks(only_a))
 fig.update_xaxes(**bplotly.tickvals(only_a), row=2, col=1)
+fig.update_traces(hovertemplate="%{x|%a %d %b %H:%M}<br>%{y:.2f}")
 fig.update_layout(title="busdayaxis: BusdayMap(data=a)", height=420)
 fig

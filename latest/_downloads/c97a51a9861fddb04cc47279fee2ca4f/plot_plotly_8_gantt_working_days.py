@@ -66,6 +66,11 @@ fig.update_xaxes(
     rangebreaks=bplotly.rangebreaks(busday_map, start, end),
     **bplotly.tickvals(busday_map, start, end),
 )
+# On a tick, plotly shows the tick label on hover: format the dates here.
+fig.update_traces(
+    hovertemplate="%{y}: %{base|%a %d %b} to %{x|%a %d %b}<br>"
+    "%{customdata[0]} working days<extra></extra>"
+)
 fig
 
 # %%

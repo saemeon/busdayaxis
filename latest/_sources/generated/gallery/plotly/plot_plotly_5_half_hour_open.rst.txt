@@ -29,7 +29,7 @@ only: it leaves an empty half hour before each 09:30 open.
 busdayaxis: 09:30 to 16:00
 --------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-36
+.. GENERATED FROM PYTHON SOURCE LINES 12-38
 
 .. code-block:: Python
 
@@ -54,6 +54,8 @@ busdayaxis: 09:30 to 16:00
         rangebreaks=bplotly.rangebreaks(busday_map, dates),
         **bplotly.tickvals(busday_map, dates),
     )
+    # On a tick, plotly shows the tick label on hover: format the date here.
+    fig.update_traces(hovertemplate="%{x|%a %d %b %H:%M}<br>%{y:.2f}<extra></extra>")
     fig.update_layout(title="busdayaxis: BusdayMap(bushours=(9.5, 16))", height=300)
     fig
 
@@ -69,12 +71,12 @@ busdayaxis: 09:30 to 16:00
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-40
+.. GENERATED FROM PYTHON SOURCE LINES 40-42
 
 For comparison: the usual recipe with whole hours
 -------------------------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-59
+.. GENERATED FROM PYTHON SOURCE LINES 42-61
 
 .. code-block:: Python
 
@@ -109,12 +111,12 @@ For comparison: the usual recipe with whole hours
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 60-62
+.. GENERATED FROM PYTHON SOURCE LINES 62-64
 
 For comparison: plotly's date axis
 ----------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 62-73
+.. GENERATED FROM PYTHON SOURCE LINES 64-75
 
 .. code-block:: Python
 
@@ -144,7 +146,7 @@ For comparison: plotly's date axis
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.111 seconds)
+   **Total running time of the script:** (0 minutes 0.088 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_plotly_plot_plotly_5_half_hour_open.py:

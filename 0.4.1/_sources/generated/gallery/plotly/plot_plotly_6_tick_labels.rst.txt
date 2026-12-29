@@ -30,7 +30,7 @@ neighbours and names a date that is not on the axis.
 busdayaxis: rangebreaks and tickvals
 ------------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-37
+.. GENERATED FROM PYTHON SOURCE LINES 13-39
 
 .. code-block:: Python
 
@@ -55,6 +55,8 @@ busdayaxis: rangebreaks and tickvals
         rangebreaks=breaks,
         **bplotly.tickvals(busday_map, dates, freq="W", fmt="%a %d %b"),
     )
+    # On a tick, plotly shows the tick label on hover: format the date here.
+    fig.update_traces(hovertemplate="%{x|%a %d %b %Y}<br>%{y:.2f}<extra></extra>")
     fig.update_layout(title="rangebreaks with busdayaxis ticks (tickvals)", height=300)
     fig
 
@@ -70,12 +72,12 @@ busdayaxis: rangebreaks and tickvals
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-41
+.. GENERATED FROM PYTHON SOURCE LINES 41-43
 
 For comparison: rangebreaks with plotly's ticks
 -----------------------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-46
+.. GENERATED FROM PYTHON SOURCE LINES 43-48
 
 .. code-block:: Python
 
@@ -99,7 +101,7 @@ For comparison: rangebreaks with plotly's ticks
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.041 seconds)
+   **Total running time of the script:** (0 minutes 0.031 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_plotly_plot_plotly_6_tick_labels.py:
