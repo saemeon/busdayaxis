@@ -137,7 +137,7 @@ Plot for README
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.827 seconds)
+   **Total running time of the script:** (0 minutes 0.742 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_matplotlib_weekends_holidays_plot_0_remove_weekend.py:

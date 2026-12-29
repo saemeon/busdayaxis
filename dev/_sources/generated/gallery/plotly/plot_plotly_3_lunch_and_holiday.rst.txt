@@ -108,7 +108,7 @@ For comparison: plotly's date axis
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.129 seconds)
+   **Total running time of the script:** (0 minutes 0.125 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_plotly_plot_plotly_3_lunch_and_holiday.py:

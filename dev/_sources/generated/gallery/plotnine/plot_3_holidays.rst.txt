@@ -163,7 +163,7 @@ Needs ``pandas_market_calendars`` (``exchange_calendars`` works too).
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.684 seconds)
+   **Total running time of the script:** (0 minutes 0.673 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_plotnine_plot_3_holidays.py:
