@@ -84,7 +84,7 @@ Trading volume per half hour, five stocks, two weeks.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.321 seconds)
+   **Total running time of the script:** (0 minutes 0.414 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_matplotlib_chart_types_plot_heatmap_business_hours.py:

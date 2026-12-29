@@ -38,7 +38,7 @@ working days.
 busdayaxis: weekends and the holiday cut out
 --------------------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 22-70
+.. GENERATED FROM PYTHON SOURCE LINES 22-75
 
 .. code-block:: Python
 
@@ -88,6 +88,11 @@ busdayaxis: weekends and the holiday cut out
         rangebreaks=bplotly.rangebreaks(busday_map, start, end),
         **bplotly.tickvals(busday_map, start, end),
     )
+    # On a tick, plotly shows the tick label on hover: format the dates here.
+    fig.update_traces(
+        hovertemplate="%{y}: %{base|%a %d %b} to %{x|%a %d %b}<br>"
+        "%{customdata[0]} working days<extra></extra>"
+    )
     fig
 
 
@@ -102,12 +107,12 @@ busdayaxis: weekends and the holiday cut out
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 72-74
+.. GENERATED FROM PYTHON SOURCE LINES 77-79
 
 For comparison: plotly's calendar axis
 --------------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 74-77
+.. GENERATED FROM PYTHON SOURCE LINES 79-82
 
 .. code-block:: Python
 
@@ -129,7 +134,7 @@ For comparison: plotly's calendar axis
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.588 seconds)
+   **Total running time of the script:** (0 minutes 0.652 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_plotly_plot_plotly_8_gantt_working_days.py:

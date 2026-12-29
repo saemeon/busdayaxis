@@ -28,7 +28,7 @@ axis. Hourly prices that do not move on Saturday and Sunday.
 busdayaxis: weekends cut out
 ----------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-35
+.. GENERATED FROM PYTHON SOURCE LINES 11-37
 
 .. code-block:: Python
 
@@ -53,6 +53,8 @@ busdayaxis: weekends cut out
         rangebreaks=bplotly.rangebreaks(busday_map),
         **bplotly.tickvals(busday_map, dates),
     )
+    # On a tick, plotly shows the tick label on hover: format the date here.
+    fig.update_traces(hovertemplate="%{x|%a %d %b %H:%M}<br>%{y:.2f}<extra></extra>")
     fig.update_layout(title="busdayaxis: rangebreaks(BusdayMap())", height=300)
     fig
 
@@ -68,12 +70,12 @@ busdayaxis: weekends cut out
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-39
+.. GENERATED FROM PYTHON SOURCE LINES 39-41
 
 For comparison: plotly's date axis
 ----------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-50
+.. GENERATED FROM PYTHON SOURCE LINES 41-52
 
 .. code-block:: Python
 
@@ -103,7 +105,7 @@ For comparison: plotly's date axis
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.331 seconds)
+   **Total running time of the script:** (0 minutes 0.353 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_plotly_plot_plotly_1_remove_weekend.py:

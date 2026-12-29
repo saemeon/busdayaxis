@@ -29,7 +29,7 @@ Monday to Friday.
 busdayaxis: nights and the weekend cut out
 ------------------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-36
+.. GENERATED FROM PYTHON SOURCE LINES 12-38
 
 .. code-block:: Python
 
@@ -54,6 +54,8 @@ busdayaxis: nights and the weekend cut out
         rangebreaks=bplotly.rangebreaks(busday_map, dates),
         **bplotly.tickvals(busday_map, dates),
     )
+    # On a tick, plotly shows the tick label on hover: format the date here.
+    fig.update_traces(hovertemplate="%{x|%a %d %b %H:%M}<br>%{y:.2f}<extra></extra>")
     fig.update_layout(title="busdayaxis: BusdayMap(bushours=(9, 17))", height=300)
     fig
 
@@ -69,12 +71,12 @@ busdayaxis: nights and the weekend cut out
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-40
+.. GENERATED FROM PYTHON SOURCE LINES 40-42
 
 For comparison: plotly's date axis
 ----------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-51
+.. GENERATED FROM PYTHON SOURCE LINES 42-53
 
 .. code-block:: Python
 
@@ -104,7 +106,7 @@ For comparison: plotly's date axis
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.106 seconds)
+   **Total running time of the script:** (0 minutes 0.107 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_plotly_plot_plotly_2_business_hours.py:

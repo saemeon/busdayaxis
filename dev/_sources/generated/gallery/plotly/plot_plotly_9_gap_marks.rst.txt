@@ -36,7 +36,7 @@ on a numeric axis at the position, ``busday_map.to_busday(gaps)``.
 
 sphinx_gallery_thumbnail_path = "assets/thumbs/plot_plotly_9_gap_marks.png"
 
-.. GENERATED FROM PYTHON SOURCE LINES 20-49
+.. GENERATED FROM PYTHON SOURCE LINES 20-51
 
 .. code-block:: Python
 
@@ -64,6 +64,8 @@ sphinx_gallery_thumbnail_path = "assets/thumbs/plot_plotly_9_gap_marks.png"
         rangebreaks=bplotly.rangebreaks(busday_map, start, end),
         **bplotly.tickvals(busday_map, start, end),
     )
+    # On a tick, plotly shows the tick label on hover: format the date here.
+    fig.update_traces(hovertemplate="%{x|%a %d %b %H:%M}<br>%{y:.2f}<extra></extra>")
     for gap in gaps:
         fig.add_vline(x=pd.Timestamp(gap), line=dotted)
     fig.update_layout(title="Date axis: a line at each close (weekend, holiday)", **layout)
@@ -81,7 +83,7 @@ sphinx_gallery_thumbnail_path = "assets/thumbs/plot_plotly_9_gap_marks.png"
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 50-66
+.. GENERATED FROM PYTHON SOURCE LINES 52-68
 
 .. code-block:: Python
 
@@ -116,7 +118,7 @@ sphinx_gallery_thumbnail_path = "assets/thumbs/plot_plotly_9_gap_marks.png"
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.127 seconds)
+   **Total running time of the script:** (0 minutes 0.140 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_plotly_plot_plotly_9_gap_marks.py:

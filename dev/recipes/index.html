@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=823f7f45"></script>
+    <script src="../_static/documentation_options.js?v=bb9a551f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.4.0" />
+  <meta name="docsearch:version" content="0.4.1" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -454,7 +454,25 @@
 <section id="dates-on-hover">
 <h2>Dates on hover<a class="headerlink" href="#dates-on-hover" title="Link to this heading">#</a></h2>
 <p>Keep the dates next to the positions, as text or as a date column, and show them in the hover text.</p>
-<p>plotly, numeric axis (<code class="docutils literal notranslate"><span class="pre">tickvals(...,</span> <span class="pre">numeric=True)</span></code>). On the date axis with <code class="docutils literal notranslate"><span class="pre">rangebreaks</span></code>, the hover shows dates already.</p>
+<p>plotly, date axis with <code class="docutils literal notranslate"><span class="pre">rangebreaks</span></code> and <code class="docutils literal notranslate"><span class="pre">tickvals</span></code>: the hover shows dates, but on a point that lies on a tick, plotly shows the tick label (for example “20”) instead. A date format in the <code class="docutils literal notranslate"><span class="pre">hovertemplate</span></code> shows the date everywhere.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">plotly.graph_objects</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">go</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">busdayaxis</span><span class="w"> </span><span class="kn">import</span> <span class="n">plotly</span> <span class="k">as</span> <span class="n">bplotly</span>
+
+<span class="n">fig</span> <span class="o">=</span> <span class="n">go</span><span class="o">.</span><span class="n">Figure</span><span class="p">(</span>
+    <span class="n">go</span><span class="o">.</span><span class="n">Scatter</span><span class="p">(</span>
+        <span class="n">x</span><span class="o">=</span><span class="n">dates</span><span class="p">,</span>
+        <span class="n">y</span><span class="o">=</span><span class="n">prices</span><span class="p">,</span>
+        <span class="n">hovertemplate</span><span class="o">=</span><span class="s2">&quot;%{x|</span><span class="si">%a</span><span class="s2"> </span><span class="si">%d</span><span class="s2"> %b %H:%M}&lt;br&gt;%</span><span class="si">{y:.2f}</span><span class="s2">&lt;extra&gt;&lt;/extra&gt;&quot;</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">update_xaxes</span><span class="p">(</span>
+    <span class="n">rangebreaks</span><span class="o">=</span><span class="n">bplotly</span><span class="o">.</span><span class="n">rangebreaks</span><span class="p">(</span><span class="n">busday_map</span><span class="p">,</span> <span class="n">dates</span><span class="p">),</span>
+    <span class="o">**</span><span class="n">bplotly</span><span class="o">.</span><span class="n">tickvals</span><span class="p">(</span><span class="n">busday_map</span><span class="p">,</span> <span class="n">dates</span><span class="p">),</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>plotly, numeric axis (<code class="docutils literal notranslate"><span class="pre">tickvals(...,</span> <span class="pre">numeric=True)</span></code>): the dates as <code class="docutils literal notranslate"><span class="pre">customdata</span></code>.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">plotly.graph_objects</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">go</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">busdayaxis</span><span class="w"> </span><span class="kn">import</span> <span class="n">plotly</span> <span class="k">as</span> <span class="n">bplotly</span>

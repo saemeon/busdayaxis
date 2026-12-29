@@ -144,7 +144,7 @@ counts as a gap, in business time.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.546 seconds)
+   **Total running time of the script:** (0 minutes 0.700 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_matplotlib_data_gaps_plot_9b_data_mode.py:

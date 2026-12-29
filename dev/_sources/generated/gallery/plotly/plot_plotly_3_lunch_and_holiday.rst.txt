@@ -29,7 +29,7 @@ date axis; its ticks skip the holiday. Trading from 09:00 to 12:00 and 13:30 to
 busdayaxis: lunch break and holiday cut out
 -------------------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-38
+.. GENERATED FROM PYTHON SOURCE LINES 12-40
 
 .. code-block:: Python
 
@@ -56,6 +56,8 @@ busdayaxis: lunch break and holiday cut out
         rangebreaks=bplotly.rangebreaks(busday_map, dates),
         **bplotly.tickvals(busday_map, dates),
     )
+    # On a tick, plotly shows the tick label on hover: format the date here.
+    fig.update_traces(hovertemplate="%{x|%a %d %b %H:%M}<br>%{y:.2f}<extra></extra>")
     fig.update_layout(title="busdayaxis: lunch break and holiday cut out", height=300)
     fig
 
@@ -71,12 +73,12 @@ busdayaxis: lunch break and holiday cut out
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-42
+.. GENERATED FROM PYTHON SOURCE LINES 42-44
 
 For comparison: plotly's date axis
 ----------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 42-53
+.. GENERATED FROM PYTHON SOURCE LINES 44-55
 
 .. code-block:: Python
 
@@ -106,7 +108,7 @@ For comparison: plotly's date axis
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.122 seconds)
+   **Total running time of the script:** (0 minutes 0.129 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_plotly_plot_plotly_3_lunch_and_holiday.py:

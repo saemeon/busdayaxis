@@ -111,7 +111,7 @@ Core code:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.632 seconds)
+   **Total running time of the script:** (0 minutes 0.903 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_matplotlib_business_hours_plot_2_bushours.py:

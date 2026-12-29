@@ -30,7 +30,7 @@ Wednesday afternoon, asset B has no data on Thursday.
 busdayaxis: one map from the union of the dates
 -----------------------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-39
+.. GENERATED FROM PYTHON SOURCE LINES 13-41
 
 .. code-block:: Python
 
@@ -57,6 +57,8 @@ busdayaxis: one map from the union of the dates
     fig.add_trace(go.Scatter(x=dates_b, y=price_b, name="B"), row=2, col=1)
     fig.update_xaxes(rangebreaks=bplotly.rangebreaks(shared))
     fig.update_xaxes(**bplotly.tickvals(shared), row=2, col=1)
+    # On a tick, plotly shows the tick label on hover: format the date here.
+    fig.update_traces(hovertemplate="%{x|%a %d %b %H:%M}<br>%{y:.2f}")
     fig.update_layout(title="busdayaxis: BusdayMap(data=np.union1d(a, b))", height=420)
     fig
 
@@ -72,14 +74,14 @@ busdayaxis: one map from the union of the dates
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-45
+.. GENERATED FROM PYTHON SOURCE LINES 43-47
 
 For comparison: a map from asset A alone
 ----------------------------------------
 
 Asset B loses its Wednesday afternoon, which A's map cuts out.
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-54
+.. GENERATED FROM PYTHON SOURCE LINES 47-57
 
 .. code-block:: Python
 
@@ -90,6 +92,7 @@ Asset B loses its Wednesday afternoon, which A's map cuts out.
     fig.add_trace(go.Scatter(x=dates_b, y=price_b, name="B"), row=2, col=1)
     fig.update_xaxes(rangebreaks=bplotly.rangebreaks(only_a))
     fig.update_xaxes(**bplotly.tickvals(only_a), row=2, col=1)
+    fig.update_traces(hovertemplate="%{x|%a %d %b %H:%M}<br>%{y:.2f}")
     fig.update_layout(title="busdayaxis: BusdayMap(data=a)", height=420)
     fig
 
@@ -107,7 +110,7 @@ Asset B loses its Wednesday afternoon, which A's map cuts out.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.126 seconds)
+   **Total running time of the script:** (0 minutes 0.136 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_plotly_plot_plotly_9b_linked_charts.py:

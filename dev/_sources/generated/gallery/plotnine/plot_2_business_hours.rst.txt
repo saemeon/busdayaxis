@@ -137,7 +137,7 @@ Core code:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.301 seconds)
+   **Total running time of the script:** (0 minutes 0.342 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_plotnine_plot_2_business_hours.py:
