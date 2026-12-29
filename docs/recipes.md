@@ -21,7 +21,27 @@ pos = busday_map.to_busday(dates)
 
 Keep the dates next to the positions, as text or as a date column, and show them in the hover text.
 
-plotly, numeric axis (`tickvals(..., numeric=True)`). On the date axis with `rangebreaks`, the hover shows dates already.
+plotly, date axis with `rangebreaks` and `tickvals`: the hover shows dates, but on a point that lies on a tick, plotly shows the tick label (for example "20") instead. A date format in the `hovertemplate` shows the date everywhere.
+
+```python
+import plotly.graph_objects as go
+
+from busdayaxis import plotly as bplotly
+
+fig = go.Figure(
+    go.Scatter(
+        x=dates,
+        y=prices,
+        hovertemplate="%{x|%a %d %b %H:%M}<br>%{y:.2f}<extra></extra>",
+    )
+)
+fig.update_xaxes(
+    rangebreaks=bplotly.rangebreaks(busday_map, dates),
+    **bplotly.tickvals(busday_map, dates),
+)
+```
+
+plotly, numeric axis (`tickvals(..., numeric=True)`): the dates as `customdata`.
 
 ```python
 import plotly.graph_objects as go

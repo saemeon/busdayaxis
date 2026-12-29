@@ -323,3 +323,6 @@ Owner: dropped, no opt-in parameter. `rangebreaks` keeps one break per collapsed
 
 ## [2026-12-28] done | Release 0.4.1
 PR 7 merged (016e227), `v0.4.1` published, on PyPI; the publish and docs workflows ran with the newer actions. The fix is confirmed with the package from PyPI. The plotly tests and examples also pass with plotly 7.3.0 (the lock has 7.2.0). mplfinance 0.12.10b0 imports `six` without declaring it: in a fresh environment `import mplfinance` fails until `six` is installed.
+
+## [2026-12-29] finding | plotly shows the tick label on hover for a point on a tick
+With fixed tick labels (`tickvals`/`ticktext`, so also `bplotly.tickvals` and `zoom_ticks`), plotly.js 4.1.1 and 4.4.0 show the label ("20") instead of the date when a point lies on a tick; `hoverformat` does not help, a date format in the `hovertemplate` (`%{x|%d %b}`) does. Added to the plotly examples, the recipe "Dates on hover" and the docstring of `tickvals`; the candlestick example has no point on a tick. The hover dates of the other libraries are right in their examples (checked in Chrome: Bokeh, hvPlot lines, Altair, dygraphs, ECharts 6.1.0, Highcharts). hvPlot's `ohlc` with a position column as x shows the date from `hover_cols` as raw milliseconds: pass a `HoverTool` and `hover=False`.
